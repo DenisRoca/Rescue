@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 public class MoveShip : MonoBehaviour
 {
-    public float forwardSpeed, horizontalSpeed;
+    public float forwardSpeed, horizontalSpeed, verticalSpeed, maxHoritzontal, maxVertical;
     public InputAction moveAction;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -16,19 +16,21 @@ public class MoveShip : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        Vector3 velocity = transform.forward * forwardSpeed;
-
         Vector2 input = moveAction.ReadValue<Vector2>();
 
-        velocity += input.x * horizontalSpeed * transform.right;
+        Vector3 velocity = input.x * horizontalSpeed * transform.right + input.y * verticalSpeed * transform.up;
 
         Vector3 pos = transform.position + velocity * Time.fixedDeltaTime;
-        if (pos.x > 2.0f)
-            pos.x = 2.0f;
-        if (pos.x < -2.0f)
-            pos.x = -2.0f;
+        //check if the ship is out of bounds relative to the parent object, if so, clamp the position to the bounds
+        if (transform.parent != null)
+        {
+            Vector3 localPos = transform.parent.InverseTransformPoint(pos);
+            localPos.x = Mathf.Clamp(localPos.x, -maxHoritzontal, maxHoritzontal);
+            localPos.y = Mathf.Clamp(localPos.y, -maxVertical-0.15f, maxVertical-0.15f);
+            pos = transform.parent.TransformPoint(localPos);
+        }
 
-        GetComponent<Rigidbody>().MovePosition(pos);
+        transform.position = pos;
     }
 
     private void OnCollisionEnter(Collision collision)
