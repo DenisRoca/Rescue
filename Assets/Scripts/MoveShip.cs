@@ -4,13 +4,19 @@ using UnityEngine.SceneManagement;
 
 public class MoveShip : MonoBehaviour
 {
-    public float forwardSpeed, horizontalSpeed, verticalSpeed, maxHoritzontal, maxVertical;
+    public float forwardSpeed, acceleracio, friccio, maxHoritzontalVel, maxVerticalVel, maxHoritzontalPos, maxVerticalPos, offsetHoritzontal, offsetVertical;
     public InputAction moveAction;
+    Vector2 acc;
+    Vector3 velocitat;
+    float iniZ;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        acc.x = 0;
+        acc.y = 0;
+        velocitat = Vector3.zero;
+        iniZ = transform.parent.InverseTransformPoint(transform.position).z;
     }
 
     // Update is called once per frame
@@ -18,19 +24,34 @@ public class MoveShip : MonoBehaviour
     {
         Vector2 input = moveAction.ReadValue<Vector2>();
 
-        Vector3 velocity = input.x * horizontalSpeed * transform.right + input.y * verticalSpeed * transform.up;
+        acc = input * acceleracio * Time.fixedDeltaTime;
 
-        Vector3 pos = transform.position + velocity * Time.fixedDeltaTime;
-        //check if the ship is out of bounds relative to the parent object, if so, clamp the position to the bounds
-        if (transform.parent != null)
+        velocitat += acc.x * this.transform.right + acc.y * this.transform.up;
+
+        if (velocitat.x > maxHoritzontalVel || velocitat.x > (maxHoritzontalPos + offsetHoritzontal - transform.localPosition.x)*10)
         {
-            Vector3 localPos = transform.parent.InverseTransformPoint(pos);
-            localPos.x = Mathf.Clamp(localPos.x, -maxHoritzontal, maxHoritzontal);
-            localPos.y = Mathf.Clamp(localPos.y, -maxVertical-0.15f, maxVertical-0.15f);
-            pos = transform.parent.TransformPoint(localPos);
+            velocitat.x = Mathf.Min(maxHoritzontalVel, (maxHoritzontalPos + offsetHoritzontal - transform.localPosition.x)*10);
+        }
+        else if(velocitat.x < -maxHoritzontalVel || velocitat.x < (-maxHoritzontalPos + offsetHoritzontal - transform.localPosition.x)*10)
+        {
+            velocitat.x = Mathf.Max(-maxHoritzontalVel, (-maxHoritzontalPos + offsetHoritzontal - transform.localPosition.x)*10);
+        }
+        if(velocitat.y > maxVerticalVel || velocitat.y > (maxVerticalPos + offsetVertical - transform.localPosition.y)*10)
+        {
+            velocitat.y = Mathf.Min(maxVerticalVel, (maxVerticalPos + offsetVertical - transform.localPosition.y)*10);
+        }
+        else if(velocitat.y < -maxVerticalVel || velocitat.y < (-maxVerticalPos + offsetVertical - transform.localPosition.y)*10)
+        {
+            velocitat.y = Mathf.Max(-maxVerticalVel, (-maxVerticalPos + offsetVertical - transform.localPosition.y)*10);
         }
 
-        transform.position = pos;
+        Vector3 pos = transform.localPosition + velocitat * Time.fixedDeltaTime;
+        pos.z = iniZ;
+        transform.localPosition = pos;
+
+        transform.localRotation = Quaternion.Euler(velocitat.y * -2, velocitat.x * 2, 0);
+
+        velocitat *= friccio;
     }
 
     private void OnCollisionEnter(Collision collision)
