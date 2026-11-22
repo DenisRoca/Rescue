@@ -499,9 +499,9 @@ MonoBehaviour:
   m_Target: {fileID: 892663944}
   m_PlayOnAwake: 1
   m_LoopMode: 1
-  m_Method: 0
-  m_Duration: 90
-  m_MaxSpeed: 0
+  m_Method: 1
+  m_Duration: 0
+  m_MaxSpeed: 10
   m_EasingMode: 0
   m_AlignmentMode: 1
   m_ObjectForwardAxis: 2
@@ -1102,6 +1102,9 @@ MonoBehaviour:
   - {fileID: 4014850874723009468, guid: 9942c6e024296544ca44fe737d67f4a0, type: 3}
   - {fileID: 8325988809009426664, guid: 25488f61fc700cf4da4becf00d56c159, type: 3}
   - {fileID: 216497044048748326, guid: 0f3757d7f90447d4283896b3052edc1a, type: 3}
+  aiguaPrefab: {fileID: 6904100732047701321, guid: abc99d7768a8dbe45bc52fbe81f7ff39, type: 3}
+  submari: {fileID: 99943363}
+  segmentsInicials: 5
   riu:
   - {x: 0, y: 10}
   - {x: 1, y: 6}
@@ -1254,8 +1257,28 @@ MonoBehaviour:
       m_Data: []
   m_Splines:
   - m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
+    m_Knots:
+    - Position:
+        x: 0
+        y: 0
+        z: 0
+      TangentIn:
+        x: 0
+        y: 0
+        z: -1
+      TangentOut:
+        x: 0
+        y: 0
+        z: 1
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    m_MetaData:
+    - Mode: 2
+      Tension: 0.5
     m_Closed: 0
     m_IntData:
       m_Data: []
