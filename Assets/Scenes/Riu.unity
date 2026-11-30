@@ -268,7 +268,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &67344788
 Transform:
   m_ObjectHideFlags: 0
@@ -501,7 +501,7 @@ MonoBehaviour:
   m_LoopMode: 1
   m_Method: 1
   m_Duration: 0
-  m_MaxSpeed: 15
+  m_MaxSpeed: 35
   m_EasingMode: 0
   m_AlignmentMode: 1
   m_ObjectForwardAxis: 2
@@ -779,7 +779,7 @@ Skybox:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
-  m_CustomSkybox: {fileID: 2100000, guid: fcdf045138f867f459eaae8841760db1, type: 2}
+  m_CustomSkybox: {fileID: 2100000, guid: 5a1829ee9e00ef34ab60d847c0c4fe62, type: 2}
 --- !u!82 &330585549
 AudioSource:
   m_ObjectHideFlags: 0
@@ -906,7 +906,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 2
+  m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -949,7 +949,7 @@ Light:
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
-  m_ColorTemperature: 5000
+  m_ColorTemperature: 15000
   m_UseColorTemperature: 1
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
@@ -1104,7 +1104,7 @@ MonoBehaviour:
   - {fileID: 216497044048748326, guid: 0f3757d7f90447d4283896b3052edc1a, type: 3}
   aiguaPrefab: {fileID: 6904100732047701321, guid: abc99d7768a8dbe45bc52fbe81f7ff39, type: 3}
   submari: {fileID: 99943363}
-  segmentsInicials: 5
+  segmentsInicials: 20
   riu:
   - {x: 0, y: 10}
   - {x: 1, y: 6}

@@ -14,7 +14,7 @@ public class DestrueixRiu : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (destructor.transform.position.z - this.transform.position.z > 15)
-            Destroy(this.gameObject);
+     //   if (destructor.transform.position.z - this.transform.position.z > 15)
+     //       Destroy(this.gameObject);
     }
 }
