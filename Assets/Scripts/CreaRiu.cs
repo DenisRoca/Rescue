@@ -8,13 +8,15 @@ public class CreaRiu : MonoBehaviour
 
     public GameObject[] riuPrefabs;
 
+    public GameObject[] obstaclePrefabs;
+
     public GameObject aiguaPrefab;
 
     public GameObject submari;
 
     public int segmentsInicials;
 
-    public Vector2[] riu;
+    public Vector3[] riu;
 
     public SplineContainer cami;
 
@@ -22,8 +24,10 @@ public class CreaRiu : MonoBehaviour
 
     private Vector3 pos, rot;
 
-    private List<GameObject> segments = new List<GameObject>();
+    private List<Transform> segments = new List<Transform>();
     private int idLlista;
+
+    private Vector3 nextSegmentPos;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake() //Awake millor perque es crida abans que Start
@@ -37,31 +41,38 @@ public class CreaRiu : MonoBehaviour
         {
             for (int j = 0; j < riu[i].y; j++)
             {
-                Vector2 element = riu[i];
-                creaSegment((int)element.x, ref pos, ref rot, segmentsAigua < segmentsInicials);
+                Vector3 element = riu[i];
+                if (j > 0) element.z = -1;
+                creaSegment((int)element.x, ref pos, ref rot, segmentsAigua < segmentsInicials, (int)element.z);
                 segmentsAigua++;
             }
         }
         cami.Spline.SetTangentMode(TangentMode.AutoSmooth);
         idLlista = segmentsInicials;
+        nextSegmentPos = segments[idLlista].position;
     }
 
-    // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
-        if ((idLlista != segments.Count) && ((segments[idLlista].transform.position - submari.transform.position).magnitude < ((segmentsInicials-2)*12)))
+        if ((idLlista != segments.Count) && ((nextSegmentPos - submari.transform.position).magnitude < ((segmentsInicials-2)*12)))
         {
             mouSegment();
         }
     }
 
-    void creaSegment(int tipus, ref Vector3 pos, ref Vector3 rot, bool aigua)
+    void creaSegment(int tipus, ref Vector3 pos, ref Vector3 rot, bool aigua, int obstacle)
     {
         GameObject prefab = Instantiate(riuPrefabs[tipus]);
         prefab.transform.position = pos;
         prefab.transform.rotation = Quaternion.Euler(rot);
         prefab.transform.parent = transform;
-        prefab.GetComponent<DestrueixRiu>().destructor = submari;
+        if (obstacle >= 0)
+        {
+            GameObject obstaclePrefab = Instantiate(obstaclePrefabs[obstacle]);
+            obstaclePrefab.transform.parent = prefab.transform;
+            obstaclePrefab.transform.localPosition = Vector3.zero;
+            obstaclePrefab.transform.localRotation = Quaternion.identity;
+        }
         if (aigua)
         {
             GameObject cjtAigua = new GameObject();
@@ -77,7 +88,7 @@ public class CreaRiu : MonoBehaviour
                     GameObject aiguaCube = Instantiate(aiguaPrefab);
                     aiguaCube.transform.rotation = prefab.transform.rotation;
                     aiguaCube.transform.position = pos + (-2 + j) * 2 * prefab.transform.right + 5 * prefab.transform.up + k * prefab.transform.forward;
-                    aiguaCube.transform.GetChild(0).GetComponent<Animator>().Play("aigua", 0, Random.Range(0.7f, 1.3f) - k / 12f);
+                    aiguaCube.transform.GetChild(0).GetComponent<AnimaAigua>().offset = Random.Range(0.7f, 1.3f) - k / 12f;
                     aiguaCube.transform.parent = cjtAigua.transform;
                 }
             }
@@ -92,20 +103,23 @@ public class CreaRiu : MonoBehaviour
         cami.Spline.Add(new BezierKnot(prefab.transform.position + offsetSub));
 
         //Afegir a la llista de segments
-        segments.Add(prefab);
+        segments.Add(prefab.transform);
     }
 
 
 
     void mouSegment()
     {
-        GameObject prefab = segments[idLlista - segmentsInicials];
+        Transform prefabTransform = segments[idLlista - segmentsInicials];
 
-        GameObject cjtAigua = prefab.transform.GetChild(prefab.transform.childCount - 1).gameObject;
-        cjtAigua.transform.parent = segments[idLlista].transform;
+        GameObject cjtAigua = prefabTransform.GetChild(prefabTransform.childCount - 1).gameObject;
+        cjtAigua.transform.parent = segments[idLlista];
         cjtAigua.transform.localPosition = Vector3.zero;
         cjtAigua.transform.localRotation = Quaternion.identity;
 
+        prefabTransform.gameObject.SetActive(false);
+
         idLlista++;
+        if(idLlista != segments.Count) nextSegmentPos = segments[idLlista].position;
     }
 }

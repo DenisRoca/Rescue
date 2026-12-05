@@ -138,7 +138,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -172,6 +172,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (4)
@@ -239,7 +243,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12.05
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -273,6 +277,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -1
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (10)
@@ -296,7 +304,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -330,6 +338,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (5)
@@ -484,12 +496,13 @@ MonoBehaviour:
   - {fileID: 4014850874723009468, guid: 9942c6e024296544ca44fe737d67f4a0, type: 3}
   - {fileID: 8325988809009426664, guid: 25488f61fc700cf4da4becf00d56c159, type: 3}
   - {fileID: 216497044048748326, guid: 0f3757d7f90447d4283896b3052edc1a, type: 3}
+  obstaclePrefabs: []
   aiguaPrefab: {fileID: 6904100732047701321, guid: abc99d7768a8dbe45bc52fbe81f7ff39, type: 3}
   submari: {fileID: 1011651139}
-  segmentsInicials: 16
+  segmentsInicials: 15
   riu:
-  - {x: 0, y: 10}
-  - {x: 1, y: 6}
+  - {x: 0, y: 10, z: -1}
+  - {x: 1, y: 6, z: -1}
   cami: {fileID: 689885678}
   offsetSub: {x: -0.2, y: 2.2, z: 2}
 --- !u!4 &940436424
@@ -522,7 +535,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12.05
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -556,6 +569,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -1
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (8)
@@ -579,7 +596,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12.05
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -613,6 +630,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -1
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (7)
@@ -877,7 +898,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12.05
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -911,6 +932,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -1
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (6)
@@ -934,7 +959,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -968,6 +993,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (3)
@@ -991,7 +1020,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1025,6 +1054,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (1)
@@ -1048,7 +1081,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12.05
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1082,6 +1115,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -1
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (9)
@@ -1307,7 +1344,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1341,6 +1378,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (2)
@@ -1364,7 +1405,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1398,6 +1439,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu (11)
@@ -1421,7 +1466,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1455,6 +1500,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: 35345061f5ca99546a87ce8c8992005b, type: 3}
       propertyPath: m_Name
       value: vorariu
@@ -1742,7 +1791,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d81e97775f3091d46868c1485d7d4b9d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12
+      value: -11.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d81e97775f3091d46868c1485d7d4b9d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1776,6 +1825,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7635826562936255635, guid: d81e97775f3091d46868c1485d7d4b9d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 85cc1c3c30722464fbd2d24c5208975b, type: 2}
     - target: {fileID: 919132149155446097, guid: d81e97775f3091d46868c1485d7d4b9d, type: 3}
       propertyPath: m_Name
       value: moll
