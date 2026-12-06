@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 
 public class CarregaEscena : MonoBehaviour
@@ -5,19 +6,11 @@ public class CarregaEscena : MonoBehaviour
 
     public void CarregarEscena(string escena)
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(escena);
+        string nom = Path.GetFileNameWithoutExtension(escena ?? string.Empty);
+        if (nom == SessioPartida.EscenaInici || nom == "PracticaCombat") SessioPartida.Instancia.IniciarPartida(nom);
+        else if (nom == SessioPartida.EscenaMenu) SessioPartida.Instancia.TornarAlMenu();
+        else Debug.LogError($"El menú no té configurada una destinació vàlida: '{escena}'.", this);
     }
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }

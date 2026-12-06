@@ -1,149 +1,217 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
+using UnityEngine.Splines;
 
-public class Jugador : MonoBehaviour
+[RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
+public class Jugador : MonoBehaviour, ReceptorDany
 {
-
-    public int vides;
-    public int escut;
+    // Es conserva el camp serialitzat per compatibilitat; el comptador viu a SessioPartida.
+    public int vides = 3;
+    public int escut = 100;
     public GameObject textEscut;
-    public float danyatTime;
+    public float danyatTime = 0.5f;
     public Material materialDanyat;
     public InputAction moveAction;
-    public float acceleracio, friccio, maxHoritzontalVel, maxVerticalVel, maxHoritzontalPos, maxVerticalPos;
+    public float acceleracio = 60f, friccio = 0.8f;
+    public float maxHoritzontalVel = 10f, maxVerticalVel = 10f;
+    public float maxHoritzontalPos = 2.5f, maxVerticalPos = 1.4f;
+    [SerializeField] private Transform visual;
+    [SerializeField, Min(0f)] private float proteccioReaparicio = 1f;
 
-    private int maxEscut;
-    private Material materialNormal;
-    private float danyatTimer;
-    private Vector2 acc;
-    private Vector3 velocitat;
-    private float iniZ;
+    public int EscutMaxim { get; private set; }
+    public Vector2 VelocitatLocal => velocitat;
+    public Transform Visual => visual;
+    public EquipCombat Equip => EquipCombat.Jugador;
+    public CombatJugador Combat { get; private set; }
+    private SessioPartida sessio;
+    private SplineAnimate animacio;
+    private EfectesJugador efectes;
+    private Vector2 velocitat;
+    private Vector3 posicioInicial;
+    private Quaternion rotacioVisual;
+    private Quaternion inclinacioSuau = Quaternion.identity;
+    private float invulnerableFins;
+    private Renderer[] renderers;
+    private Material[][] materialsNormals;
+    private bool materialCanviat;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Awake()
     {
-        maxEscut = escut;
-        materialNormal = transform.GetChild(0).transform.GetChild(0).GetComponent<Renderer>().material;
-        danyatTimer = 0f;
-        acc.x = 0;
-        acc.y = 0;
-        velocitat = Vector3.zero;
-        iniZ = transform.parent.InverseTransformPoint(transform.position).z;
-        mostraEscut(escut);
-    }
-
-    // Update is called once per frame
-    void FixedUpdate()
-    {
-        Vector2 input = moveAction.ReadValue<Vector2>();
-
-        acc = input * acceleracio * Time.fixedDeltaTime;
-
-        velocitat += acc.x * this.transform.right + acc.y * this.transform.up;
-
-        if (velocitat.x > maxHoritzontalVel || velocitat.x > (maxHoritzontalPos - transform.localPosition.x)*10)
+        EscutMaxim = Mathf.Max(1, escut);
+        Combat = GetComponent<CombatJugador>();
+        posicioInicial = transform.localPosition;
+        if (visual == null) visual = transform.Find("sub");
+        if (visual != null)
         {
-            velocitat.x = Mathf.Min(maxHoritzontalVel, (maxHoritzontalPos - transform.localPosition.x)*10);
+            rotacioVisual = visual.localRotation;
+            renderers = visual.GetComponentsInChildren<Renderer>(true);
+            materialsNormals = new Material[renderers.Length][];
+            for (int i = 0; i < renderers.Length; ++i) materialsNormals[i] = renderers[i].sharedMaterials;
         }
-        else if(velocitat.x < -maxHoritzontalVel || velocitat.x < (-maxHoritzontalPos - transform.localPosition.x)*10)
-        {
-            velocitat.x = Mathf.Max(-maxHoritzontalVel, (-maxHoritzontalPos - transform.localPosition.x)*10);
-        }
-        if(velocitat.y > maxVerticalVel || velocitat.y > (maxVerticalPos - transform.localPosition.y)*10)
-        {
-            velocitat.y = Mathf.Min(maxVerticalVel, (maxVerticalPos - transform.localPosition.y)*10);
-        }
-        else if(velocitat.y < -maxVerticalVel || velocitat.y < (-maxVerticalPos - transform.localPosition.y)*10)
-        {
-            velocitat.y = Mathf.Max(-maxVerticalVel, (-maxVerticalPos - transform.localPosition.y)*10);
-        }
+        else renderers = new Renderer[0];
 
-        Vector3 pos = transform.localPosition + velocitat * Time.fixedDeltaTime;
-        pos.z = iniZ;
-        transform.localPosition = pos;
-
-        transform.localRotation = Quaternion.Euler(velocitat.y * -2, velocitat.x * 2, 0);
-
-        velocitat *= friccio;
-
-        if (danyatTimer > 0)
-        {
-            danyatTimer -= Time.fixedDeltaTime;
-            if (danyatTimer <= 0)
-            {
-                transform.GetChild(0).transform.GetChild(0).GetComponent<Renderer>().material = materialNormal;
-            }
-        }
+        Rigidbody cos = GetComponent<Rigidbody>();
+        // El raïl i la posició local són l'única autoritat del moviment, sense forces externes.
+        cos.useGravity = false;
+        cos.isKinematic = true;
+        cos.interpolation = RigidbodyInterpolation.None;
+        cos.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+        transform.localRotation = Quaternion.identity;
+        animacio = GetComponentInParent<SplineAnimate>();
+        efectes = gameObject.AddComponent<EfectesJugador>();
+        efectes.MaterialParticules = materialDanyat;
+        sessio = SessioPartida.Instancia;
+        sessio.RegistrarJugador(this);
     }
 
     private void OnEnable()
     {
-        moveAction.Enable();
+        moveAction?.Enable();
+        if (sessio != null) sessio.EstatCanviat += ActualitzarControl;
     }
-
     private void OnDisable()
     {
-        moveAction.Disable();
+        moveAction?.Disable();
+        if (sessio != null) sessio.EstatCanviat -= ActualitzarControl;
     }
+    private void Start() { MostrarEscut(); ActualitzarControl(); }
 
-    void OnTriggerEnter(Collider other)
+    private void ActualitzarControl()
     {
-        if (other.gameObject.tag == "Obstacle")
+        vides = sessio.Estat.Vides;
+        if (!sessio.PermetControl)
         {
-            if (other.gameObject.TryGetComponent<DestrueixObstacle>(out var obstacle))
-            {
-                if (other.gameObject.transform.position.x < transform.position.x)
-                {
-                    obstacle.DestroyObstacle(false);
-                    velocitat.x = maxHoritzontalVel;
-                }
-                else
-                {
-                    obstacle.DestroyObstacle(true);
-                    velocitat.x = -maxHoritzontalVel;
-                }
-                Destroy(other.gameObject);
-                perdEscut(10);
-            }
+            velocitat = Vector2.zero;
+            if (animacio != null) animacio.Pause();
         }
+        else if (animacio != null && animacio.enabled) animacio.Play();
     }
 
-    void perdEscut(int dany)
+    private void FixedUpdate()
     {
-        if (danyatTimer <= 0)
+        if (!sessio.PermetControl) return;
+        Vector2 input = moveAction == null ? Vector2.zero : Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+        float dt = Time.fixedDeltaTime;
+        velocitat += input * Mathf.Max(0f, acceleracio) * dt;
+        velocitat.x = Mathf.Clamp(velocitat.x, -Mathf.Abs(maxHoritzontalVel), Mathf.Abs(maxHoritzontalVel));
+        velocitat.y = Mathf.Clamp(velocitat.y, -Mathf.Abs(maxVerticalVel), Mathf.Abs(maxVerticalVel));
+        Vector3 seguent = LimitarPosicio(transform.localPosition, velocitat, dt,
+            maxHoritzontalPos, maxVerticalPos, posicioInicial.z);
+        if (Mathf.Abs(seguent.x) >= Mathf.Abs(maxHoritzontalPos) && Mathf.Sign(seguent.x) == Mathf.Sign(velocitat.x)) velocitat.x = 0f;
+        if (Mathf.Abs(seguent.y) >= Mathf.Abs(maxVerticalPos) && Mathf.Sign(seguent.y) == Mathf.Sign(velocitat.y)) velocitat.y = 0f;
+        transform.localPosition = seguent;
+        velocitat *= Mathf.Pow(Mathf.Clamp01(friccio), dt / 0.02f);
+    }
+
+    private void LateUpdate()
+    {
+        if (visual != null && sessio.PermetControl)
         {
-            escut -= dany;
-            if (escut <= 0)
-            {
-                --vides;
-                if (vides <= 0)
-                {
-                    SceneManager.LoadScene("MainMenu");
-                }
-                else
-                {
-                    SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-                }
-            }
-            mostraEscut(escut);
-            transform.GetChild(0).transform.GetChild(0).GetComponent<Renderer>().material = materialDanyat;
-            danyatTimer = danyatTime;
+            Quaternion apuntat = Combat != null ? Combat.OrientacioApuntat : Quaternion.identity;
+            inclinacioSuau = Quaternion.Slerp(inclinacioSuau,
+                apuntat * Quaternion.Euler(-velocitat.y, 0f, -velocitat.x * 2f), 1f - Mathf.Exp(-10f * Time.deltaTime));
+            // L'angle explícit garanteix una volta completa; Slerp sol prendria el camí curt.
+            visual.localRotation = inclinacioSuau * Quaternion.AngleAxis(Combat != null ? Combat.AngleRoll : 0f, Vector3.forward) * rotacioVisual;
         }
+        if (materialCanviat && Time.time >= invulnerableFins) RestaurarMaterials();
     }
 
-    void recuperaEscut(int guany)
+    public static Vector3 LimitarPosicio(Vector3 posicio, Vector2 velocitat, float dt, float limitX, float limitY, float z)
     {
-        escut += guany;
-        if (escut > maxEscut)
+        return new Vector3(Mathf.Clamp(posicio.x + velocitat.x * dt, -Mathf.Abs(limitX), Mathf.Abs(limitX)),
+            Mathf.Clamp(posicio.y + velocitat.y * dt, -Mathf.Abs(limitY), Mathf.Abs(limitY)), z);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        ZonaDany zona = other.GetComponentInParent<ZonaDany>();
+        if (zona == null && !other.CompareTag("Obstacle")) return;
+        if (!RebreDany(zona != null ? zona.dany : 10, other.bounds.center)) return;
+        DestrueixObstacle destructible = other.GetComponent<DestrueixObstacle>();
+        if (destructible != null)
         {
-            escut = maxEscut;
+            bool esquerra = CoordenadaLocal(other.bounds.center).x >= transform.localPosition.x;
+            destructible.DestroyObstacle(esquerra);
+            other.enabled = false;
         }
-        mostraEscut(escut);
+        if (zona != null && zona.consumirEnContacte) zona.gameObject.SetActive(false);
     }
 
-    void mostraEscut(int esc)
+    private Vector3 CoordenadaLocal(Vector3 punt) => transform.parent != null
+        ? transform.parent.InverseTransformPoint(punt) : punt;
+
+    public bool RebreDany(int dany, Vector3 origen)
     {
-        textEscut.GetComponent<TMPro.TextMeshProUGUI>().text = esc.ToString();
+        if (dany <= 0 || !sessio.PermetControl || escut <= 0 || Time.time < invulnerableFins
+            || (Combat != null && Combat.ImmuneRoll)) return false;
+        escut = Mathf.Max(0, escut - dany);
+        invulnerableFins = Time.time + Mathf.Max(0f, danyatTime);
+        velocitat.x = CoordenadaLocal(origen).x < transform.localPosition.x ? maxHoritzontalVel : -maxHoritzontalVel;
+        MostrarEscut();
+        efectes.Impacte();
+        MostrarDany();
+        if (escut == 0) sessio.DestruirJugador(this);
+        return true;
     }
+    public bool RebreImpacte(ImpacteCombat impacte) => DanyCombat.Oposats(impacte.Equip, Equip)
+        && RebreDany(impacte.Dany, impacte.Punt);
+
+    public void RecuperarEscut(int guany)
+    {
+        if (guany <= 0 || !sessio.PermetControl || escut <= 0) return;
+        escut = Mathf.Min(EscutMaxim, escut + Mathf.Min(guany, EscutMaxim));
+        MostrarEscut();
+    }
+
+    public void PrepararReaparicio()
+    {
+        escut = EscutMaxim;
+        vides = sessio.Estat.Vides;
+        velocitat = Vector2.zero;
+        inclinacioSuau = Quaternion.identity;
+        transform.localPosition = posicioInicial;
+        invulnerableFins = Time.time + Mathf.Max(0f, proteccioReaparicio);
+        if (visual != null) { visual.gameObject.SetActive(true); visual.localRotation = rotacioVisual; }
+        RestaurarMaterials();
+        MostrarEscut();
+        efectes.Reaparicio();
+    }
+    public void PresentarMort()
+    {
+        velocitat = Vector2.zero;
+        efectes.Mort();
+        if (visual != null) visual.gameObject.SetActive(false);
+    }
+    private void MostrarEscut()
+    {
+        if (textEscut != null && textEscut.TryGetComponent<TMPro.TextMeshProUGUI>(out var text))
+            text.text = escut.ToString();
+    }
+    private void MostrarDany()
+    {
+        if (materialDanyat == null) return;
+        for (int i = 0; i < renderers.Length; ++i)
+        {
+            Material[] materials = new Material[materialsNormals[i].Length];
+            for (int j = 0; j < materials.Length; ++j) materials[j] = materialDanyat;
+            renderers[i].sharedMaterials = materials;
+        }
+        materialCanviat = true;
+    }
+    private void RestaurarMaterials()
+    {
+        for (int i = 0; i < renderers.Length; ++i)
+            if (renderers[i] != null) renderers[i].sharedMaterials = materialsNormals[i];
+        materialCanviat = false;
+    }
+#if UNITY_EDITOR
+    [ContextMenu("Proves/Impacte letal")]
+    private void ProvarMort()
+    {
+        if (!Application.isPlaying || !sessio.PermetControl) return;
+        invulnerableFins = 0f;
+        // La prova letal respecta el roll: esperar que acabi abans d'executar-la.
+        RebreDany(int.MaxValue, transform.position);
+    }
+#endif
 }

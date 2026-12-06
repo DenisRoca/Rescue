@@ -1,0 +1,19 @@
+# Text remains reviewable; binary assets are committed directly (no LFS requirement).
+* text=auto
+*.cs text eol=lf diff=csharp
+*.md text eol=lf
+*.meta text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text eol=lf
+*.anim text eol=lf
+*.controller text eol=lf
+*.json text eol=lf
+*.inputactions text eol=lf
+*.obj text eol=lf
+*.mp3 binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.fbx binary
+*.ttf binary
