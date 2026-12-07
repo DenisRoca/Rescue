@@ -4,7 +4,7 @@ public sealed class EfectesJugador : MonoBehaviour
 {
     public Material MaterialParticules { get; set; }
     private AudioSource audioEfectes;
-    private AudioClip impacte, mort, reentrada;
+    private AudioClip impacte, mort, reentrada, escutBaix;
     private ParticleSystem particules;
 
     private void Awake()
@@ -16,6 +16,7 @@ public sealed class EfectesJugador : MonoBehaviour
         impacte = CrearSo("Impacte", 0.16f, 160f, 50f, 0.4f);
         mort = CrearSo("Destruccio", 0.65f, 95f, 25f, 0.75f);
         reentrada = CrearSo("Reentrada", 0.25f, 300f, 650f, 0f);
+        escutBaix = CrearSo("EscutBaix", 0.35f, 800, 400, 0.02f);
         GameObject obj = new GameObject("ParticulesJugador");
         obj.transform.SetParent(transform, false);
         particules = obj.AddComponent<ParticleSystem>();
@@ -36,7 +37,8 @@ public sealed class EfectesJugador : MonoBehaviour
     }
     public void Impacte() { Emetre(12); audioEfectes.PlayOneShot(impacte); }
     public void Mort() { Emetre(55); audioEfectes.PlayOneShot(mort); }
-    public void Reaparicio() { audioEfectes.PlayOneShot(reentrada, 0.6f); }
+    public void Reaparicio() { Emetre(18); audioEfectes.PlayOneShot(reentrada, 0.6f); }
+    public void AvisEscut() => audioEfectes.PlayOneShot(escutBaix, 0.6f);
     private void Emetre(int quantitat)
     {
         if (MaterialParticules != null)
@@ -68,5 +70,6 @@ public sealed class EfectesJugador : MonoBehaviour
         if (impacte != null) Destroy(impacte);
         if (mort != null) Destroy(mort);
         if (reentrada != null) Destroy(reentrada);
+        if (escutBaix != null) Destroy(escutBaix);
     }
 }

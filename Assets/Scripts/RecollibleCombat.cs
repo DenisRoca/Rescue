@@ -86,7 +86,8 @@ public sealed class RecollibleCombat : MonoBehaviour
         // També es consumeix al màxim: una sola resposta, sense acumular beneficis.
         objectes.ComptarRecollida();
         objectes.Efecte(transform.position, color, 0.75f, 0.25f);
-        objectes.So(ObjectesCombat.SoCombat.Recollida);
+        objectes.So(tipus == TipusRecollible.Escut ? ObjectesCombat.SoCombat.Escut
+            : tipus == TipusRecollible.Laser ? ObjectesCombat.SoCombat.Recollida : ObjectesCombat.SoCombat.Municio);
         sessio.MostrarAvis(text, color);
         return true;
     }

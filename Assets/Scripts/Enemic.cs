@@ -138,6 +138,8 @@ public sealed class Enemic : MonoBehaviour
         Jugador jugador = col.GetComponentInParent<Jugador>();
         if (jugador == null) return false;
         jugador.RebreImpacte(new ImpacteCombat(danyContacte, transform.position, EquipCombat.Hostil, gameObject));
+        objectes.Efecte(transform.position, new Color(1f, 0.5f, 0.15f), 1.1f, 0.35f);
+        objectes.So(ObjectesCombat.SoCombat.Destruccio);
         // Esquivar amb roll també deixa passar la càrrega, però no concedeix un drop gratuït.
         Retirar(); return true;
     }

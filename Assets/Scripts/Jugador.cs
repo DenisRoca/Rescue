@@ -127,6 +127,8 @@ public class Jugador : MonoBehaviour, ReceptorDany
         ZonaDany zona = other.GetComponentInParent<ZonaDany>();
         if (zona == null && !other.CompareTag("Obstacle")) return;
         if (!RebreDany(zona != null ? zona.dany : 10, other.bounds.center)) return;
+        Combat?.objectes.Efecte(other.ClosestPoint(transform.position), new Color(1, 0.65f, 0.2f), 0.8f, 0.35f);
+        Combat?.objectes.So(ObjectesCombat.SoCombat.Xoc);
         DestrueixObstacle destructible = other.GetComponent<DestrueixObstacle>();
         if (destructible != null)
         {
@@ -149,6 +151,7 @@ public class Jugador : MonoBehaviour, ReceptorDany
         velocitat.x = CoordenadaLocal(origen).x < transform.localPosition.x ? maxHoritzontalVel : -maxHoritzontalVel;
         MostrarEscut();
         efectes.Impacte();
+        if (escut > 0 && escut <= 25) efectes.AvisEscut();
         MostrarDany();
         if (escut == 0) sessio.DestruirJugador(this);
         return true;
@@ -163,9 +166,9 @@ public class Jugador : MonoBehaviour, ReceptorDany
         MostrarEscut();
     }
 
-    public void PrepararReaparicio()
+    public void PrepararReaparicio(int escutEntrada = -1)
     {
-        escut = EscutMaxim;
+        escut = escutEntrada < 0 ? EscutMaxim : Mathf.Clamp(escutEntrada, 1, EscutMaxim);
         vides = sessio.Estat.Vides;
         velocitat = Vector2.zero;
         inclinacioSuau = Quaternion.identity;

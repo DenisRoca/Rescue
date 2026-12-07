@@ -1,0 +1,196 @@
+using UnityEngine;
+
+public enum FaseBoss { Entrada, AvisRafega, Rafega, Descans, AvisBarrido, Barrido, Destruccio, Finalitzat }
+
+[RequireComponent(typeof(SalutCombat))]
+public sealed class BossFinal : MonoBehaviour
+{
+    public Transform visual, nucli, emissorEsquerre, emissorDret, amic, capsula;
+    public BoxCollider feixEsquerre, feixDret;
+    public LineRenderer avis;
+    [Min(0.5f)] public float tempsEntrada = 1.6f, tempsAvisRafega = 0.9f, tempsAvisBarrido = 1.25f, tempsBarrido = 3.2f;
+    [Min(1)] public int danyRafega = 15, danyBarrido = 18;
+    public SalutCombat Salut { get; private set; }
+    public FaseBoss Fase { get; private set; }
+    public bool Enrabiat => Salut.Vida <= Salut.vidaMaxima / 2;
+    public float CentreCorredor { get; private set; }
+    public float AmpladaCorredor => Enrabiat ? 2.1f : 2.4f;
+    public Vector3 PuntFixat { get; private set; }
+    public int TretsEmesos { get; private set; }
+    public int BarridosCompletats { get; private set; }
+    private SessioPartida sessio;
+    private ObjectesCombat objectes;
+    private Transform marc;
+    private Material materialNucli;
+    private float temps, tempsFase, properTret, properEfecte;
+    private int tretsPendents, sentit = 1;
+    private bool properBarrido;
+    private Vector3 origenAmic;
+    private Vector3 escalaNucli;
+    private MaterialPropertyBlock propietatsFeix;
+
+    private void Awake()
+    {
+        Salut = GetComponent<SalutCombat>(); Salut.AdmetDany = false;
+        sessio = SessioPartida.Instancia; objectes = FindAnyObjectByType<ObjectesCombat>();
+        marc = transform.parent;
+        materialNucli = nucli.GetComponent<Renderer>().material;
+        escalaNucli = nucli.localScale;
+        propietatsFeix = new MaterialPropertyBlock();
+        Fase = FaseBoss.Entrada;
+        CessarAtacs();
+    }
+    private void OnEnable() { if (Salut == null) Salut = GetComponent<SalutCombat>(); Salut.Mort += Morir; }
+    private void OnDisable() { if (Salut != null) Salut.Mort -= Morir; if (sessio != null) sessio.RetirarBoss(this); }
+    private void Start() { sessio.RegistrarBoss(this); }
+    private void Update()
+    {
+        if (Fase == FaseBoss.Destruccio) { ActualitzarRescat(); return; }
+        if (!sessio.PermetControl || Salut.Destruit || sessio.JugadorActual == null) return;
+        temps += Time.deltaTime; tempsFase += Time.deltaTime;
+        transform.localPosition = new Vector3(Mathf.Sin(temps * 0.42f), Mathf.Sin(temps * 0.65f) * 0.25f,
+            Fase == FaseBoss.Entrada ? Mathf.Lerp(65, 32, Mathf.SmoothStep(0, 1, tempsFase / tempsEntrada)) : 32);
+        if (visual != null) visual.localRotation = Quaternion.Euler(0, Mathf.Sin(temps * 0.6f) * 8, Mathf.Sin(temps * 0.8f) * 3);
+        nucli.localScale = escalaNucli * (1f + Mathf.Sin(temps * 5) * 0.05f);
+        materialNucli.SetColor("_BaseColor", Salut.AdmetDany ? new Color(0.1f, 0.95f, 1f) : new Color(1f, 0.25f, 0.15f));
+        if (avis.enabled) { avis.SetPosition(0, nucli.position); avis.SetPosition(1, PuntFixat); }
+        switch (Fase)
+        {
+            case FaseBoss.Entrada:
+                if (tempsFase >= tempsEntrada) ComencarRafega();
+                break;
+            case FaseBoss.AvisRafega:
+                if (tempsFase >= tempsAvisRafega)
+                {
+                    tretsPendents = Enrabiat ? 5 : 3; properTret = Time.time;
+                    CanviarFase(FaseBoss.Rafega);
+                }
+                break;
+            case FaseBoss.Rafega:
+                if (Time.time >= properTret)
+                {
+                    Transform emissor = tretsPendents % 2 == 0 ? emissorEsquerre : emissorDret;
+                    Vector3 desti = PuntFixat + marc.right * ((tretsPendents % 3 - 1) * 0.4f);
+                    objectes.Disparar(false, emissor.position, desti, EquipCombat.Hostil, gameObject, danyRafega, 28);
+                    objectes.So(ObjectesCombat.SoCombat.Hostil);
+                    ++TretsEmesos; --tretsPendents; properTret = Time.time + (Enrabiat ? 0.16f : 0.2f);
+                    if (tretsPendents == 0) { properBarrido = true; CanviarFase(FaseBoss.Descans); }
+                }
+                break;
+            case FaseBoss.Descans:
+                if (tempsFase >= (Enrabiat ? 1.3f : 1.6f))
+                {
+                    if (properBarrido)
+                    {
+                        sentit = -sentit; CentreCorredor = -1.5f * sentit;
+                        CanviarFase(FaseBoss.AvisBarrido);
+                        objectes.So(ObjectesCombat.SoCombat.Avis);
+                        sessio.MostrarAvis("ESCOMBRAT · ENTRA AL PASSADÍS I SEGUEIX-LO", new Color(1, 0.7f, 0.25f), 2);
+                    }
+                    else ComencarRafega();
+                }
+                break;
+            case FaseBoss.AvisBarrido:
+                ActualitzarFeixos(false);
+                if (tempsFase >= (Enrabiat ? 1f : tempsAvisBarrido)) CanviarFase(FaseBoss.Barrido);
+                break;
+            case FaseBoss.Barrido:
+                CentreCorredor = Mathf.Lerp(-1.5f, 1.5f, Mathf.Clamp01(tempsFase / tempsBarrido)) * sentit;
+                ActualitzarFeixos(true);
+                if (tempsFase >= tempsBarrido)
+                {
+                    ++BarridosCompletats; properBarrido = false;
+                    CanviarFase(FaseBoss.Descans);
+                }
+                break;
+        }
+    }
+    private void ComencarRafega()
+    {
+        PuntFixat = sessio.JugadorActual.transform.position;
+        CanviarFase(FaseBoss.AvisRafega);
+        objectes.So(ObjectesCombat.SoCombat.Avis);
+        sessio.MostrarAvis("RÀFEGA DIRIGIDA · MOU-TE DESPRÉS DE L'AVÍS", Color.cyan, 1.5f);
+    }
+    private void CanviarFase(FaseBoss fase)
+    {
+        Fase = fase; tempsFase = 0;
+        CessarAtacs();
+        avis.enabled = fase == FaseBoss.AvisRafega;
+        Salut.AdmetDany = fase == FaseBoss.AvisRafega || fase == FaseBoss.Rafega || fase == FaseBoss.Descans;
+        if (fase == FaseBoss.AvisBarrido || fase == FaseBoss.Barrido) ActualitzarFeixos(fase == FaseBoss.Barrido);
+    }
+    private void ActualitzarFeixos(bool actius)
+    {
+        float esquerda = CentreCorredor - AmpladaCorredor * 0.5f, dreta = CentreCorredor + AmpladaCorredor * 0.5f;
+        PosicionarFeix(feixEsquerre, (-3.2f + esquerda) / 2, esquerda + 3.2f, actius);
+        PosicionarFeix(feixDret, (dreta + 3.2f) / 2, 3.2f - dreta, actius);
+    }
+    private void PosicionarFeix(BoxCollider feix, float x, float amplada, bool actiu)
+    {
+        feix.gameObject.SetActive(true);
+        feix.transform.SetPositionAndRotation(marc.TransformPoint(new Vector3(x, 0, 14)), marc.rotation);
+        feix.transform.localScale = new Vector3(Mathf.Max(0.02f, amplada), 5.6f, 35);
+        feix.enabled = actiu;
+        Renderer rend = feix.GetComponent<Renderer>();
+        rend.enabled = true;
+        propietatsFeix.SetColor("_BaseColor", actiu ? new Color(1f, 0.15f, 0.1f, 0.35f) : new Color(1f, 0.75f, 0.2f, 0.1f));
+        rend.SetPropertyBlock(propietatsFeix);
+    }
+    private void FixedUpdate()
+    {
+        if (Fase != FaseBoss.Barrido || !sessio.PermetControl || sessio.JugadorActual == null) return;
+        Collider jugador = sessio.JugadorActual.GetComponent<Collider>();
+        Physics.SyncTransforms();
+        for (int i = 0; i < 2; ++i)
+        {
+            BoxCollider feix = i == 0 ? feixEsquerre : feixDret;
+            if (Physics.ComputePenetration(jugador, jugador.transform.position, jugador.transform.rotation,
+                feix, feix.transform.position, feix.transform.rotation, out _, out _))
+            {
+                sessio.JugadorActual.RebreImpacte(new ImpacteCombat(danyBarrido, jugador.bounds.center, EquipCombat.Hostil, gameObject));
+                break;
+            }
+        }
+    }
+    public void CessarAtacs()
+    {
+        if (avis != null) avis.enabled = false;
+        if (feixEsquerre != null) feixEsquerre.gameObject.SetActive(false);
+        if (feixDret != null) feixDret.gameObject.SetActive(false);
+    }
+    private void Morir(SalutCombat salut)
+    {
+        if (!sessio.FinalitzarBoss(this)) return;
+        Fase = FaseBoss.Destruccio; tempsFase = 0; properEfecte = 0;
+        origenAmic = amic.position;
+        if (capsula != null) capsula.gameObject.SetActive(false);
+    }
+    private void ActualitzarRescat()
+    {
+        if (sessio.Estat.Fase != FasePartida.Rescat || sessio.BossActual != this) return;
+        tempsFase += Time.deltaTime;
+        if (tempsFase < 1.2f)
+        {
+            visual.localRotation *= Quaternion.Euler(0, 0, Time.deltaTime * 90);
+            if (tempsFase >= properEfecte)
+            {
+                objectes.Efecte(transform.position + marc.right * Mathf.Sin(tempsFase * 15) * 3, new Color(1, 0.4f, 0.1f), 3f, 0.5f);
+                objectes.So(ObjectesCombat.SoCombat.Destruccio); properEfecte += 0.3f;
+            }
+        }
+        else
+        {
+            if (visual.gameObject.activeSelf)
+            {
+                bool conteDrac = visual.Find("DracCaptiu") != null;
+                visual.gameObject.SetActive(false); nucli.gameObject.SetActive(false);
+                amic.gameObject.SetActive(!conteDrac); objectes.So(ObjectesCombat.SoCombat.Millora);
+            }
+            Vector3 desti = sessio.JugadorActual.transform.position + marc.forward * 4.2f + marc.up * 1.2f;
+            amic.position = Vector3.Lerp(origenAmic, desti, Mathf.SmoothStep(0, 1, (tempsFase - 1.2f) / 1.6f));
+            amic.rotation = marc.rotation;
+        }
+    }
+    private void OnDestroy() { if (materialNucli != null) Destroy(materialNucli); }
+}

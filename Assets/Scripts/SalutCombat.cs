@@ -8,6 +8,8 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
 {
     public EquipCombat equip = EquipCombat.Hostil;
     [Min(1)] public int vidaMaxima = 60;
+    public bool retirarEnMorir = true;
+    public bool AdmetDany { get; set; } = true;
     public UnityEvent enMorir = new UnityEvent();
     public event Action<SalutCombat> Mort;
     public event Action<ImpacteCombat> DanyRebut;
@@ -32,7 +34,7 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
     }
     public bool RebreImpacte(ImpacteCombat impacte)
     {
-        if (Destruit || impacte.Dany <= 0 || !DanyCombat.Oposats(impacte.Equip, equip)
+        if (Destruit || !AdmetDany || impacte.Dany <= 0 || !DanyCombat.Oposats(impacte.Equip, equip)
             || !SessioPartida.Instancia.PermetControl) return false;
         Vida = Mathf.Max(0, Vida - impacte.Dany);
         flaixFins = Time.time + 0.1f;
@@ -45,7 +47,7 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
             espai?.So(ObjectesCombat.SoCombat.Destruccio);
             Mort?.Invoke(this);
             enMorir.Invoke();
-            Destroy(gameObject);
+            if (retirarEnMorir) Destroy(gameObject);
         }
         return true;
     }

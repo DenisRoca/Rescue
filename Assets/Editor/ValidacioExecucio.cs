@@ -233,8 +233,8 @@ public static class ValidacioExecucio
                     Seguent(11);
                     break;
                 case 11:
-                    if (sessio.Estat.Fase != FasePartida.FiTram) return;
-                    Exigir(finals == 1 && !sessio.PermetControl, "El riu acaba una sola vegada, aturat i sense declarar victòria");
+                    if (!sessio.PermetControl || SceneManager.GetActiveScene().name != "Cel") return;
+                    Exigir(finals == 1 && sessio.Estat.Checkpoint == PuntControl.Cel, "El riu acaba una sola vegada i continua al cel amb CP1, sense declarar victòria");
                     Exigir(UnityEngine.Object.FindObjectsByType<Jugador>().Length == 1, "No queden jugadors duplicats després de les recàrregues");
                     Acabar(true, "Cicle real en Play Mode completat");
                     break;

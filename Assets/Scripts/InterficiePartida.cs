@@ -15,6 +15,9 @@ public sealed class InterficiePartida : MonoBehaviour
     private TextMeshProUGUI recursos, ajuda;
     private TextMeshProUGUI avis;
     private float avisFins;
+    private GameObject hudBoss;
+    private RectTransform barraBoss;
+    private TextMeshProUGUI nomBoss;
     public float AlfaFos
     {
         get => fos.alpha;
@@ -51,6 +54,15 @@ public sealed class InterficiePartida : MonoBehaviour
         fonsBarra.pivot = new Vector2(0, 1); fonsBarra.anchoredPosition = new Vector2(28, -100);
         barraEscut = Imatge(fonsBarra, "EscutActual", new Color(0.2f, 0.9f, 1f), Vector2.zero);
         Omplir(barraEscut);
+        hudBoss = new GameObject("HUDBoss", typeof(RectTransform)); hudBoss.transform.SetParent(hud.transform, false);
+        Omplir(Rect(hudBoss));
+        nomBoss = Text(hudBoss.transform, "NomBoss", 21, TextAlignmentOptions.Center);
+        Rect(nomBoss.gameObject).anchorMin = Rect(nomBoss.gameObject).anchorMax = new Vector2(0.5f, 1);
+        Rect(nomBoss.gameObject).anchoredPosition = new Vector2(0, -126); Rect(nomBoss.gameObject).sizeDelta = new Vector2(780, 32);
+        RectTransform fonsBoss = Imatge(hudBoss.transform, "VidaBossFons", new Color(0.04f, 0.02f, 0.1f), new Vector2(440, 9));
+        fonsBoss.anchorMin = fonsBoss.anchorMax = new Vector2(0.5f, 1); fonsBoss.anchoredPosition = new Vector2(0, -149);
+        barraBoss = Imatge(fonsBoss, "VidaBossActual", new Color(1f, 0.35f, 0.45f), Vector2.zero); Omplir(barraBoss);
+        hudBoss.SetActive(false);
         ajuda = Text(hud.transform, "Controls", 17, TextAlignmentOptions.BottomLeft);
         avis = Text(hud.transform, "Avis", 22, TextAlignmentOptions.Center);
         Rect(avis.gameObject).anchorMin = Rect(avis.gameObject).anchorMax = new Vector2(0.5f, 0);
@@ -96,24 +108,29 @@ public sealed class InterficiePartida : MonoBehaviour
         vides.text = $"VIDES  {estat.Vides}";
         vides.gameObject.SetActive(fase != FasePartida.Menu && !carregant);
         hud.SetActive(fase != FasePartida.Menu && !carregant);
-        bool mostrar = !carregant && (fase == FasePartida.Pausa || fase == FasePartida.Derrota || fase == FasePartida.FiTram);
+        bool mostrar = !carregant && (fase == FasePartida.Pausa || fase == FasePartida.Derrota || fase == FasePartida.FiTram || fase == FasePartida.Victoria);
         finestra.SetActive(mostrar);
         if (!mostrar) return;
         switch (fase)
         {
+            case FasePartida.Victoria:
+                titol.text = "AMIC RESCATAT!";
+                descripcio.text = "Has derrotat l'OVNI i el teu amic torna amb tu.\nMissió completada!";
+                textAccio.text = "NOVA PARTIDA";
+                break;
             case FasePartida.Derrota:
                 titol.text = "NAU DESTRUÏDA";
                 descripcio.text = "No queden vides. Torna-ho a intentar!";
                 textAccio.text = "NOVA PARTIDA";
                 break;
             case FasePartida.FiTram:
-                titol.text = "FINAL DEL RIU";
+                titol.text = "FINAL DEL TRAM";
                 descripcio.text = "Has arribat al final del recorregut.";
                 textAccio.text = "REPETIR";
                 break;
             default:
                 titol.text = "PAUSA";
-                descripcio.text = "WASD: moviment · Ratolí: apuntar\nEsquerre: làser · Dret: bomba · Q/E: roll";
+                descripcio.text = "WASD: moviment · Ratolí: apuntar · Q/E: roll\nAccessos: 0 inici · 1 cel · 2 espai · 3 boss";
                 textAccio.text = "CONTINUAR";
                 break;
         }
@@ -123,15 +140,25 @@ public sealed class InterficiePartida : MonoBehaviour
     {
         avis.gameObject.SetActive(Time.time < avisFins);
         SessioPartida sessio = SessioPartida.Instancia;
+        BossFinal boss = sessio.BossActual;
+        hudBoss.SetActive(boss != null && !boss.Salut.Destruit);
+        if (boss != null)
+        {
+            barraBoss.anchorMax = new Vector2(boss.Salut.Vida / (float)boss.Salut.vidaMaxima, 1);
+            nomBoss.text = "OVNI" + (boss.Enrabiat ? " · FASE 2" : "") + "  " + boss.Salut.Vida + " / " + boss.Salut.vidaMaxima
+                + (boss.Salut.AdmetDany ? "  ·  NUCLI VULNERABLE" : "  ·  ESCUT ACTIU");
+        }
         Jugador jugador = sessio.JugadorActual;
         if (jugador == null || !hud.activeSelf) { mira.gameObject.SetActive(false); return; }
         CombatJugador combat = jugador.Combat;
-        recursos.text = $"ESCUT  {jugador.escut} / {jugador.EscutMaxim}\nBOMBES  {sessio.Estat.Bombes} / {sessio.Estat.MaximBombes}    LÀSER  {(sessio.Estat.LaserDoble ? "DOBLE" : "BÀSIC")}";
+        string tram = sessio.TramActual != null ? sessio.TramActual.nom : "PRÀCTICA";
+        recursos.text = $"ESCUT  {jugador.escut} / {jugador.EscutMaxim}\nBOMBES  {sessio.Estat.Bombes} / {sessio.Estat.MaximBombes}    LÀSER  {(sessio.Estat.LaserDoble ? "DOBLE" : "BÀSIC")}\n{tram}  ·  CP {(int)sessio.Estat.Checkpoint}";
         barraEscut.anchorMax = new Vector2(jugador.escut / (float)jugador.EscutMaxim, 1);
         bool practica = jugador.gameObject.scene.name == "PracticaCombat";
         ajuda.text = "WASD: moure · Ratolí: apuntar · Clic: làser · Clic dret: bomba · Q/E: roll · Esc: pausa";
         if (practica) ajuda.text += "\nPRÀCTICA  |  T: làser doble · R: reposar bombes · H: dany 25 · Maj+H: letal. Les dianes es renoven.";
-        if (combat != null) ajuda.text += combat.RollDisponible >= 1 ? "\nROLL PREPARAT" : $"\nROLL  {Mathf.RoundToInt(combat.RollDisponible * 100)} %";
+        if (combat != null) ajuda.text += (combat.RollDisponible >= 1 ? "\nROLL PREPARAT" : $"\nROLL  {Mathf.RoundToInt(combat.RollDisponible * 100)} %")
+            + "  ·  0: inici / 1: cel / 2: espai / 3: boss";
         mira.gameObject.SetActive(combat != null && combat.MiraVisible);
         if (combat == null) return;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(Rect(hud), combat.MiraPantalla, null, out Vector2 pos);
@@ -177,6 +204,7 @@ public sealed class InterficiePartida : MonoBehaviour
         Image image = obj.GetComponent<Image>();
         image.color = new Color(0.08f, 0.28f, 0.36f);
         Button button = obj.GetComponent<Button>();
+        obj.AddComponent<BotoResposta>();
         button.targetGraphic = image;
         ColorBlock colors = button.colors;
         colors.highlightedColor = new Color(0.6f, 1f, 1f);

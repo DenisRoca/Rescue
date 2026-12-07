@@ -15,6 +15,9 @@ public class CreaRiu : MonoBehaviour
     public Vector3[] riu;
     public SplineContainer cami;
     public Vector3 offsetSub;
+    public bool generarAigua = true;
+    [Min(0)] public float duradaObjectiu;
+    [Min(0)] public int segmentsFinalsDecoratius;
     [SerializeField] private Transform previsualitzacio;
     [SerializeField] private bool avisarSessioAlFinal = true;
     [SerializeField] private UnityEvent alFinalDelTram = new UnityEvent();
@@ -109,9 +112,20 @@ public class CreaRiu : MonoBehaviour
         cami.Spline.SetTangentMode(TangentMode.AutoSmooth);
         Preparat = true;
         finestra = Mathf.Clamp(segmentsInicials, 1, segments.Count);
-        if (aiguaPrefab != null)
+        if (generarAigua && aiguaPrefab != null)
             for (int i = 0; i < finestra; ++i) grupsAigua.Add(CrearGrupAigua(segments[i]));
-        else Debug.LogWarning("Riu: falta el prefab d'aigua; el terreny continua disponible.", this);
+        else if (generarAigua) Debug.LogWarning("Riu: falta el prefab d'aigua; el terreny continua disponible.", this);
+        // Continuació visual més enllà de l'extrem del raíl: el canvi de tram
+        // es produeix abans de mostrar un tall de terreny o d'aigua a càmera.
+        for (int i = 0; i < segmentsFinalsDecoratius; ++i)
+        {
+            Transform marc = new GameObject("SortidaDecorativa_" + i).transform;
+            marc.SetParent(transform, false); marc.SetPositionAndRotation(pos, rot);
+            GameObject obj = Instantiate(riuPrefabs[0], marc, false);
+            Transform fi = obj.transform.Find("Fi");
+            pos = fi.position; rot = fi.rotation;
+            if (generarAigua && aiguaPrefab != null) CrearGrupAigua(marc);
+        }
     }
 
     private void Start()
@@ -119,6 +133,11 @@ public class CreaRiu : MonoBehaviour
         if (!Preparat || animacio == null) return;
         animacio.Container = cami;
         animacio.Loop = SplineAnimate.LoopMode.Once;
+        if (duradaObjectiu > 0)
+        {
+            animacio.AnimationMethod = SplineAnimate.Method.Time;
+            animacio.Duration = duradaObjectiu;
+        }
         animacio.Completed += NotificarFinal;
         animacio.Restart(false);
     }
