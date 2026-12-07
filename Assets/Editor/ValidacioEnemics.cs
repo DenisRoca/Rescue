@@ -136,6 +136,9 @@ public static class ValidacioEnemics
         RecollibleCombat premi = UnityEngine.Object.FindAnyObjectByType<RecollibleCombat>();
         Exigir(premi.tipus == TipusRecollible.Escut && Mathf.Abs(premi.PosicioLocal.x) <= 2 && premi.PosicioLocal.y <= jugador.maxVerticalPos && premi.PosicioLocal.z > 10,
             "Drop recol·locat davant, dins dels límits i a la franja lliure d'obstacles");
+        // El cop anterior encara empeny lateralment: estabilitzar abans d'alinear
+        // aquesta prova de recollida, sense canviar-ne el collider ni el radi.
+        yield return new WaitForSeconds(0.65f);
         jugador.transform.localPosition = new Vector3(premi.PosicioLocal.x, premi.PosicioLocal.y, 0);
         yield return Esperar(() => objectes.RecompensesRecollides == 1, "Recollida física de Supply Ring");
         Exigir(jugador.escut == 100 && !premi.IntentarRecollir(jugador), "Supply Ring cura amb límit màxim i no es pot recollir dues vegades");

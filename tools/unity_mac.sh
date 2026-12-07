@@ -36,9 +36,27 @@ case "${1:-check}" in
   playtest-enemies)
     exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioEnemics.Comencar -logFile "$rescue_root/output/logs/validacio-enemics.log"
     ;;
+  prepare-level)
+    exec "$rescue_editor" -batchmode -nographics -quit -projectPath "$rescue_root" -executeMethod PrepararNivell.Executar -logFile "$rescue_root/output/logs/preparar-nivell.log"
+    ;;
+  playtest-level)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioNivell.Comencar -logFile "$rescue_root/output/logs/validacio-nivell.log"
+    ;;
   build-mac)
     mkdir -p output/mac
     exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -buildTarget osxuniversal -buildOSXUniversalPlayer "$rescue_root/output/mac/Rescue.app" -logFile "$rescue_root/output/logs/build-mac.log"
+    ;;
+  prepare-boss)
+    exec "$rescue_editor" -batchmode -nographics -quit -projectPath "$rescue_root" -executeMethod PrepararBoss.Executar -logFile "$rescue_root/output/logs/preparar-boss.log"
+    ;;
+  prepare-history)
+    exec "$rescue_editor" -batchmode -nographics -quit -projectPath "$rescue_root" -executeMethod PrepararHistoria.Executar -logFile "$rescue_root/output/logs/preparar-historia.log"
+    ;;
+  playtest-history)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioHistoria.Comencar -logFile "$rescue_root/output/logs/validacio-historia.log"
+    ;;
+  playtest-boss)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioBoss.Comencar -logFile "$rescue_root/output/logs/validacio-boss.log"
     ;;
   build-windows)
     exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -buildTarget win64 -executeMethod BuildWindows.Construir -logFile "$rescue_root/output/logs/build-windows.log"
@@ -47,7 +65,7 @@ case "${1:-check}" in
     exec "$rescue_editor" -projectPath "$rescue_root" -logFile "$rescue_root/output/logs/editor-gui.log"
     ;;
   *)
-    echo "Uso: $0 {check|playtest|playtest-menu|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|build-mac|build-windows|open}" >&2
+    echo "Uso: $0 {check|playtest|playtest-menu|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|prepare-level|playtest-level|prepare-boss|playtest-boss|prepare-history|playtest-history|build-mac|build-windows|open}" >&2
     exit 2
     ;;
 esac

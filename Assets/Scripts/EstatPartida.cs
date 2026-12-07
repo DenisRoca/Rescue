@@ -1,6 +1,6 @@
 using System;
 
-public enum FasePartida { Menu, Reapareixent, Jugant, Pausa, Morint, Derrota, FiTram }
+public enum FasePartida { Menu, Reapareixent, Jugant, Pausa, Morint, Derrota, FiTram, Rescat, Victoria }
 public enum PuntControl { Inici, Cel, Espai }
 
 // L'estat sobreviu al jugador; no depèn de l'escena ni de les físiques.
@@ -67,6 +67,29 @@ public sealed class EstatPartida
         if (Fase != FasePartida.Jugant) return false;
         Fase = FasePartida.FiTram;
         return true;
+    }
+    public bool PrepararSeguentTram()
+    {
+        if (Fase != FasePartida.FiTram || Vides <= 0) return false;
+        Fase = FasePartida.Reapareixent;
+        return true;
+    }
+    public bool IniciarRescat()
+    {
+        if (Fase != FasePartida.Jugant || Vides <= 0) return false;
+        Fase = FasePartida.Rescat;
+        return true;
+    }
+    public bool Guanyar()
+    {
+        if (Fase != FasePartida.Rescat) return false;
+        Fase = FasePartida.Victoria;
+        return true;
+    }
+    public void PrepararAcces(PuntControl punt)
+    {
+        NovaPartida();
+        Checkpoint = Enum.IsDefined(typeof(PuntControl), punt) ? punt : PuntControl.Inici;
     }
     public void TornarAlMenu()
     {
