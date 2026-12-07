@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3321364972274200340}
   - component: {fileID: 330487264068643684}
   - component: {fileID: 1698395808356539667}
+  - component: {fileID: 830012340000000001}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Obstacle
@@ -469,3 +470,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 393f363607d9dcf4aa7b8d5dcc9582ad, type: 3}
   m_PrefabInstance: {fileID: 7367448198292468902}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &830012340000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2448278263138394211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab8172f58b7e416e933627247372a9f3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ZonaDany
+  dany: 10
+  consumirEnContacte: 0

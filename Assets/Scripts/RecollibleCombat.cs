@@ -1,0 +1,93 @@
+using UnityEngine;
+
+public enum TipusRecollible { Escut, Laser, Bomba }
+
+public sealed class RecollibleCombat : MonoBehaviour
+{
+    public TipusRecollible tipus;
+    [Min(1)] public int quantitat = 35;
+    [Min(1)] public float durada = 6f;
+    [Min(0.1f)] public float radiRecollida = 0.65f;
+    public Transform visual;
+    public Color color = Color.green;
+    public bool Recollit { get; private set; }
+    public Vector3 PosicioLocal => rail != null ? rail.InverseTransformPoint(transform.position) : transform.position;
+    private Transform rail;
+    private ObjectesCombat objectes;
+    private SessioPartida sessio;
+    private Vector3 local, escala, origenAbsorcio;
+    private float inici, absorcio;
+    private bool preparat;
+    private void Awake()
+    {
+        sessio = SessioPartida.Instancia;
+        if (visual == null) visual = transform;
+        escala = visual.localScale;
+    }
+    public void Preparar(Transform marc, ObjectesCombat espai, Vector3 origen)
+    {
+        rail = marc; objectes = espai;
+        Vector3 rel = rail.InverseTransformPoint(origen);
+        // Franja superior i lateral: lliure del pilar del pont i de la roca baixa.
+        local = new Vector3(rel.x < 0 ? -1.7f : 1.7f, 1f, 14f);
+        transform.SetPositionAndRotation(rail.TransformPoint(local), rail.rotation);
+        inici = Time.time; preparat = true;
+    }
+    private void Update()
+    {
+        if (!preparat || !sessio.PermetControl || rail == null) return;
+        Jugador jugador = sessio.JugadorActual;
+        if (jugador == null) return;
+        if (Recollit)
+        {
+            float t = (Time.time - absorcio) / 0.2f;
+            transform.position = Vector3.Lerp(origenAbsorcio, jugador.transform.position, t);
+            visual.localScale = escala * Mathf.Max(0, 1f - t);
+            if (t >= 1) Destroy(gameObject);
+            return;
+        }
+        float temps = Time.time - inici;
+        if (temps >= durada) { Destroy(gameObject); return; }
+        local.z = Mathf.Lerp(14f, -6f, temps / durada);
+        transform.SetPositionAndRotation(rail.TransformPoint(local), rail.rotation);
+        visual.localRotation = Quaternion.Euler(0, 0, temps * 60f);
+        visual.localScale = escala * (1f + Mathf.Sin(temps * 5f) * 0.08f);
+        Physics.SyncTransforms();
+        Vector3 proper = jugador.GetComponent<Collider>().ClosestPoint(transform.position);
+        if (Vector3.Distance(proper, transform.position) <= radiRecollida) IntentarRecollir(jugador);
+    }
+    private void OnTriggerEnter(Collider col)
+    {
+        Jugador jugador = col.GetComponentInParent<Jugador>();
+        if (jugador != null) IntentarRecollir(jugador);
+    }
+    public bool IntentarRecollir(Jugador jugador)
+    {
+        if (!preparat || Recollit || !sessio.PermetControl || jugador != sessio.JugadorActual || jugador.escut <= 0) return false;
+        Recollit = true; absorcio = Time.time; origenAbsorcio = transform.position;
+        foreach (Collider col in GetComponentsInChildren<Collider>()) col.enabled = false;
+        string text;
+        switch (tipus)
+        {
+            case TipusRecollible.Escut:
+                int abans = jugador.escut;
+                jugador.RecuperarEscut(quantitat);
+                text = jugador.escut > abans ? "ESCUT +" + (jugador.escut - abans) : "ESCUT AL MÀXIM";
+                break;
+            case TipusRecollible.Laser:
+                text = jugador.Combat.MillorarLaser() ? "LÀSER DOBLE" : "LÀSER JA MILLORAT";
+                break;
+            default:
+                int bombes = sessio.Estat.Bombes;
+                jugador.Combat.ReposarBombes(quantitat);
+                text = sessio.Estat.Bombes > bombes ? "BOMBA +" + (sessio.Estat.Bombes - bombes) : "BOMBES AL MÀXIM";
+                break;
+        }
+        // També es consumeix al màxim: una sola resposta, sense acumular beneficis.
+        objectes.ComptarRecollida();
+        objectes.Efecte(transform.position, color, 0.75f, 0.25f);
+        objectes.So(ObjectesCombat.SoCombat.Recollida);
+        sessio.MostrarAvis(text, color);
+        return true;
+    }
+}

@@ -1,125 +1,190 @@
-using UnityEngine;
+using System;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Splines;
 
-
+[DefaultExecutionOrder(-200)]
 public class CreaRiu : MonoBehaviour
 {
-
     public GameObject[] riuPrefabs;
-
     public GameObject[] obstaclePrefabs;
-
     public GameObject aiguaPrefab;
-
     public GameObject submari;
-
-    public int segmentsInicials;
-
+    public int segmentsInicials = 10;
     public Vector3[] riu;
-
     public SplineContainer cami;
-
     public Vector3 offsetSub;
+    [SerializeField] private Transform previsualitzacio;
+    [SerializeField] private bool avisarSessioAlFinal = true;
+    [SerializeField] private UnityEvent alFinalDelTram = new UnityEvent();
 
-    private Vector3 pos, rot;
+    public event Action<CreaRiu> TramAcabat;
+    public bool Preparat { get; private set; }
+    public int NombreSegments => segments.Count;
+    public IReadOnlyList<Transform> Segments => segments;
+    private readonly List<Transform> segments = new List<Transform>();
+    private readonly List<Vector3> puntsInici = new List<Vector3>();
+    private readonly List<Transform> grupsAigua = new List<Transform>();
+    private SplineAnimate animacio;
+    private int segmentActual, primerActiu, finestra;
+    private bool acabat;
 
-    private List<Transform> segments = new List<Transform>();
-    private int idLlista;
-
-    private Vector3 nextSegmentPos;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Awake() //Awake millor perque es crida abans que Start
+    private void Awake()
     {
-        Destroy(this.transform.GetChild(0).gameObject);
-
-        pos = transform.position;
-        rot = transform.rotation.eulerAngles;
-        int segmentsAigua = 0;
-        for (int i = 0; i < riu.Length; i++)
+        if (previsualitzacio != null)
         {
-            for (int j = 0; j < riu[i].y; j++)
+            previsualitzacio.gameObject.SetActive(false);
+            Destroy(previsualitzacio.gameObject);
+        }
+        if (submari != null) animacio = submari.GetComponentInParent<SplineAnimate>();
+        if (cami == null)
+        {
+            Fallar("Falta la referència al contenidor del camí.");
+            return;
+        }
+        cami.Spline.Clear();
+        cami.Spline.Closed = false;
+        if (riu == null || riuPrefabs == null)
+        {
+            Fallar("Falta la llista de segments o de prefabs.");
+            return;
+        }
+
+        Vector3 pos = transform.position;
+        Quaternion rot = transform.rotation;
+        Vector3 puntFinal = pos;
+        for (int i = 0; i < riu.Length; ++i)
+        {
+            Vector3 entrada = riu[i];
+            if (!EnterNoNegatiu(entrada.x) || !EnterNoNegatiu(entrada.y) || !EsEnter(entrada.z)
+                || entrada.x >= riuPrefabs.Length || riuPrefabs[(int)entrada.x] == null)
             {
-                Vector3 element = riu[i];
-                if (j > 0) element.z = -1;
-                creaSegment((int)element.x, ref pos, ref rot, segmentsAigua < segmentsInicials, (int)element.z);
-                segmentsAigua++;
+                Debug.LogWarning($"Riu: entrada {i} invàlida; s'omet sense generar-la.", this);
+                continue;
+            }
+            GameObject original = riuPrefabs[(int)entrada.x];
+            if (original.transform.Find("Fi") == null)
+            {
+                Debug.LogWarning($"Riu: {original.name} no té marcador Fi; s'omet l'entrada {i}.", this);
+                continue;
+            }
+            int obstacle = (int)entrada.z;
+            bool obstacleValid = obstacle < 0 || (obstaclePrefabs != null && obstacle < obstaclePrefabs.Length
+                && obstaclePrefabs[obstacle] != null);
+            if (!obstacleValid)
+                Debug.LogWarning($"Riu: obstacle {obstacle} inexistent a l'entrada {i}; es genera només el terreny.", this);
+
+            for (int j = 0; j < (int)entrada.y; ++j)
+            {
+                // El mirall de la malla no s'ha d'heretar als colliders, obstacles o aigua.
+                Transform marc = new GameObject($"Segment_{segments.Count:D3}").transform;
+                marc.SetParent(transform, false);
+                marc.SetPositionAndRotation(pos, rot);
+                GameObject obj = Instantiate(original, marc, false);
+                obj.transform.localPosition = Vector3.zero;
+                obj.transform.localRotation = Quaternion.identity;
+                Transform sortida = obj.transform.Find("Fi");
+                // L'offset pertany al marc del raïl, no al mirall visual de Dre.
+                Vector3 escala = marc.lossyScale;
+                Vector3 offset = Vector3.Scale(offsetSub,
+                    new Vector3(Mathf.Abs(escala.x), Mathf.Abs(escala.y), Mathf.Abs(escala.z)));
+                Vector3 inici = marc.position + marc.rotation * offset;
+                puntsInici.Add(inici);
+                cami.Spline.Add(new BezierKnot(cami.transform.InverseTransformPoint(inici)));
+                segments.Add(marc);
+                if (j == 0 && obstacle >= 0 && obstacleValid)
+                    Instantiate(obstaclePrefabs[obstacle], marc, false);
+                pos = sortida.position;
+                rot = sortida.rotation;
+                puntFinal = pos + rot * offset;
             }
         }
+        if (segments.Count == 0)
+        {
+            Fallar("El recorregut és buit; no s'inicia l'animació del raïl.");
+            return;
+        }
+        cami.Spline.Add(new BezierKnot(cami.transform.InverseTransformPoint(puntFinal)));
         cami.Spline.SetTangentMode(TangentMode.AutoSmooth);
-        idLlista = segmentsInicials;
-        nextSegmentPos = segments[idLlista].position;
+        Preparat = true;
+        finestra = Mathf.Clamp(segmentsInicials, 1, segments.Count);
+        if (aiguaPrefab != null)
+            for (int i = 0; i < finestra; ++i) grupsAigua.Add(CrearGrupAigua(segments[i]));
+        else Debug.LogWarning("Riu: falta el prefab d'aigua; el terreny continua disponible.", this);
     }
 
-    void FixedUpdate()
+    private void Start()
     {
-        if ((idLlista != segments.Count) && ((nextSegmentPos - submari.transform.position).magnitude < ((segmentsInicials-2)*12)))
-        {
-            mouSegment();
-        }
+        if (!Preparat || animacio == null) return;
+        animacio.Container = cami;
+        animacio.Loop = SplineAnimate.LoopMode.Once;
+        animacio.Completed += NotificarFinal;
+        animacio.Restart(false);
     }
-
-    void creaSegment(int tipus, ref Vector3 pos, ref Vector3 rot, bool aigua, int obstacle)
+    private void OnDestroy()
     {
-        GameObject prefab = Instantiate(riuPrefabs[tipus]);
-        prefab.transform.position = pos;
-        prefab.transform.rotation = Quaternion.Euler(rot);
-        prefab.transform.parent = transform;
-        if (obstacle >= 0)
+        if (animacio != null) animacio.Completed -= NotificarFinal;
+    }
+    private void FixedUpdate()
+    {
+        if (!Preparat || animacio == null || acabat) return;
+        Vector3 observador = animacio.transform.position;
+        // S'avança pel següent pla del recorregut; mai pel pla lateral del jugador.
+        while (segmentActual + 1 < puntsInici.Count)
         {
-            GameObject obstaclePrefab = Instantiate(obstaclePrefabs[obstacle]);
-            obstaclePrefab.transform.parent = prefab.transform;
-            obstaclePrefab.transform.localPosition = Vector3.zero;
-            obstaclePrefab.transform.localRotation = Quaternion.identity;
+            Vector3 direccio = puntsInici[segmentActual + 1] - puntsInici[segmentActual];
+            if (Vector3.Dot(observador - puntsInici[segmentActual + 1], direccio) < 0f) break;
+            ++segmentActual;
         }
-        if (aigua)
+        int desti = Mathf.Clamp(segmentActual - 1, 0, segments.Count - finestra);
+        while (primerActiu < desti)
         {
-            GameObject cjtAigua = new GameObject();
-            cjtAigua.transform.parent = prefab.transform;
-            cjtAigua.transform.localPosition = Vector3.zero;
-            cjtAigua.transform.localRotation = Quaternion.identity;
-
-            //Superf�cie d'aigua
-            for (int j = 0; j < 5; j++)
+            int seguent = primerActiu + finestra;
+            if (grupsAigua.Count > 0)
             {
-                for (int k = 0; k < 12; k++)
-                {
-                    GameObject aiguaCube = Instantiate(aiguaPrefab);
-                    aiguaCube.transform.rotation = prefab.transform.rotation;
-                    aiguaCube.transform.position = pos + (-2 + j) * 2 * prefab.transform.right + 5 * prefab.transform.up + k * prefab.transform.forward;
-                    aiguaCube.transform.GetChild(0).GetComponent<AnimaAigua>().offset = Random.Range(0.7f, 1.3f) - k / 12f;
-                    aiguaCube.transform.parent = cjtAigua.transform;
-                }
+                Transform aigua = grupsAigua[primerActiu % grupsAigua.Count];
+                aigua.SetParent(segments[seguent], false);
+                aigua.localPosition = Vector3.up * 5f;
+                aigua.localRotation = Quaternion.identity;
+                aigua.localScale = Vector3.one;
             }
+            segments[primerActiu].gameObject.SetActive(false);
+            ++primerActiu;
         }
-
-        //Actualitzar pos i rot
-        pos = prefab.transform.GetChild(0).transform.position;
-        rot = prefab.transform.GetChild(0).transform.rotation.eulerAngles;
-
-        //Afegir knot al spline
-        Vector3 tangent = (pos - prefab.transform.position).normalized;
-        cami.Spline.Add(new BezierKnot(prefab.transform.position + offsetSub));
-
-        //Afegir a la llista de segments
-        segments.Add(prefab.transform);
     }
 
-
-
-    void mouSegment()
+    private Transform CrearGrupAigua(Transform segment)
     {
-        Transform prefabTransform = segments[idLlista - segmentsInicials];
-
-        GameObject cjtAigua = prefabTransform.GetChild(prefabTransform.childCount - 1).gameObject;
-        cjtAigua.transform.parent = segments[idLlista];
-        cjtAigua.transform.localPosition = Vector3.zero;
-        cjtAigua.transform.localRotation = Quaternion.identity;
-
-        prefabTransform.gameObject.SetActive(false);
-
-        idLlista++;
-        if(idLlista != segments.Count) nextSegmentPos = segments[idLlista].position;
+        Transform grup = new GameObject("GrupAigua").transform;
+        grup.SetParent(segment, false);
+        grup.localPosition = Vector3.up * 5f;
+        for (int j = 0; j < 5; ++j)
+            for (int k = 0; k < 12; ++k)
+            {
+                GameObject unitat = Instantiate(aiguaPrefab, grup, false);
+                unitat.transform.localPosition = new Vector3((-2 + j) * 2f, 0f, k);
+                unitat.transform.localRotation = Quaternion.identity;
+                AnimaAigua ona = unitat.GetComponentInChildren<AnimaAigua>();
+                if (ona != null) ona.offset = UnityEngine.Random.Range(0.7f, 1.3f) - k / 12f;
+            }
+        return grup;
     }
+    private void NotificarFinal()
+    {
+        if (acabat) return;
+        acabat = true;
+        animacio.Pause();
+        if (avisarSessioAlFinal) SessioPartida.Instancia.AcabarTram();
+        alFinalDelTram.Invoke();
+        TramAcabat?.Invoke(this);
+    }
+    private void Fallar(string missatge)
+    {
+        Debug.LogWarning($"Riu: {missatge}", this);
+        if (animacio != null) { animacio.Pause(); animacio.enabled = false; }
+    }
+    private static bool EsEnter(float valor) => !float.IsNaN(valor) && !float.IsInfinity(valor)
+        && valor >= int.MinValue && valor < int.MaxValue && valor == Mathf.Floor(valor);
+    private static bool EnterNoNegatiu(float valor) => EsEnter(valor) && valor >= 0;
 }

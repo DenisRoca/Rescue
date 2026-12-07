@@ -1,19 +1,13 @@
 using UnityEngine;
-using Unity.Mathematics;
 
 public class AnimaAigua : MonoBehaviour
 {
-
     public float offset;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private Vector3 posicioBase;
+    private void Awake() => posicioBase = transform.localPosition;
+    private void FixedUpdate()
     {
-        
-    }
-
-    void FixedUpdate()
-    {
-        transform.localPosition = Mathf.Sin(offset*2*math.PI) * 0.2f * Vector3.up;
+        transform.localPosition = posicioBase + Mathf.Sin(offset * 2f * Mathf.PI) * 0.2f * Vector3.up;
         offset += Time.fixedDeltaTime;
     }
 }
