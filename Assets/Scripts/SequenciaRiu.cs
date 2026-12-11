@@ -18,6 +18,7 @@ public sealed class SequenciaRiu : MonoBehaviour
         public GameObject prefab;
         public Vector3 posicio;
     }
+    [HideInInspector] public int versioTrobades;
     public CreaRiu riu;
     public ObjectesCombat objectes;
     public Onada[] onades = Array.Empty<Onada>();

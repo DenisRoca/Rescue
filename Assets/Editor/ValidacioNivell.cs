@@ -122,7 +122,11 @@ public static class ValidacioNivell
         var malles = visual.GetComponentsInChildren<MeshFilter>();
         Exigir(malles.Any(m => AssetDatabase.GetAssetPath(m.sharedMesh) == "Assets/Models/" + model + ".obj"), model + ": model original present");
         Transform forma = visual.Find(model == "pla" ? "Avio" : "NauEspacial");
-        var rend = forma.GetComponentsInChildren<Renderer>();
+        VisualVehicle ancoratges = forma.GetComponent<VisualVehicle>();
+        Exigir(ancoratges != null && ancoratges.cabina != null && ancoratges.motors.Length == 2
+            && ancoratges.canoEsquerre == jugador.Combat.sortidaEsquerra && ancoratges.canoDret == jugador.Combat.sortidaDreta,
+            model + ": prefab visual canònic amb cabina, dos motors i sortides reals");
+        var rend = forma.Find("ModelClasse").GetComponentsInChildren<Renderer>();
         Bounds limits = new Bounds(visual.InverseTransformPoint(rend[0].bounds.center), Vector3.zero);
         foreach (Renderer r in rend) limits.Encapsulate(visual.InverseTransformPoint(r.bounds.center));
         Exigir(limits.center.magnitude < 0.06f && forma.GetComponentsInChildren<Renderer>().All(r => r.sharedMaterials.All(m => m != null && m.shader != null
@@ -252,7 +256,7 @@ public static class ValidacioNivell
             yield return null;
         }
         Time.timeScale = 1;
-        foreach (var parella in new[] { ("Riu", 85f, 6), ("Cel", 85f, 9), ("Espai", 65f, 7) })
+        foreach (var parella in new[] { ("Riu", 100f, 12), ("Cel", 100f, 16), ("Espai", 80f, 14) })
         {
             Exigir(durades.ContainsKey(parella.Item1) && Mathf.Abs(durades[parella.Item1] - parella.Item2) < 1f,
                 parella.Item1 + ": durada de joc mesurada automàticament " + (durades.ContainsKey(parella.Item1) ? durades[parella.Item1].ToString("F2") : "absent") + " s");

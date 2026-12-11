@@ -172,11 +172,15 @@ public sealed class SessioPartida : MonoBehaviour
     {
         IEnumerator pla = Historia.Reproduir(moment);
         // El primer pas crea la càmera abans d'actualitzar la interfície i els controls.
-        if (pla.MoveNext())
+        try
         {
-            NotificarEstat();
-            do { yield return pla.Current; } while (pla.MoveNext());
+            if (pla.MoveNext())
+            {
+                NotificarEstat();
+                do { yield return pla.Current; } while (pla.MoveNext());
+            }
         }
+        finally { (pla as System.IDisposable)?.Dispose(); }
         NotificarEstat();
     }
     public void RegistrarBoss(BossFinal boss) { BossActual = boss; }
@@ -187,17 +191,17 @@ public sealed class SessioPartida : MonoBehaviour
             || SceneManager.GetActiveScene().name != "PlanetaBoss" || !Estat.IniciarRescat()) return false;
         boss.CessarAtacs();
         NotificarEstat();
-        MostrarAvis("OVNI DESTRUÏT · RECUPERANT EL TEU AMIC", Color.cyan, 3.3f);
+        MostrarAvis("CAMP DE CAPTURA DESACTIVAT", Color.cyan, 0.65f);
         transicio = StartCoroutine(SequenciaVictoria(boss));
         return true;
     }
     private IEnumerator SequenciaVictoria(BossFinal boss)
     {
-        yield return new WaitForSeconds(3.3f);
+        yield return new WaitForSeconds(0.65f);
         if (boss == null || BossActual != boss || Carregant) yield break;
         yield return PresentarHistoria(MomentHistoria.Reencontre);
         if (boss == null || BossActual != boss || Carregant || !Estat.Guanyar()) yield break;
-        boss.amic.gameObject.SetActive(true);
+        boss.PresentarAmicRescatat();
         SonsUI.Resultat(true);
         NotificarEstat(); transicio = null;
     }

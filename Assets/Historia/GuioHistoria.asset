@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a02a3ce4e08244227ba84a82e72554d6, type: 3}
+  m_Name: GuioHistoria
+  m_EditorClassIdentifier: Assembly-CSharp::GuioHistoria
+  plans:
+  - moment: 0
+    durada: 7.5
+    titol: UN DIA TRANQUIL...
+    relat: ...fins que alguna cosa es mou sota l'aigua.
+    preses:
+    - inici: 0
+      cameraInici: {x: -1, y: 3.8, z: -10}
+      cameraFi: {x: -1, y: 3.4, z: -9}
+      mira: {x: -1, y: 0.8, z: 0}
+      focus: 0
+      campVisual: 48
+    - inici: 0.25
+      cameraInici: {x: -1, y: 2.4, z: -6.8}
+      cameraFi: {x: 0, y: 2.7, z: -7.2}
+      mira: {x: 0, y: 0.2, z: 0}
+      focus: 1
+      campVisual: 46
+    - inici: 0.67
+      cameraInici: {x: -3.2, y: 2.6, z: -7.5}
+      cameraFi: {x: -1, y: 3, z: -9}
+      mira: {x: 0, y: -0.25, z: 0}
+      focus: 2
+      campVisual: 49
+    sons:
+    - progres: 0.18
+      tipus: 0
+      origen: 1
+    - progres: 0.34
+      tipus: 1
+      origen: 1
+    - progres: 0.61
+      tipus: 0
+      origen: 1
+    - progres: 0.82
+      tipus: 4
+      origen: 2
+  - moment: 1
+    durada: 7.5
+    titol: UNA SORPRESA AL CEL
+    relat: "No et perdr\xE9!"
+    preses:
+    - inici: 0
+      cameraInici: {x: -1, y: 3.7, z: -11}
+      cameraFi: {x: -0.5, y: 3.9, z: -10}
+      mira: {x: 0, y: 1.8, z: 1}
+      focus: 0
+      campVisual: 50
+    - inici: 0.3
+      cameraInici: {x: -2.2, y: 3.2, z: -6.4}
+      cameraFi: {x: -1, y: 3.1, z: -6.7}
+      mira: {x: -0.1, y: -0.1, z: 0.2}
+      focus: 3
+      campVisual: 48
+    - inici: 0.58
+      cameraInici: {x: -5, y: 3.2, z: -7.5}
+      cameraFi: {x: -5, y: 4.7, z: -10}
+      mira: {x: 0, y: -0.1, z: 0}
+      focus: 2
+      campVisual: 49
+    sons:
+    - progres: 0.16
+      tipus: 2
+      origen: 1
+    - progres: 0.39
+      tipus: 3
+      origen: 3
+    - progres: 0.57
+      tipus: 4
+      origen: 2
+    - progres: 0.65
+      tipus: 5
+      origen: 2
+  - moment: 2
+    durada: 6.5
+    titol: RUMB A LES ESTRELLES
+    relat: "Aix\xF2 encara no s'ha acabat."
+    preses:
+    - inici: 0
+      cameraInici: {x: -3, y: 6.2, z: -16}
+      cameraFi: {x: -2, y: 6.7, z: -14}
+      mira: {x: 1.2, y: 4.5, z: 4}
+      focus: 0
+      campVisual: 50
+    - inici: 0.31
+      cameraInici: {x: -2, y: 6.7, z: -8}
+      cameraFi: {x: -1, y: 7.2, z: -10}
+      mira: {x: 0, y: 0.1, z: 0}
+      focus: 3
+      campVisual: 51
+    - inici: 0.63
+      cameraInici: {x: -5, y: 3.8, z: -8}
+      cameraFi: {x: -5, y: 5, z: -11}
+      mira: {x: 0, y: -0.1, z: 0}
+      focus: 2
+      campVisual: 48
+    sons:
+    - progres: 0.18
+      tipus: 6
+      origen: 4
+    - progres: 0.4
+      tipus: 3
+      origen: 3
+    - progres: 0.66
+      tipus: 5
+      origen: 2
+    - progres: 0.87
+      tipus: 4
+      origen: 2
+  - moment: 3
+    durada: 8
+    titol: DE TORNADA JUNTS
+    relat: "Ja som aqu\xED. Tots dos."
+    preses:
+    - inici: 0
+      cameraInici: {x: -4, y: 4.4, z: -13}
+      cameraFi: {x: -3.2, y: 4, z: -12}
+      mira: {x: 1.5, y: 2, z: 2}
+      focus: 0
+      campVisual: 51
+    - inici: 0.31
+      cameraInici: {x: -2.5, y: 3.4, z: -7.5}
+      cameraFi: {x: -2, y: 2.8, z: -6.5}
+      mira: {x: 0, y: -0.1, z: 0}
+      focus: 1
+      campVisual: 46
+    - inici: 0.71
+      cameraInici: {x: -1.6, y: 2.5, z: -5.7}
+      cameraFi: {x: -1, y: 2.1, z: -4.8}
+      mira: {x: 0, y: -0.18, z: 0}
+      focus: 5
+      campVisual: 46
+    sons:
+    - progres: 0.04
+      tipus: 7
+      origen: 4
+    - progres: 0.25
+      tipus: 6
+      origen: 3
+    - progres: 0.58
+      tipus: 8
+      origen: 1
+    - progres: 0.87
+      tipus: 9
+      origen: 5

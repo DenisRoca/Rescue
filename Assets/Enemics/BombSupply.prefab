@@ -230,7 +230,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RecollibleCombat
   tipus: 2
   quantitat: 1
-  durada: 6
+  durada: 8
   radiRecollida: 0.65
   visual: {fileID: 7968268940657500934}
   color: {r: 1, g: 0.8, b: 0.09999997, a: 1}

@@ -101,7 +101,7 @@ public static class ValidacioEnemics
         ObjectesCombat objectes = seq.objectes;
         SplineAnimate rail = jugador.GetComponentInParent<SplineAnimate>();
         Transform marc = rail.transform;
-        Exigir(seq.onades.Length == 6 && seq.onades.Select(o => o.prefab.tipus).Distinct().Count() == 3, "Sis onades reals inclouen els tres arquetips");
+        Exigir(seq.onades.Length == 12 && seq.onades.Select(o => o.prefab.tipus).Distinct().Count() == 3, "Dotze aparicions en grups inclouen els tres arquetips");
         Exigir(seq.riu.riu.Count(v => v.z == 0) == 6 && seq.riu.riu.Count(v => v.z == 1) == 4, "Sis ponts distribuïts i quatre roques baixes integrats");
         Exigir(seq.decoracions.Any(d => d.prefab.GetComponent<ZonaDany>() != null) && seq.decoracions.Any(d => d.prefab.GetComponent<Collider>() == null),
             "Decoració dins/fora de la zona: col·lisionable i purament visual separades");

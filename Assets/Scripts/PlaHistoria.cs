@@ -1,117 +1,132 @@
 using UnityEngine;
 
-// Animació de plans curts amb formes articulades i models originals, sense físiques.
+// Director del escenario. Las secuencias evalúan poses; SessioPartida conserva el flujo del juego.
 public sealed class PlaHistoria : MonoBehaviour
 {
+    public GuioHistoria guio;
     public Camera cameraPla;
-    public Transform amic, protagonista, drac, mandibula, ovni, tentacle, capsula, submarí, avio, nau, moll, aigua, terra;
-    public Transform[] articulacions, ales;
+    public Light llumPrincipal;
+    public CaptiusHistoria captius;
+    public PersonaHistoria protagonistaActor;
+    public TentacleHistoria tentacleActor;
+    public VisualOvniHistoria ovniActor;
+    public Transform submarí, avio, nau, moll, aigua, terra, capsula, canviVehicle;
+    public GameObject fonsRiu, fonsCel, fonsPlaneta;
     public LineRenderer raig;
-    public Transform canviVehicle;
-    private MomentHistoria moment;
-    private AudioSource audioPla;
-    private AudioClip ascens, sorpresa;
-    private int soFet;
-    private MaterialPropertyBlock colorCanvi;
-    public void Preparar(MomentHistoria valor)
+    public EfectesHistoria efectes;
+    public PlaMoll plaMoll = new PlaMoll();
+    public PlaDrac plaDrac = new PlaDrac();
+    public PlaAbduccio plaAbduccio = new PlaAbduccio();
+    public PlaReencontre plaReencontre = new PlaReencontre();
+    public Transform[] heliceSub, alesAvio, aletesNau;
+    public Transform amic => captius.amic.transform;
+    public Transform protagonista => protagonistaActor.transform;
+    public Transform drac => captius.drac.transform;
+    public Transform mandibula => captius.drac.mandibula;
+    public Transform tentacle => tentacleActor.transform;
+    public Transform ovni => ovniActor.transform;
+    public MomentHistoria Moment { get; private set; }
+    public float Progres { get; private set; }
+    public GuioHistoria.Pla Dades { get; private set; }
+    private VisualVehicle subVisual, avioVisual, nauVisual;
+    private Transform[] parts;
+    private Quaternion[] rotacions;
+    private Vector3[] escales;
+    private int properSo;
+    public void Preparar(MomentHistoria moment)
     {
-        moment = valor; soFet = 0;
-        colorCanvi = new MaterialPropertyBlock();
-        audioPla = gameObject.AddComponent<AudioSource>(); audioPla.volume = 0.25f;
-        ascens = EfectesJugador.CrearSo("AscensHistoria", 0.6f, 160, 900, 0.12f);
-        sorpresa = EfectesJugador.CrearSo("SorpresaHistoria", 0.35f, 600, 220, 0.1f);
-        cameraPla.backgroundColor = moment == MomentHistoria.Muelle || moment == MomentHistoria.Drac
-            ? new Color(0.18f, 0.47f, 0.64f) : new Color(0.025f, 0.01f, 0.08f);
+        Moment = moment; Dades = guio.Llegir(moment); properSo = 0;
+        if (parts == null)
+        {
+            subVisual = submarí.GetComponentInChildren<VisualVehicle>(); avioVisual = avio.GetComponentInChildren<VisualVehicle>(); nauVisual = nau.GetComponentInChildren<VisualVehicle>();
+            parts = new Transform[heliceSub.Length + alesAvio.Length + aletesNau.Length];
+            heliceSub.CopyTo(parts, 0); alesAvio.CopyTo(parts, heliceSub.Length); aletesNau.CopyTo(parts, heliceSub.Length + alesAvio.Length);
+            rotacions = new Quaternion[parts.Length]; escales = new Vector3[parts.Length];
+            for (int i = 0; i < parts.Length; ++i) { rotacions[i] = parts[i].localRotation; escales[i] = parts[i].localScale; }
+        }
         moll.gameObject.SetActive(moment == MomentHistoria.Muelle);
         aigua.gameObject.SetActive(moment == MomentHistoria.Muelle || moment == MomentHistoria.Drac);
         terra.gameObject.SetActive(moment == MomentHistoria.Reencontre);
-        tentacle.gameObject.SetActive(moment == MomentHistoria.Muelle || moment == MomentHistoria.Drac);
+        fonsRiu.SetActive(moment == MomentHistoria.Muelle || moment == MomentHistoria.Drac);
+        fonsCel.SetActive(moment == MomentHistoria.Abduccio);
+        fonsPlaneta.SetActive(moment == MomentHistoria.Reencontre);
         drac.gameObject.SetActive(moment != MomentHistoria.Muelle);
+        tentacle.gameObject.SetActive(moment == MomentHistoria.Muelle || moment == MomentHistoria.Drac);
         ovni.gameObject.SetActive(moment == MomentHistoria.Abduccio || moment == MomentHistoria.Reencontre);
-        protagonista.gameObject.SetActive(moment == MomentHistoria.Muelle || moment == MomentHistoria.Reencontre);
         capsula.gameObject.SetActive(moment == MomentHistoria.Reencontre);
-        AnimaVehicles(0); Animar(0);
+        amic.gameObject.SetActive(true); protagonista.gameObject.SetActive(true);
+        cameraPla.backgroundColor = moment == MomentHistoria.Reencontre ? new Color(0.025f, 0.035f, 0.075f) : new Color(0.38f, 0.64f, 0.75f);
+        Animar(0);
     }
-    private static float Pas(float t, float a, float b) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
     public void Animar(float t)
     {
-        t = Mathf.Clamp01(t);
-        bool moll = moment == MomentHistoria.Muelle;
-        cameraPla.fieldOfView = moll ? 35 : 38;
-        cameraPla.transform.localPosition = moll ? Vector3.Lerp(new Vector3(-1, 4, -17), new Vector3(-0.7f, 3.8f, -16), t)
-            : Vector3.Lerp(new Vector3(0, 6, -21), new Vector3(0.6f, 5.6f, -20), t);
-        cameraPla.transform.LookAt(transform.TransformPoint(moll ? new Vector3(-2, 1.2f, 0) : new Vector3(0.6f, 3.2f, 0)));
-        foreach (Transform ala in ales) ala.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 36) * 18 * (ala.localPosition.x < 0 ? 1 : -1));
-        for (int i = 0; i < articulacions.Length; ++i)
-            articulacions[i].localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 8 + i * 0.4f) * 7);
-        drac.localPosition = new Vector3(3.2f, 3.2f + Mathf.Sin(t * 12) * 0.18f, 1);
-        drac.localRotation = Quaternion.Euler(0, 0, 0);
-        ovni.localPosition = new Vector3(2.5f, 7.8f, 2);
-        protagonista.localPosition = new Vector3(-4.8f, 0.8f, -0.5f);
-        mandibula.localRotation = Quaternion.Euler(0, 0, 22);
-        raig.enabled = false;
-        if (moment == MomentHistoria.Muelle)
+        t = Progres = Mathf.Clamp01(t);
+        for (int i = 0; i < parts.Length; ++i) { parts[i].localRotation = rotacions[i]; parts[i].localScale = escales[i]; }
+        for (int i = 0; i < heliceSub.Length; ++i) heliceSub[i].localRotation *= Quaternion.Euler(0, 0, t * Dades.durada * 720);
+        submarí.gameObject.SetActive(false); avio.gameObject.SetActive(false); nau.gameObject.SetActive(false);
+        raig.enabled = false; canviVehicle.gameObject.SetActive(false);
+        switch (Moment)
         {
-            tentacle.localPosition = new Vector3(1, -5 + Pas(t, 0.12f, 0.4f) * 5 - Pas(t, 0.63f, 0.9f) * 5, 0);
-            amic.localPosition = Vector3.Lerp(new Vector3(-1, 0.9f, -0.4f), new Vector3(1.1f, 1.9f, -0.5f), Pas(t, 0.35f, 0.55f));
-            amic.localPosition += Vector3.down * Pas(t, 0.63f, 0.9f) * 6;
-            protagonista.localPosition = Vector3.Lerp(new Vector3(-4.8f, 0.8f, -0.5f), submarí.localPosition + new Vector3(0, 0.45f, -0.4f), Pas(t, 0.65f, 0.92f));
-            protagonista.gameObject.SetActive(t < 0.94f);
+            case MomentHistoria.Muelle: plaMoll.Avaluar(this, t); break;
+            case MomentHistoria.Drac: plaDrac.Avaluar(this, t); break;
+            case MomentHistoria.Abduccio: plaAbduccio.Avaluar(this, t); break;
+            case MomentHistoria.Reencontre: plaReencontre.Avaluar(this, t); break;
         }
-        else if (moment == MomentHistoria.Drac)
+        ovniActor.Posar(t * Dades.durada, Moment == MomentHistoria.Reencontre ? 0.6f + Pas(t, 0, 0.25f) * 0.4f : 0);
+        PosarCamera(t);
+        while (properSo < Dades.sons.Length && t >= Dades.sons[properSo].progres)
         {
-            tentacle.localPosition = new Vector3(-4.3f, -1.6f - Pas(t, 0.35f, 0.8f) * 5, 0);
-            Vector3 boca = drac.localPosition + new Vector3(-2.2f, 0.1f, -0.45f);
-            float vol = Pas(t, 0.15f, 0.65f);
-            amic.localPosition = Vector3.Lerp(new Vector3(-4, 0.8f, -0.4f), boca, vol) + Vector3.up * Mathf.Sin(vol * Mathf.PI) * 3.8f;
-            amic.localScale = Vector3.one * Mathf.Lerp(1, 0.3f, Pas(t, 0.6f, 0.73f));
-            mandibula.localRotation = Quaternion.Euler(0, 0, 38 * (1 - Pas(t, 0.62f, 0.8f)));
-            drac.localPosition += new Vector3(4, 2, 0) * Pas(t, 0.78f, 1);
+            GuioHistoria.So so = Dades.sons[properSo++]; Vector3 punt = transform.TransformPoint(Focus(so.origen));
+            if (so.tipus == SoHistoria.Aigua) punt.y = aigua.position.y;
+            efectes.Emetre(so.tipus, punt);
         }
-        else if (moment == MomentHistoria.Abduccio)
-        {
-            drac.localPosition += Vector3.up * Pas(t, 0.25f, 0.8f) * 4;
-            drac.localScale = Vector3.one * Mathf.Lerp(1, 0.12f, Pas(t, 0.5f, 0.86f));
-            amic.localPosition = drac.localPosition + new Vector3(-1.6f, 0, -0.7f) * drac.localScale.x;
-            amic.localScale = Vector3.one * 0.3f * drac.localScale.x;
-            raig.enabled = t > 0.18f && t < 0.88f;
-            raig.SetPosition(0, ovni.position); raig.SetPosition(1, transform.TransformPoint(new Vector3(2.5f, -1, 1)));
-            ovni.localPosition += new Vector3(6, 3, 0) * Pas(t, 0.85f, 1);
-        }
-        else
-        {
-            ovni.localPosition = new Vector3(2.5f + Pas(t, 0, 0.3f) * 6, 7.8f - Pas(t, 0, 0.3f) * 12, 4);
-            ovni.localRotation = Quaternion.Euler(0, 0, t * 170);
-            drac.localPosition = Vector3.Lerp(new Vector3(3, 5, 1), new Vector3(2.5f, 3.1f, 1), Pas(t, 0, 0.3f));
-            mandibula.localRotation = Quaternion.Euler(0, 0, Pas(t, 0.2f, 0.4f) * 38);
-            capsula.localPosition = new Vector3(-0.2f, -0.4f, -0.7f);
-            Vector3 boca = drac.localPosition + new Vector3(-2.2f, 0, -0.5f);
-            amic.localPosition = Vector3.Lerp(boca, new Vector3(-0.2f, 0.55f, -0.7f), Pas(t, 0.32f, 0.58f));
-            amic.localScale = Vector3.one * Mathf.Lerp(0.3f, 1, Pas(t, 0.25f, 0.55f));
-            protagonista.localPosition = Vector3.Lerp(new Vector3(-5, 0.55f, -0.7f), new Vector3(-1.25f, 0.55f, -0.7f), Pas(t, 0.58f, 0.9f));
-        }
-        AnimaVehicles(t);
-        bool canvi = (moment == MomentHistoria.Drac || moment == MomentHistoria.Abduccio) && t > 0.73f && t < 0.9f;
-        canviVehicle.gameObject.SetActive(canvi);
-        if (canvi)
-        {
-            float fase = Mathf.InverseLerp(0.73f, 0.9f, t);
-            canviVehicle.localPosition = moment == MomentHistoria.Drac ? avio.localPosition : nau.localPosition;
-            canviVehicle.localScale = Vector3.one * Mathf.Lerp(0.5f, 5, fase);
-            colorCanvi.SetColor("_BaseColor", new Color(0.25f, 0.9f, 1, (1 - fase) * 0.4f));
-            canviVehicle.GetComponent<Renderer>().SetPropertyBlock(colorCanvi);
-        }
-        if (t > 0.2f && soFet == 0) { audioPla.PlayOneShot(sorpresa); soFet = 1; }
-        if (t > 0.7f && soFet == 1) { audioPla.PlayOneShot(ascens); soFet = 2; }
     }
-    private void AnimaVehicles(float t)
+    public void AssentarProtagonista(Transform vehicle)
     {
-        submarí.gameObject.SetActive(moment == MomentHistoria.Muelle || (moment == MomentHistoria.Drac && t < 0.77f));
-        avio.gameObject.SetActive((moment == MomentHistoria.Drac && t >= 0.77f) || (moment == MomentHistoria.Abduccio && t < 0.77f));
-        nau.gameObject.SetActive((moment == MomentHistoria.Abduccio && t >= 0.77f) || moment == MomentHistoria.Reencontre);
-        submarí.localPosition = moment == MomentHistoria.Muelle ? new Vector3(-6 + Pas(t, 0.78f, 1) * 4, -0.8f, -1) : new Vector3(-5, -0.5f + Pas(t, 0.65f, 0.77f) * 3, -1);
-        avio.localPosition = new Vector3(-5 + Pas(t, 0.77f, 1) * 2, 2 + Pas(t, 0.77f, 1) * 3, -1);
-        nau.localPosition = moment == MomentHistoria.Reencontre ? new Vector3(-5, -0.5f, 0) : new Vector3(-5 + Pas(t, 0.77f, 1) * 2, 2 + Pas(t, 0.77f, 1) * 5, -1);
+        VisualVehicle visual = vehicle == submarí ? subVisual : vehicle == avio ? avioVisual : nauVisual;
+        protagonistaActor.Posar(GestPersona.Assegut, Progres * Dades.durada);
+        protagonista.rotation = vehicle.rotation;
+        protagonistaActor.ColocarCintura(visual.cabina.position + vehicle.up * 0.1f);
     }
-    private void OnDestroy() { if (ascens != null) Destroy(ascens); if (sorpresa != null) Destroy(sorpresa); }
+    public void Transformar(bool capEspai, float fase)
+    {
+        fase = Mathf.Clamp01(fase);
+        Transform primer = capEspai ? avio : submarí, segon = capEspai ? nau : avio;
+        primer.gameObject.SetActive(fase < 0.5f); segon.gameObject.SetActive(fase >= 0.5f);
+        float plegar = Pas(fase, 0, 0.5f), desplegar = Pas(fase, 0.5f, 1);
+        if (!capEspai)
+            for (int i = 0; i < heliceSub.Length; ++i) heliceSub[i].localRotation = rotacions[i] * Quaternion.Euler(plegar * 90, 0, Progres * Dades.durada * 720);
+        for (int i = 0; i < alesAvio.Length; ++i)
+        {
+            float plegat = capEspai ? plegar : 1 - desplegar;
+            int k = heliceSub.Length + i;
+            alesAvio[i].localRotation = rotacions[k] * Quaternion.Euler(0, 0, (i == 0 ? -1 : 1) * 86 * plegat);
+        }
+        for (int i = 0; i < aletesNau.Length; ++i)
+        {
+            int k = heliceSub.Length + alesAvio.Length + i;
+            aletesNau[i].localRotation = rotacions[k] * Quaternion.Euler(0, 0, (i == 0 ? -1 : 1) * 80 * (1 - desplegar));
+        }
+        canviVehicle.gameObject.SetActive(fase > 0.02f && fase < 0.98f);
+        canviVehicle.position = primer.position; canviVehicle.localScale = Vector3.one * (1.3f + Mathf.Sin(fase * Mathf.PI) * 0.5f);
+        canviVehicle.localRotation = Quaternion.Euler(0, fase * 150, fase * 210);
+        AssentarProtagonista(fase < 0.5f ? primer : segon);
+    }
+    public Vector3 Focus(FocusHistoria focus)
+    {
+        Vector3 p = focus == FocusHistoria.Amic ? captius.amic.cintura.position : focus == FocusHistoria.Protagonista ? protagonistaActor.cap.position
+            : focus == FocusHistoria.Drac ? captius.drac.cap.position : focus == FocusHistoria.Ovni ? ovni.position
+            : focus == FocusHistoria.Reunio ? (captius.amic.cap.position + protagonistaActor.cap.position) * 0.5f : transform.position;
+        return transform.InverseTransformPoint(p);
+    }
+    private void PosarCamera(float t)
+    {
+        int i = 0; while (i + 1 < Dades.preses.Length && t >= Dades.preses[i + 1].inici) ++i;
+        GuioHistoria.Presa presa = Dades.preses[i];
+        float fi = i + 1 < Dades.preses.Length ? Dades.preses[i + 1].inici : 1;
+        float f = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(presa.inici, fi, t));
+        cameraPla.transform.localPosition = Vector3.Lerp(presa.cameraInici, presa.cameraFi, f);
+        cameraPla.transform.LookAt(transform.TransformPoint(Focus(presa.focus) + presa.mira)); cameraPla.fieldOfView = presa.campVisual;
+    }
+    public static float Pas(float t, float a, float b) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
 }

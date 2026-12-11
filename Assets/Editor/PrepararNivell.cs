@@ -16,6 +16,7 @@ public static class PrepararNivell
     [MenuItem("Rescue/Preparar/Integrar nivell complet i checkpoints")]
     public static void Executar()
     {
+        PreparacioSegura.Comprovar("PrepararNivell");
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Atura Play Mode.");
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!AssetDatabase.IsValidFolder(Carpeta)) AssetDatabase.CreateFolder("Assets", "Nivell");
@@ -68,7 +69,6 @@ public static class PrepararNivell
         RectTransform rect = tmp.rectTransform; rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0);
         rect.anchoredPosition = new Vector2(0, 40); rect.sizeDelta = new Vector2(1000, 45);
         EditorSceneManager.SaveScene(menu); AssetDatabase.SaveAssets();
-        if (AssetDatabase.LoadAssetAtPath<PlaHistoria>("Assets/Resources/HistoriaRescue.prefab") != null) PrepararHistoria.Executar();
         Debug.Log("Rescue: Riu, Cel, Espai i PlanetaBoss guardats i habilitats; models originals, checkpoints i accessos integrats.");
     }
     private static void ConfigurarTram(EntornNivell entorn, PuntControl cp, string seguent, string nom, string entrada)

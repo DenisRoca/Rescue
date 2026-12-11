@@ -5,6 +5,8 @@ public sealed class ProjectilCombat : MonoBehaviour
 {
     [Min(0.01f)] public float radi = 0.06f;
     [Min(0.1f)] public float duradaMaxima = 2.2f;
+    public EquipCombat Equip => equip;
+    public Vector3 VelocitatMundial => direccio * velocitat;
     private ObjectesCombat espai;
     private Vector3 direccio;
     private EquipCombat equip;

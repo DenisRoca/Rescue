@@ -8,6 +8,8 @@ public class DestrueixPont : MonoBehaviour, DestrueixObstacle
     {
         if (destruit) return;
         destruit = true;
+        foreach(var col in GetComponentsInChildren<Collider>())col.enabled=false;
+        Destroy(gameObject,3f);
         if (trossos == null) return;
         for (int i = 0; i < trossos.Length; ++i)
         {

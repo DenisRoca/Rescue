@@ -7,7 +7,7 @@ public sealed class ObjectesCombat : MonoBehaviour
     public ProjectilCombat laserPrefab, bombaPrefab;
     public ProjectilCombat projectilHostilPrefab;
     public EfecteCombat efectePrefab;
-    public enum SoCombat { Laser, Bomba, Impacte, Destruccio, Roll, Millora, Buit, Avis, Hostil, Recollida, Escut, Municio, Xoc }
+    public enum SoCombat { Laser, Bomba, Impacte, Destruccio, Roll, Millora, Buit, Avis, Hostil, Recollida, Escut, Municio, Xoc, TorretaTrencada, PatrullaTrencada, ArietTrencat }
     private readonly Dictionary<SoCombat, AudioClip> clips = new Dictionary<SoCombat, AudioClip>();
     private AudioSource audioEfectes;
     private SessioPartida sessio;
@@ -35,6 +35,9 @@ public sealed class ObjectesCombat : MonoBehaviour
         clips[SoCombat.Escut] = EfectesJugador.CrearSo("AnellEscut", 0.3f, 300, 650, 0);
         clips[SoCombat.Municio] = EfectesJugador.CrearSo("Municio", 0.18f, 180, 400, 0.1f);
         clips[SoCombat.Xoc] = EfectesJugador.CrearSo("XocObstacle", 0.26f, 170, 45, 0.7f);
+        clips[SoCombat.TorretaTrencada]=EfectesJugador.CrearSo("MetallTorreta",.35f,180,35,.7f);
+        clips[SoCombat.PatrullaTrencada]=EfectesJugador.CrearSo("MotorPatrulla",.5f,550,70,.5f);
+        clips[SoCombat.ArietTrencat]=EfectesJugador.CrearSo("CascAriet",.28f,270,45,.85f);
         sessio.EstatCanviat += CanviEstat;
     }
     private void CanviEstat()

@@ -17,6 +17,10 @@ public sealed class RecollibleCombat : MonoBehaviour
     private SessioPartida sessio;
     private Vector3 local, escala, origenAbsorcio;
     private float inici, absorcio;
+    private readonly Collider[] propers=new Collider[48];
+    private Collider colliderJugador;
+    private float properControlRuta;
+    private Vector2 desti;
     private bool preparat;
     private void Awake()
     {
@@ -28,8 +32,9 @@ public sealed class RecollibleCombat : MonoBehaviour
     {
         rail = marc; objectes = espai;
         Vector3 rel = rail.InverseTransformPoint(origen);
-        // Franja superior i lateral: lliure del pilar del pont i de la roca baixa.
-        local = new Vector3(rel.x < 0 ? -1.7f : 1.7f, 1f, 14f);
+        colliderJugador=sessio.JugadorActual.GetComponent<Collider>();
+        local=new Vector3(Mathf.Clamp(rel.x,-1.9f,1.9f),Mathf.Clamp(rel.y,-0.8f,1f),12f);
+        desti=TriarPas(local);local.x=desti.x;local.y=desti.y;
         transform.SetPositionAndRotation(rail.TransformPoint(local), rail.rotation);
         inici = Time.time; preparat = true;
     }
@@ -48,13 +53,35 @@ public sealed class RecollibleCombat : MonoBehaviour
         }
         float temps = Time.time - inici;
         if (temps >= durada) { Destroy(gameObject); return; }
-        local.z = Mathf.Lerp(14f, -6f, temps / durada);
+        local.z = Mathf.Lerp(12f, -4f, temps / durada);
+        if(local.z>4&&Time.time>=properControlRuta){properControlRuta=Time.time+0.25f;desti=TriarPas(local);}
+        local.x=Mathf.MoveTowards(local.x,desti.x,Time.deltaTime*2);
+        local.y=Mathf.MoveTowards(local.y,desti.y,Time.deltaTime*2);
         transform.SetPositionAndRotation(rail.TransformPoint(local), rail.rotation);
         visual.localRotation = Quaternion.Euler(0, 0, temps * 60f);
         visual.localScale = escala * (1f + Mathf.Sin(temps * 5f) * 0.08f);
         Physics.SyncTransforms();
-        Vector3 proper = jugador.GetComponent<Collider>().ClosestPoint(transform.position);
+        Vector3 proper = colliderJugador.ClosestPoint(transform.position);
         if (Vector3.Distance(proper, transform.position) <= radiRecollida) IntentarRecollir(jugador);
+    }
+    private Vector2 TriarPas(Vector3 punt)
+    {
+        Vector2 preferit=new Vector2(punt.x,punt.y);
+        if(Lliure(punt))return preferit;
+        Vector2[] candidats={new Vector2(-1.9f,1.05f),new Vector2(1.9f,1.05f),new Vector2(0,1.05f),new Vector2(-1.9f,-0.8f),new Vector2(1.9f,-0.8f)};
+        float millor=float.PositiveInfinity;Vector2 resultat=preferit;
+        foreach(var c in candidats)
+        {
+            float cost=(c-preferit).sqrMagnitude;
+            if(cost<millor&&Lliure(new Vector3(c.x,c.y,punt.z))){millor=cost;resultat=c;}
+        }
+        return resultat;
+    }
+    private bool Lliure(Vector3 punt)
+    {
+        int n=Physics.OverlapBoxNonAlloc(rail.TransformPoint(punt-Vector3.forward*2),new Vector3(0.65f,0.6f,3.8f),propers,rail.rotation,~0,QueryTriggerInteraction.Collide);
+        for(int i=0;i<n;i++)if(propers[i].GetComponentInParent<ZonaDany>()!=null||propers[i].GetComponentInParent<DestrueixPont>()!=null)return false;
+        return n<propers.Length;
     }
     private void OnTriggerEnter(Collider col)
     {

@@ -16,6 +16,7 @@ public static class PrepararBoss
     [MenuItem("Rescue/Preparar/Integrar boss pantalles i final")]
     public static void Executar()
     {
+        PreparacioSegura.Comprovar("PrepararBoss");
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Atura Play Mode.");
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!AssetDatabase.IsValidFolder(Carpeta)) AssetDatabase.CreateFolder("Assets", "Boss");
@@ -25,11 +26,11 @@ public static class PrepararBoss
         PrepararMenu();
         PlayerSettings.productName = "Rescue";
         AssetDatabase.SaveAssets();
-        if (AssetDatabase.LoadAssetAtPath<PlaHistoria>("Assets/Resources/HistoriaRescue.prefab") != null) PrepararHistoria.Executar();
         Debug.Log("Rescue: OVNI, patrons, rescat, menú, ajuda i crèdits integrats.");
     }
     public static void IntegrarArena()
     {
+        PreparacioSegura.Comprovar("PrepararBoss.IntegrarArena");
         TramNivell tram = Object.FindAnyObjectByType<TramNivell>();
         tram.nom = "PLANETA · OVNI"; tram.missatgeEntrada = "DERROTA L'OVNI I RESCATA EL TEU AMIC";
         foreach (TMP_Text text in Object.FindObjectsByType<TMP_Text>())

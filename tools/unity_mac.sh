@@ -27,11 +27,38 @@ case "${1:-check}" in
   prepare-combat)
     exec "$rescue_editor" -batchmode -nographics -quit -projectPath "$rescue_root" -executeMethod PrepararCombat.Executar -logFile "$rescue_root/output/logs/preparar-combat.log"
     ;;
+  prepare-art)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararArt.Executar -logFile "$rescue_root/output/logs/preparar-art.log"
+    ;;
+  review-art)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod RevisioArt.CapturarDespres -logFile "$rescue_root/output/logs/revisio-art-despres.log"
+    ;;
+  check-art)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod ValidacioArt.Executar -logFile "$rescue_root/output/logs/validacio-art.log"
+    ;;
   playtest-combat)
     exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioCombat.Comencar -logFile "$rescue_root/output/logs/validacio-combat.log"
     ;;
+  check-encounters)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod ValidacioTrobades.Executar -logFile "$rescue_root/output/logs/validacio-trobades.log"
+    ;;
+  prepare-encounters)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararTrobades.Executar -logFile "$rescue_root/output/logs/preparar-trobades.log"
+    ;;
   prepare-enemies)
     exec "$rescue_editor" -batchmode -nographics -quit -projectPath "$rescue_root" -executeMethod PrepararEnemics.Executar -logFile "$rescue_root/output/logs/preparar-enemics.log"
+    ;;
+  playtest-boss-real)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioDificultat.ComencarBoss -logFile "$rescue_root/output/logs/validacio-boss-real.log"
+    ;;
+  review-combat)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioDificultat.ComencarVisual -logFile "$rescue_root/output/logs/revisio-combat.log"
+    ;;
+  playtest-route-real)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioDificultat.ComencarRuta -logFile "$rescue_root/output/logs/validacio-ruta-real.log"
+    ;;
+  playtest-difficulty)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioDificultat.Comencar -logFile "$rescue_root/output/logs/validacio-dificultat.log"
     ;;
   playtest-enemies)
     exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioEnemics.Comencar -logFile "$rescue_root/output/logs/validacio-enemics.log"
@@ -52,6 +79,12 @@ case "${1:-check}" in
   prepare-history)
     exec "$rescue_editor" -batchmode -nographics -quit -projectPath "$rescue_root" -executeMethod PrepararHistoria.Executar -logFile "$rescue_root/output/logs/preparar-historia.log"
     ;;
+  check-history)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod ValidacioActorsHistoria.Executar -logFile "$rescue_root/output/logs/validacio-actors-historia.log"
+    ;;
+  review-history)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod RevisioNarrativa.Comencar -logFile "$rescue_root/output/logs/revisio-narrativa.log"
+    ;;
   playtest-history)
     exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioHistoria.Comencar -logFile "$rescue_root/output/logs/validacio-historia.log"
     ;;
@@ -65,7 +98,7 @@ case "${1:-check}" in
     exec "$rescue_editor" -projectPath "$rescue_root" -logFile "$rescue_root/output/logs/editor-gui.log"
     ;;
   *)
-    echo "Uso: $0 {check|playtest|playtest-menu|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|prepare-level|playtest-level|prepare-boss|playtest-boss|prepare-history|playtest-history|build-mac|build-windows|open}" >&2
+    echo "Uso: $0 {check|check-art|prepare-encounters|check-encounters|review-combat|playtest-difficulty|playtest-route-real|playtest-boss-real|playtest|playtest-menu|prepare-art|review-art|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|prepare-level|playtest-level|prepare-boss|playtest-boss|prepare-history|check-history|review-history|playtest-history|build-mac|build-windows|open}" >&2
     exit 2
     ;;
 esac
