@@ -9,6 +9,9 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
     public EquipCombat equip = EquipCombat.Hostil;
     [Min(1)] public int vidaMaxima = 60;
     public bool retirarEnMorir = true;
+    public bool gestionarFlaix = true;
+    public bool respostaMortGenerica = true;
+    public bool EnImpacte => Time.time < flaixFins;
     public bool AdmetDany { get; set; } = true;
     public UnityEvent enMorir = new UnityEvent();
     public event Action<SalutCombat> Mort;
@@ -19,6 +22,8 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
     private Renderer[] renderers;
     private MaterialPropertyBlock color;
     private float flaixFins;
+    private Color[] colorsBase;
+    private bool restaurarFlaix;
     private TextMeshPro indicador;
     private ObjectesCombat espai;
 
@@ -27,6 +32,8 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
         Vida = Mathf.Max(1, vidaMaxima);
         renderers = GetComponentsInChildren<Renderer>();
         color = new MaterialPropertyBlock();
+        colorsBase=new Color[renderers.Length];
+        for(int i=0;i<renderers.Length;i++)colorsBase[i]=renderers[i].sharedMaterial!=null&&renderers[i].sharedMaterial.HasProperty("_BaseColor")?renderers[i].sharedMaterial.GetColor("_BaseColor"):Color.white;
         espai = FindAnyObjectByType<ObjectesCombat>();
         Transform etiqueta = transform.Find("Vida");
         if (etiqueta != null) indicador = etiqueta.GetComponent<TextMeshPro>();
@@ -43,8 +50,11 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
         if (Destruit)
         {
             foreach (Collider col in GetComponentsInChildren<Collider>()) col.enabled = false;
-            espai?.Efecte(transform.position, new Color(1f, 0.55f, 0.15f), 1.4f, 0.45f);
-            espai?.So(ObjectesCombat.SoCombat.Destruccio);
+            if(respostaMortGenerica)
+            {
+                espai?.Efecte(transform.position, new Color(1f, 0.55f, 0.15f), 1.4f, 0.45f);
+                espai?.So(ObjectesCombat.SoCombat.Destruccio);
+            }
             Mort?.Invoke(this);
             enMorir.Invoke();
             if (retirarEnMorir) Destroy(gameObject);
@@ -54,15 +64,15 @@ public sealed class SalutCombat : MonoBehaviour, ReceptorDany
     private void ActualitzarEtiqueta() { if (indicador != null) indicador.text = Vida + " / " + vidaMaxima; }
     private void LateUpdate()
     {
-        foreach (Renderer rend in renderers)
+        if(gestionarFlaix&&(EnImpacte||restaurarFlaix))
         {
-            if (rend == null || rend.GetComponent<TMP_Text>() != null) continue;
-            if (Time.time < flaixFins)
+            for(int i=0;i<renderers.Length;i++)
             {
-                color.SetColor("_BaseColor", Color.white);
-                rend.SetPropertyBlock(color);
+                Renderer rend=renderers[i];if(rend==null||rend is ParticleSystemRenderer||rend.GetComponent<TMP_Text>()!=null)continue;
+                rend.GetPropertyBlock(color);
+                color.SetColor("_BaseColor",EnImpacte?Color.white:colorsBase[i]);rend.SetPropertyBlock(color);
             }
-            else rend.SetPropertyBlock(null);
+            restaurarFlaix=EnImpacte;
         }
         if (indicador != null && Camera.main != null) indicador.transform.rotation = Camera.main.transform.rotation;
     }

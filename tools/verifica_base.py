@@ -37,7 +37,8 @@ class BaseAssets(unittest.TestCase):
 
     def test_yaml_documents_parse(self):
         ruby = "require 'yaml'; ARGV.each {|p| s=File.read(p).lines.reject {|l| l.start_with?('%')}.join.gsub(/^--- !u!\\d+ &-?\\d+( stripped)?$/, '---'); YAML.load_stream(s)}; puts 'ok'"
-        paths = sorted([*ROOT.glob('Assets/Scenes/*.unity'), *ROOT.glob('Assets/Prefabs/*.prefab')])
+        paths = sorted([*ROOT.glob('Assets/Scenes/*.unity'), *ROOT.glob('Assets/Prefabs/*.prefab'),
+                        *ROOT.glob('Assets/ArtRescue/**/*.prefab'), *ROOT.glob('Assets/Resources/*.prefab')])
         result = subprocess.run(['ruby', '-e', ruby, *map(str, paths)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), 'ok')
@@ -63,8 +64,12 @@ class BaseAssets(unittest.TestCase):
         player = block('Assets/Scenes/Riu.unity', 99943371)
         self.assertIn('Assembly-CSharp::Jugador', player)
         visual_id = int(re.search(r'visual: \{fileID: (\d+)\}', player).group(1))
-        self.assertIn('- {fileID: 912069461}', block('Assets/Scenes/Riu.unity', visual_id))
-        self.assertIn('m_CorrespondingSourceObject:', block('Assets/Scenes/Riu.unity', 912069461))
+        children = re.findall(r'^  - \{fileID: (\d+)\}', block('Assets/Scenes/Riu.unity', visual_id), re.M)
+        self.assertEqual(len(children), 1)
+        canonical = 'Assets/ArtRescue/Vehicles/Submari.prefab'
+        self.assertIn(guid(canonical), block('Assets/Scenes/Riu.unity', children[0]))
+        self.assertIn(guid('Assets/Scripts/VisualVehicle.cs'), text(canonical))
+        self.assertIn(guid('Assets/Models/sub.obj'), text(canonical))
         self.assertIn('previsualitzacio: {fileID: 59418920}', block('Assets/Scenes/Riu.unity', 631860205))
         self.assertIn('m_CorrespondingSourceObject:', block('Assets/Scenes/Riu.unity', 59418920))
         self.assertIn('previsualitzacio: {fileID: 168693774}', block('Assets/Scenes/MainMenu.unity', 940436423))
@@ -106,8 +111,16 @@ class BaseAssets(unittest.TestCase):
             self.assertIn(prefab, (0, 1, 2))
             self.assertGreater(count, 0)
             self.assertIn(obstacle, (-1, 0, 1))
-        for path in ['Assets/Prefabs/Rec.prefab', 'Assets/Prefabs/Esq.prefab', 'Assets/Prefabs/Dre.prefab', 'Assets/Prefabs/Pont.prefab']:
-            self.assertIn(guid(path), river)
+        model_guids = {guid(str(p.relative_to(ROOT))[:-5]) for p in ROOT.glob('Assets/Models/**/*.obj.meta')}
+        for name in ['Rec', 'Esq', 'Dre']:
+            original = text('Assets/Prefabs/' + name + '.prefab')
+            decorated_path = 'Assets/ArtRescue/Escenaris/Riu' + name + '.prefab'
+            self.assertIn(guid(decorated_path), river)
+            original_meshes = set(re.findall(r'guid: (\w+)', original)) & model_guids
+            self.assertTrue(original_meshes, name)
+            for mesh_guid in original_meshes:
+                self.assertIn(mesh_guid, text(decorated_path))
+        self.assertIn(guid('Assets/Prefabs/Pont.prefab'), river)
 
     def test_no_lfs_pointers_and_binary_attributes(self):
         pointers = [str(p.relative_to(ROOT)) for p in ROOT.glob('Assets/**/*') if p.is_file()

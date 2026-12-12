@@ -1,4 +1,5 @@
 using System.Collections;
+using UnityEngine.Rendering;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,31 +19,49 @@ public sealed class HistoriaRescue : MonoBehaviour
     private Camera cameraJoc;
     private GameObject pantalla;
     private bool ometre;
-    private bool boiraAnterior, restablirBoira;
+    private bool boiraAnterior, restablirBoira, cameraActiva;
+    private AmbientMode ambientMode;
+    private Color celAnterior, equadorAnterior, terraAnterior;
+    private Light solAnterior;
+    private Light[] llumsJoc;
+    private int[] mascares;
+    private int versio;
     public IEnumerator Reproduir(MomentHistoria moment)
     {
         Cancelar();
         PlaHistoria prefab = Resources.Load<PlaHistoria>("HistoriaRescue");
         if (prefab == null) { Debug.LogError("Falta el prefab narratiu HistoriaRescue."); yield break; }
+        int actual = versio;
         Moment = moment; Temps = 0; ometre = false;
-        boiraAnterior = RenderSettings.fog; restablirBoira = true; RenderSettings.fog = false;
-        cameraJoc = SessioPartida.Instancia.JugadorActual.Combat.cameraApuntat;
-        cameraJoc.enabled = false;
-        Pla = Instantiate(prefab, transform); Pla.transform.position = new Vector3(8000, 8000, 0);
-        Pla.Preparar(moment);
-        CrearSubtitols();
-        float durada = moment == MomentHistoria.Abduccio ? 6 : 7;
-        while (Pla != null && !ometre && Temps < durada)
+        try
         {
-            Keyboard k = Keyboard.current;
-            if (k != null && (k.spaceKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)) ometre = true;
-            Temps += Time.unscaledDeltaTime;
-            Pla.Animar(Temps / durada);
+            boiraAnterior = RenderSettings.fog; ambientMode = RenderSettings.ambientMode;
+            celAnterior = RenderSettings.ambientSkyColor; equadorAnterior = RenderSettings.ambientEquatorColor; terraAnterior = RenderSettings.ambientGroundColor;
+            solAnterior = RenderSettings.sun; restablirBoira = true;
+            RenderSettings.fog = false; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.62f, 0.67f, 0.72f);
+            llumsJoc = FindObjectsByType<Light>(); mascares = new int[llumsJoc.Length];
+            for (int i = 0; i < llumsJoc.Length; ++i) { mascares[i] = llumsJoc[i].cullingMask; llumsJoc[i].cullingMask &= ~(1 << 31); }
+            cameraJoc = SessioPartida.Instancia.JugadorActual.Combat.cameraApuntat;
+            cameraActiva = cameraJoc.enabled; cameraJoc.enabled = false;
+            Pla = Instantiate(prefab, transform); Pla.transform.position = new Vector3(8000, 8000, 0);
+            RenderSettings.sun = Pla.llumPrincipal; Pla.Preparar(moment); CrearSubtitols();
+            float durada = Pla.Dades.durada;
+            // Presenta el primer fotograma antes de contar tiempo de animación.
             yield return null;
+            while (actual == versio && Pla != null && !ometre && Temps < durada)
+            {
+                Keyboard k = Keyboard.current;
+                if (k != null && (k.spaceKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)) ometre = true;
+                // Una carga lenta o recuperar el foco no debe saltarse una acción completa.
+                Temps += Mathf.Min(Time.unscaledDeltaTime, 0.1f); Pla.Animar(Temps / durada); yield return null;
+            }
+            if (actual == versio)
+            {
+                if (ometre) ++SequenciesOmeses;
+                ++SequenciesAcabades;
+            }
         }
-        if (ometre) ++SequenciesOmeses;
-        ++SequenciesAcabades;
-        Cancelar();
+        finally { if (actual == versio) Cancelar(); }
     }
     private void CrearSubtitols()
     {
@@ -51,11 +70,8 @@ public sealed class HistoriaRescue : MonoBehaviour
         pantalla.GetComponent<Canvas>().sortingOrder = 200;
         var scaler = pantalla.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720); scaler.matchWidthOrHeight = 0.5f;
-        Text("Titol", Moment == MomentHistoria.Muelle ? "UN AMIC EN PERILL" : Moment == MomentHistoria.Drac ? "UNA PERSECUCIÓ INESPERADA"
-            : Moment == MomentHistoria.Abduccio ? "RUMB A LES ESTRELLES" : "DE TORNADA JUNTS", 28, 1, -28, 55);
-        string[] frases = { "Un tentacle s'emporta el teu amic. Segueix-lo pel riu!", "El pop el llança... i el drac se l'empassa sense voler! Enlaira't!",
-            "L'OVNI abdueix el drac amb el teu amic a dins. Canvia a nau i segueix-los!", "El drac és lliure! Deixa el teu amic a la càpsula i us retrobeu." };
-        Text("Relat", frases[(int)Moment], 23, 0, 75, 58);
+        Text("Titol", Pla.Dades.titol, 27, 1, -22, 48);
+        Text("Relat", Pla.Dades.relat, 22, 0, 65, 45);
         Text("Ometre", "ESPAI / ESC · OMETRE     |     0–3 · ACCESSOS", 17, 0, 24, 30);
     }
     private void Text(string nom, string text, int mida, float ancoratge, float y, float alt)
@@ -73,8 +89,16 @@ public sealed class HistoriaRescue : MonoBehaviour
     public void Ometre() => ometre = true;
     public void Cancelar()
     {
-        if (restablirBoira) { RenderSettings.fog = boiraAnterior; restablirBoira = false; }
-        if (cameraJoc != null) cameraJoc.enabled = true;
+        ++versio;
+        if (restablirBoira)
+        {
+            RenderSettings.fog = boiraAnterior; RenderSettings.ambientMode = ambientMode;
+            RenderSettings.ambientSkyColor = celAnterior; RenderSettings.ambientEquatorColor = equadorAnterior; RenderSettings.ambientGroundColor = terraAnterior;
+            RenderSettings.sun = solAnterior; restablirBoira = false;
+            if (llumsJoc != null) for (int i = 0; i < llumsJoc.Length; ++i) if (llumsJoc[i] != null) llumsJoc[i].cullingMask = mascares[i];
+        }
+        llumsJoc = null; mascares = null;
+        if (cameraJoc != null) cameraJoc.enabled = cameraActiva;
         cameraJoc = null;
         if (Pla != null) { Pla.gameObject.SetActive(false); Destroy(Pla.gameObject); }
         Pla = null;

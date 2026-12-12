@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-// Només a l'Editor: apunta i esquiva amb recursos normals, sense modificar salut.
+// Fixture d’integració a ×4: assigna posició directament. No prova dificultat física.
 public static class PilotProvaBoss
 {
     public static float DuradaUltimCombat { get; private set; }

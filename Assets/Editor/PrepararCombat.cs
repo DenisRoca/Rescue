@@ -17,6 +17,7 @@ public static class PrepararCombat
     [MenuItem("Rescue/Preparar/Integrar combat i practica")]
     public static void Executar()
     {
+        PreparacioSegura.Comprovar("PrepararCombat");
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Atura Play Mode.");
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!AssetDatabase.IsValidFolder(Carpeta)) AssetDatabase.CreateFolder("Assets", "Combat");

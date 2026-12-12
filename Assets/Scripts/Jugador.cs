@@ -127,6 +127,7 @@ public class Jugador : MonoBehaviour, ReceptorDany
         ZonaDany zona = other.GetComponentInParent<ZonaDany>();
         if (zona == null && !other.CompareTag("Obstacle")) return;
         if (!RebreDany(zona != null ? zona.dany : 10, other.bounds.center)) return;
+        zona?.Respondre();
         Combat?.objectes.Efecte(other.ClosestPoint(transform.position), new Color(1, 0.65f, 0.2f), 0.8f, 0.35f);
         Combat?.objectes.So(ObjectesCombat.SoCombat.Xoc);
         DestrueixObstacle destructible = other.GetComponent<DestrueixObstacle>();

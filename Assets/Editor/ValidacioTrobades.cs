@@ -1,0 +1,75 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+public static class ValidacioTrobades
+{
+    private static readonly List<string> proves=new List<string>();
+    [Serializable] private class Informe{public bool correcte;public string unity,detall;public string[] comprovacions;}
+    private static void Exigir(bool b,string text){if(!b)throw new InvalidOperationException(text);proves.Add(text);}
+    public static void Executar()
+    {
+        var setup=EditorSceneManager.GetSceneManagerSetup();proves.Clear();
+        try
+        {
+            foreach(var cas in new[]{("Riu",12,100f),("Cel",16,100f),("Espai",14,80f)})
+            {
+                EditorSceneManager.OpenScene("Assets/Scenes/"+cas.Item1+".unity");var seq=UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>();
+                Exigir(seq.onades.Length==cas.Item2&&seq.riu.duradaObjectiu==cas.Item3,cas.Item1+": dades de campanya i durada guardades");
+                Exigir(seq.onades.All(o=>o.prefab!=null)&&seq.onades.Select(o=>o.progres).SequenceEqual(seq.onades.Select(o=>o.progres).OrderBy(t=>t))
+                    &&seq.onades.Select(o=>o.prefab.tipus).Distinct().Count()==3,cas.Item1+": tres comportaments, seqüència ordenada i completa");
+                Exigir(seq.onades.GroupBy(o=>o.progres).Any(g=>g.Count()==2)&&seq.onades.GroupBy(o=>o.progres).All(g=>g.Count()<=2),cas.Item1+": combinacions amb màxim dos enemics simultanis per grup");
+                Exigir(seq.onades.All(o=>Mathf.Abs(o.posicio.x)<=2&&Mathf.Abs(o.posicio.y)<=1),cas.Item1+": aparicions dins les altures i laterals accessibles");
+            }
+            foreach(TipusEnemic t in Enum.GetValues(typeof(TipusEnemic)))
+            {
+                var e=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Enemics/"+t+".prefab").GetComponent<Enemic>();var v=e.GetComponent<VisualEnemic>();var salut=e.GetComponent<SalutCombat>();
+                Exigir(v!=null&&v.visor!=null&&v.cano!=null&&v.reactor!=null&&v.fragments.All(p=>p!=null)&&!salut.gestionarFlaix&&!salut.respostaMortGenerica,t+": actuació i mort amb propietari únic");
+                Exigir(e.tempsAvis>=.95f&&e.recompensaPrefab!=null&&e.recompensaPrefab.durada>=8&&e.visual.GetComponentsInChildren<Collider>(true).Length==0,t+": avís, recompensa i geometria sense col·lisions afegides");
+            }
+            var boss=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Boss/OVNI.prefab").GetComponent<BossFinal>();
+            Exigir(boss.GetComponent<SalutCombat>().vidaMaxima==4000&&boss.GetComponent<PresoBossHistoria>()!=null&&boss.visualEscombrat!=null
+                &&boss.visualEscombrat.esquerra!=null&&boss.visualEscombrat.dreta!=null&&boss.visualEscombrat.corredor!=null,"Boss: salut, presó 6B i línies de física compartida conservats");
+            Exigir(Vector3.Distance(Enemic.PredirIntercepcio(new Vector3(0,0,60),Vector3.zero,new Vector3(0,0,20),40),new Vector3(0,0,20))<.001f,"Intercepció té en compte l'avanç del raíl sense modificar el punt lateral fixat");
+            Exigir(Enemic.PredirIntercepcio(new Vector3(0,0,60),new Vector3(2,1,0),Vector3.zero,40)==new Vector3(2,1,0),"Raíl aturat conserva exactament l'objectiu del pla de control");
+            string abans=Empremta();PrepararTrobades.Executar();PrepararTrobades.Executar();Exigir(abans==Empremta(),"Dues preparacions no alteren assets ni escenes instal·lats");
+            ProvarEdicio();Escriure(true,"Contingut, responsables visuals i persistència verificats");
+        }
+        catch(Exception e){Escriure(false,e.ToString());throw;}
+        finally{if(setup.Any(s=>s.isLoaded&&s.isActive))EditorSceneManager.RestoreSceneManagerSetup(setup);else EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");}
+    }
+    private static void ProvarEdicio()
+    {
+        string[] paths={"Assets/Scenes/Riu.unity","Assets/Enemics/Patruller.prefab"};var bytes=paths.Select(File.ReadAllBytes).ToArray();
+        try
+        {
+            var scene=EditorSceneManager.OpenScene(paths[0]);UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>().onades[0].missatge="Prova d'edició manual";EditorSceneManager.SaveScene(scene);
+            var root=PrefabUtility.LoadPrefabContents(paths[1]);
+            try{root.GetComponent<VisualEnemic>().cano.localPosition+=Vector3.up*.01f;PrefabUtility.SaveAsPrefabAsset(root,paths[1]);}
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+            string editat=Empremta();PrepararTrobades.Executar();Exigir(editat==Empremta(),"Edicions manuals de missatge i peça articulada sobreviuen a la preparació");
+        }
+        finally
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
+            for(int i=0;i<paths.Length;i++){File.WriteAllBytes(paths[i],bytes[i]);AssetDatabase.ImportAsset(paths[i],ImportAssetOptions.ForceUpdate);}
+        }
+    }
+    private static string Empremta()
+    {
+        using(var sha=SHA256.Create())
+        {
+            foreach(string path in new[]{"Assets/ArtRescue","Assets/Historia","Assets/Resources","Assets/Boss","Assets/Enemics","Assets/Scenes"}.SelectMany(c=>Directory.GetFiles(c,"*",SearchOption.AllDirectories)).OrderBy(p=>p))
+            {byte[] bytes=File.ReadAllBytes(path);sha.TransformBlock(bytes,0,bytes.Length,bytes,0);}
+            sha.TransformFinalBlock(Array.Empty<byte>(),0,0);return BitConverter.ToString(sha.Hash);
+        }
+    }
+    private static void Escriure(bool b,string detall)
+    {
+        Directory.CreateDirectory("output/logs");File.WriteAllText("output/logs/validacio-trobades.json",JsonUtility.ToJson(new Informe{correcte=b,unity=Application.unityVersion,detall=detall,comprovacions=proves.ToArray()},true));
+    }
+}

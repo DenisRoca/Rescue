@@ -16,6 +16,8 @@ public class CreaRiu : MonoBehaviour
     public SplineContainer cami;
     public Vector3 offsetSub;
     public bool generarAigua = true;
+    [Tooltip("El prefab representa una superfície contínua de 12 m en lloc de 60 rajoles.")]
+    public bool aiguaPerSegment;
     [Min(0)] public float duradaObjectiu;
     [Min(0)] public int segmentsFinalsDecoratius;
     [SerializeField] private Transform previsualitzacio;
@@ -178,6 +180,11 @@ public class CreaRiu : MonoBehaviour
         Transform grup = new GameObject("GrupAigua").transform;
         grup.SetParent(segment, false);
         grup.localPosition = Vector3.up * 5f;
+        if (aiguaPerSegment)
+        {
+            Instantiate(aiguaPrefab, grup, false);
+            return grup;
+        }
         for (int j = 0; j < 5; ++j)
             for (int k = 0; k < 12; ++k)
             {

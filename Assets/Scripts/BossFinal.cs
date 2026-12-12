@@ -8,6 +8,7 @@ public sealed class BossFinal : MonoBehaviour
     public Transform visual, nucli, emissorEsquerre, emissorDret, amic, capsula;
     public BoxCollider feixEsquerre, feixDret;
     public LineRenderer avis;
+    public VisualEscombrat visualEscombrat;
     [Min(0.5f)] public float tempsEntrada = 1.6f, tempsAvisRafega = 0.9f, tempsAvisBarrido = 1.25f, tempsBarrido = 3.2f;
     [Min(1)] public int danyRafega = 15, danyBarrido = 18;
     public SalutCombat Salut { get; private set; }
@@ -25,7 +26,6 @@ public sealed class BossFinal : MonoBehaviour
     private float temps, tempsFase, properTret, properEfecte;
     private int tretsPendents, sentit = 1;
     private bool properBarrido;
-    private Vector3 origenAmic;
     private Vector3 escalaNucli;
     private MaterialPropertyBlock propietatsFeix;
 
@@ -52,7 +52,7 @@ public sealed class BossFinal : MonoBehaviour
             Fase == FaseBoss.Entrada ? Mathf.Lerp(65, 32, Mathf.SmoothStep(0, 1, tempsFase / tempsEntrada)) : 32);
         if (visual != null) visual.localRotation = Quaternion.Euler(0, Mathf.Sin(temps * 0.6f) * 8, Mathf.Sin(temps * 0.8f) * 3);
         nucli.localScale = escalaNucli * (1f + Mathf.Sin(temps * 5) * 0.05f);
-        materialNucli.SetColor("_BaseColor", Salut.AdmetDany ? new Color(0.1f, 0.95f, 1f) : new Color(1f, 0.25f, 0.15f));
+        materialNucli.SetColor("_BaseColor", Salut.EnImpacte ? Color.white : Salut.AdmetDany ? new Color(0.1f, 0.95f, 1f) : new Color(1f, 0.25f, 0.15f));
         if (avis.enabled) { avis.SetPosition(0, nucli.position); avis.SetPosition(1, PuntFixat); }
         switch (Fase)
         {
@@ -133,7 +133,7 @@ public sealed class BossFinal : MonoBehaviour
         feix.transform.localScale = new Vector3(Mathf.Max(0.02f, amplada), 5.6f, 35);
         feix.enabled = actiu;
         Renderer rend = feix.GetComponent<Renderer>();
-        rend.enabled = true;
+        rend.enabled = visualEscombrat == null;
         propietatsFeix.SetColor("_BaseColor", actiu ? new Color(1f, 0.15f, 0.1f, 0.35f) : new Color(1f, 0.75f, 0.2f, 0.1f));
         rend.SetPropertyBlock(propietatsFeix);
     }
@@ -158,39 +158,35 @@ public sealed class BossFinal : MonoBehaviour
         if (avis != null) avis.enabled = false;
         if (feixEsquerre != null) feixEsquerre.gameObject.SetActive(false);
         if (feixDret != null) feixDret.gameObject.SetActive(false);
+        if(visualEscombrat!=null)visualEscombrat.Ocultar();
     }
     private void Morir(SalutCombat salut)
     {
         if (!sessio.FinalitzarBoss(this)) return;
         Fase = FaseBoss.Destruccio; tempsFase = 0; properEfecte = 0;
-        origenAmic = amic.position;
         if (capsula != null) capsula.gameObject.SetActive(false);
     }
     private void ActualitzarRescat()
     {
         if (sessio.Estat.Fase != FasePartida.Rescat || sessio.BossActual != this) return;
         tempsFase += Time.deltaTime;
-        if (tempsFase < 1.2f)
+        if (tempsFase < 0.65f)
         {
-            visual.localRotation *= Quaternion.Euler(0, 0, Time.deltaTime * 90);
             if (tempsFase >= properEfecte)
             {
                 objectes.Efecte(transform.position + marc.right * Mathf.Sin(tempsFase * 15) * 3, new Color(1, 0.4f, 0.1f), 3f, 0.5f);
-                objectes.So(ObjectesCombat.SoCombat.Destruccio); properEfecte += 0.3f;
+                objectes.So(ObjectesCombat.SoCombat.Destruccio); properEfecte += 0.25f;
             }
         }
-        else
-        {
-            if (visual.gameObject.activeSelf)
-            {
-                bool conteDrac = visual.Find("DracCaptiu") != null;
-                visual.gameObject.SetActive(false); nucli.gameObject.SetActive(false);
-                amic.gameObject.SetActive(!conteDrac); objectes.So(ObjectesCombat.SoCombat.Millora);
-            }
-            Vector3 desti = sessio.JugadorActual.transform.position + marc.forward * 4.2f + marc.up * 1.2f;
-            amic.position = Vector3.Lerp(origenAmic, desti, Mathf.SmoothStep(0, 1, (tempsFase - 1.2f) / 1.6f));
-            amic.rotation = marc.rotation;
-        }
+    }
+    public void PresentarAmicRescatat()
+    {
+        if (!Salut.Destruit || sessio.BossActual != this || sessio.Estat.Fase != FasePartida.Victoria) return;
+        visual.gameObject.SetActive(false); nucli.gameObject.SetActive(false);
+        Vector3 suport = sessio.JugadorActual.transform.position + marc.forward * 4.2f - marc.up * 0.45f;
+        capsula.SetPositionAndRotation(suport, marc.rotation); capsula.gameObject.SetActive(true);
+        amic.SetPositionAndRotation(suport + marc.up * 0.16f, marc.rotation * Quaternion.Euler(0, 180, 0));
+        amic.gameObject.SetActive(true); amic.GetComponent<PersonaHistoria>().Posar(GestPersona.Saludar, 0);
     }
     private void OnDestroy() { if (materialNucli != null) Destroy(materialNucli); }
 }

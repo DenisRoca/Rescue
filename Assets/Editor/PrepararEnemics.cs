@@ -12,6 +12,7 @@ public static class PrepararEnemics
     [MenuItem("Rescue/Preparar/Integrar enemics i recompenses")]
     public static void Executar()
     {
+        PreparacioSegura.Comprovar("PrepararEnemics");
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Atura Play Mode.");
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         if (!AssetDatabase.IsValidFolder(Carpeta)) AssetDatabase.CreateFolder("Assets", "Enemics");
