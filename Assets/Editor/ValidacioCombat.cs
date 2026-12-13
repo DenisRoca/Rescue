@@ -213,6 +213,7 @@ public static class ValidacioCombat
                     SalutCombat multi = Blanc(new Vector3(100, 100, 100), 200, Vector3.one);
                     int afectats = objectes.Explosio(multi.transform.position, 2, 20, EquipCombat.Jugador, jugador.gameObject);
                     Exigir(afectats == 1 && multi.Vida == 180, "Àrea sobre tres colliders aplica una sola quantitat de dany a l'entitat");
+                    Exigir(combat.ImpacteRecent,"Bomba confirma a la retícula el dany real de l'explosió");
                     Exigir(!multi.RebreImpacte(new ImpacteCombat(30, multi.transform.position, EquipCombat.Hostil, null)) && multi.Vida == 180,
                         "El foc hostil no danya una entitat del mateix equip");
                     Exigir(!jugador.RebreImpacte(new ImpacteCombat(30, jugador.transform.position, EquipCombat.Jugador, null)), "El jugador rebutja foc amic");

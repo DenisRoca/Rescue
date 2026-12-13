@@ -82,10 +82,13 @@ class BaseAssets(unittest.TestCase):
         body = block('Assets/Scenes/Riu.unity', 99943368)
         self.assertIn('m_IsKinematic: 1', body)
         self.assertIn('m_CollisionDetection: 3', body)
-        music = block('Assets/Scenes/Riu.unity', 330585549)
+        music = text('Assets/Resources/MusicaRescue.prefab')
         self.assertIn('m_Enabled: 1', music)
         self.assertIn('  Loop: 1', music)
         self.assertIn(guid('Assets/Audio/Mesmerizing Galaxy Loop.mp3'), music)
+        self.assertIn(guid('Assets/Scripts/MusicaRescue.cs'), music)
+        for scene in ('MainMenu', 'Riu', 'Cel', 'Espai', 'PlanetaBoss', 'PracticaCombat'):
+            self.assertNotIn(guid('Assets/Audio/Mesmerizing Galaxy Loop.mp3'), text(f'Assets/Scenes/{scene}.unity'))
 
     def test_turn_prefab_data_and_mirrored_mesh(self):
         left = field_vec(block('Assets/Prefabs/Esq.prefab', 8671937848977154593), 'm_LocalRotation')

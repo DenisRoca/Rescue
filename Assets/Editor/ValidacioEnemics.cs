@@ -47,7 +47,7 @@ public static class ValidacioEnemics
         if (mode == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Activa, false))
         {
             Application.runInBackground = true;
-            limit = EditorApplication.timeSinceStartup + 150;
+            limit = EditorApplication.timeSinceStartup + 300;
             Application.logMessageReceived -= LlegirLog; Application.logMessageReceived += LlegirLog;
             EditorApplication.update += Bucle;
             SessioPartida.Instancia.StartCoroutine(Provar());
@@ -98,10 +98,13 @@ public static class ValidacioEnemics
         InputSystem.settings = entradaProva; teclat = InputSystem.AddDevice<Keyboard>("EnemicsTestKeyboard");
         ratoli = InputSystem.AddDevice<Mouse>("EnemicsTestMouse");
         SequenciaRiu seq = UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>();
+        // Fixtures d'atac amb raíl aturat: retirar obstacles automàtics de la línia de visió.
+        foreach(var z in seq.riu.GetComponentsInChildren<ZonaDany>())z.gameObject.SetActive(false);
+        foreach(var z in seq.riu.GetComponentsInChildren<DestrueixPont>())z.gameObject.SetActive(false);
         ObjectesCombat objectes = seq.objectes;
         SplineAnimate rail = jugador.GetComponentInParent<SplineAnimate>();
         Transform marc = rail.transform;
-        Exigir(seq.onades.Length == 12 && seq.onades.Select(o => o.prefab.tipus).Distinct().Count() == 3, "Dotze aparicions en grups inclouen els tres arquetips");
+        Exigir(seq.onades.Length == 19 && seq.onades.Select(o => o.prefab.tipus).Distinct().Count() == 3, "Dinou aparicions en grups inclouen els tres arquetips");
         Exigir(seq.riu.riu.Count(v => v.z == 0) == 6 && seq.riu.riu.Count(v => v.z == 1) == 4, "Sis ponts distribuïts i quatre roques baixes integrats");
         Exigir(seq.decoracions.Any(d => d.prefab.GetComponent<ZonaDany>() != null) && seq.decoracions.Any(d => d.prefab.GetComponent<Collider>() == null),
             "Decoració dins/fora de la zona: col·lisionable i purament visual separades");
@@ -217,7 +220,7 @@ public static class ValidacioEnemics
         Exigir(objectes.RecompensesCreades == premis, "Retirar o netejar un enemic sense matar-lo no genera recompensa");
         yield return new WaitForSeconds(0.6f);
         jugador.transform.localPosition = Vector3.zero;
-        Enemic contacte = UnityEngine.Object.Instantiate(seq.onades[2].prefab, marc.TransformPoint(new Vector3(0, 0, 20)), marc.rotation, objectes.transform);
+        Enemic contacte = UnityEngine.Object.Instantiate(seq.onades.First(o=>o.prefab.tipus==TipusEnemic.Embestidor).prefab, marc.TransformPoint(new Vector3(0, 0, 20)), marc.rotation, objectes.transform);
         contacte.Preparar(marc, objectes); premis = objectes.RecompensesCreades;
         yield return Esperar(() => jugador.escut < 100, "Contacte físic d'embestidor");
         Exigir(jugador.escut == 75 && objectes.RecompensesCreades == premis && (contacte == null || contacte.Fase == FaseEnemic.Retirat),
@@ -241,19 +244,20 @@ public static class ValidacioEnemics
         yield return new WaitForSeconds(1.1f);
         GameObject roca = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Enemics/RocaBaixa.prefab"),
             marc.TransformPoint(new Vector3(0, -2.2f, -6f)), marc.rotation);
-        Collider obstacle = roca.GetComponent<Collider>(); Physics.SyncTransforms();
-        Exigir(Solapa(jugador.GetComponent<Collider>(), marc.position, marc.rotation, obstacle)
-            && !Solapa(jugador.GetComponent<Collider>(), marc.TransformPoint(new Vector3(0, 1.1f, 0)), marc.rotation, obstacle),
-            "Roca baixa: tanca el pas inferior i deixa un corredor vertical dins dels límits reals");
-        abansEscut = jugador.escut;
-        yield return new WaitForSeconds(0.15f);
-        Exigir(jugador.escut == abansEscut - 15 && roca != null && roca.GetComponent<DestrueixObstacle>() == null,
-            "Roca resistent fa 15 de dany sense destruir-se");
-        SalutCombat darrere = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<SalutCombat>("Assets/Combat/Diana.prefab"),
-            marc.TransformPoint(new Vector3(0, 0, 5)), marc.rotation);
-        objectes.Disparar(false, marc.TransformPoint(new Vector3(0, 0, -3)), darrere.transform.position, EquipCombat.Jugador, jugador.gameObject, 20, 140);
-        yield return new WaitForSeconds(0.15f);
-        Exigir(darrere.Vida == 60, "La roca resistent atura els projectils en lloc de deixar-los travessar la geometria");
+        var pas=roca.GetComponent<MarcPas>();
+        roca.transform.position=marc.position-marc.rotation*new Vector3(pas.centre.x,pas.centre.y,pas.profunditat);
+        Collider[] barres=roca.GetComponentsInChildren<Collider>();Physics.SyncTransforms();
+        Exigir(!barres.Any(c=>Solapa(jugador.GetComponent<Collider>(),marc.position,marc.rotation,c))
+            &&barres.Any(c=>Solapa(jugador.GetComponent<Collider>(),marc.TransformPoint(new Vector3(1.8f,0,0)),marc.rotation,c)),
+            "Marc resistent: centre lliure i lateral amb contacte real");
+        jugador.transform.localPosition=new Vector3(1.8f,0,0);abansEscut=jugador.escut;
+        yield return new WaitForSeconds(.15f);
+        Exigir(jugador.escut==abansEscut-15&&roca!=null&&roca.GetComponent<DestrueixObstacle>()==null,"Marc fa 15 de dany sense destruir-se");
+        SalutCombat darrere=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<SalutCombat>("Assets/Combat/Diana.prefab"),
+            marc.TransformPoint(new Vector3(1.8f,0,5)),marc.rotation);
+        objectes.Disparar(false,marc.TransformPoint(new Vector3(1.8f,0,-3)),darrere.transform.position,EquipCombat.Jugador,jugador.gameObject,20,140);
+        yield return new WaitForSeconds(.15f);
+        Exigir(darrere.Vida==60,"La barra resistent atura projectils sense tapar l'obertura");
         UnityEngine.Object.Destroy(darrere.gameObject);
         UnityEngine.Object.Destroy(roca);
         yield return new WaitForSeconds(0.6f);
@@ -272,7 +276,9 @@ public static class ValidacioEnemics
         yield return Esperar(() => SceneManager.GetActiveScene().name == "MainMenu" && !sessio.Carregant, "Neteja de menú");
         Exigir(UnityEngine.Object.FindObjectsByType<Enemic>().Length == 0 && UnityEngine.Object.FindObjectsByType<RecollibleCombat>().Length == 0
             && UnityEngine.Object.FindObjectsByType<ProjectilCombat>().Length == 0, "Menú net d'enemics, drops i projectils");
-        Acabar(true, "Enemics, drops i obstacles comprovats en Play Mode");
+        yield return ProvesPersecucio.Executar(teclat,ratoli,Exigir);
+        yield return ProvesPrecisio.Executar(teclat,ratoli,Exigir);
+        Acabar(true, "Enemics, drops, marcs, precisió i persecució comprovats en Play Mode");
     }
     private static void Acabar(bool correcte, string detall)
     {

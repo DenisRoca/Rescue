@@ -17,7 +17,7 @@ public static class PilotProvaBoss
         InputSystem.QueueStateEvent(teclat, new KeyboardState());
         InputSystem.QueueStateEvent(ratoli, new MouseState { position = new Vector2(Screen.width / 2f, Screen.height / 2f) });
         yield return null; yield return null;
-        float inici = Time.time, limit = Time.realtimeSinceStartup + 80; float x = 0;
+        float inici = Time.time, limit = Time.realtimeSinceStartup + 80; float x = 0, y = 0;
         HaVistFaseDos = false;
         while (sessio.PermetControl && !boss.Salut.Destruit)
         {
@@ -27,8 +27,8 @@ public static class PilotProvaBoss
                 float objectiu = jugador.transform.parent.InverseTransformPoint(boss.PuntFixat).x;
                 x = objectiu > 0 ? -2.2f : 2.2f;
             }
-            if (boss.Fase == FaseBoss.AvisBarrido || boss.Fase == FaseBoss.Barrido) x = boss.CentreCorredor;
-            jugador.transform.localPosition = new Vector3(x, 0, 0);
+            if (boss.Fase == FaseBoss.AvisBarrido || boss.Fase == FaseBoss.Barrido) y = boss.AlturaFeix >= 0 ? -1.08f : 1.08f;
+            jugador.transform.localPosition = new Vector3(x, y, 0);
             Vector2 punt = jugador.Combat.cameraApuntat.WorldToScreenPoint(boss.nucli.position);
             InputSystem.QueueStateEvent(ratoli, new MouseState { position = punt }.WithButton(MouseButton.Left));
             HaVistFaseDos |= boss.Enrabiat;

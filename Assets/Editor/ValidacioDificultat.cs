@@ -110,10 +110,17 @@ public static class ValidacioDificultat
     }
     [Serializable] private class Mesura {public string cas;public float joc,real,cinema;public float carregues,altres;public int vides,escut,recollides;public bool laserDoble;}
     private static readonly List<Mesura> mesures=new List<Mesura>();
+    [Serializable] private class FotogramaBoss {public string fitxer,fase;public float temps;public int vida;}
+    [Serializable] private class MovimentBoss {public string modalitat="Editor x1, WASD i apuntat ideal; Canvas real, sense àudio";public FotogramaBoss[] fotogrames;}
+    private static readonly List<FotogramaBoss> movimentBoss=new List<FotogramaBoss>();
     private static float margeMinim=100;
     private static readonly HashSet<string> fotos=new HashSet<string>();
+    public static void ComencarTancament()
+    {SessionState.SetBool(Activa+".ruta",true);SessionState.SetBool(Activa+".boss",false);SessionState.SetBool(Activa+".visual",false);Comencar();}
     public static void ComencarBoss(){SessionState.SetBool(Activa+".boss",true);Comencar();}
-    public static void ComencarVisual(){SessionState.SetBool(Activa+".visual",true);Comencar();}
+    public static void ComencarVisual(){SessionState.SetBool(Activa+".entitats",false);SessionState.SetBool(Activa+".visual",true);Comencar();}
+    public static void ComencarEntitats(){SessionState.SetBool(Activa+".entitats",true);SessionState.SetBool(Activa+".visual",true);Comencar();}
+    public static void ComencarRetocs(){SessionState.SetBool(Activa+".retocs",true);ComencarEntitats();}
     public static void ComencarRuta(){SessionState.SetBool(Activa+".ruta",true);Comencar();}
     private static IEnumerator Provar()
     {
@@ -127,14 +134,38 @@ public static class ValidacioDificultat
         {
             s.AnarAAcces(0);yield return Destinacio("Riu");var seq=UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>();seq.enabled=false;
             var rail=Jugador.GetComponentInParent<SplineAnimate>();rail.Pause();rail.enabled=false;
+            bool entitats=SessionState.GetBool(Activa+".entitats",false);
+            string carpeta=SessionState.GetBool(Activa+".retocs",false)?"retocs":"6g/entitats";
             foreach(var onada in seq.onades.GroupBy(o=>o.prefab.tipus).Select(g=>g.First()))
             {
                 var e=UnityEngine.Object.Instantiate(onada.prefab,rail.transform.TransformPoint(new Vector3(0,0,10)),rail.transform.rotation,seq.objectes.transform);
-                e.Preparar(rail.transform,seq.objectes);yield return new WaitForSeconds(1.05f);Capturar("6c-detall-"+e.tipus);e.Retirar();yield return null;
+                e.Preparar(rail.transform,seq.objectes);yield return new WaitForSeconds(1.05f);
+                if(SessionState.GetBool(Activa+".retocs",false))
+                {
+                    Vector3 origen=e.trajectoria.GetPosition(0),final=e.trajectoria.GetPosition(1),direccio=e.PuntTretPrevist-origen;
+                    Exigir(e.Fase==FaseEnemic.Avis&&Vector3.Distance(origen,e.emissor.position)<.001f&&Vector3.Cross((final-origen).normalized,direccio.normalized).magnitude<.001f,e.tipus+": guia des del canó real sobre el mateix raig d'intercepció");
+                    Exigir(rail.transform.InverseTransformPoint(final).z< -1.49f&&e.trajectoria.colorGradient.Evaluate(1).a==0,e.tipus+": guia arriba darrere el pla del jugador i es fon sense extrem tallat");
+                }
+                if(entitats)yield return ValidacioPresentacio.Capturar("enemic-"+e.tipus,1280,720,carpeta);else Capturar("6c-detall-"+e.tipus);
+                e.Retirar();yield return null;
             }
             var obstacle=UnityEngine.Object.Instantiate(seq.riu.obstaclePrefabs[1],rail.transform.TransformPoint(new Vector3(0,-2.2f,6)),rail.transform.rotation);
-            yield return null;Capturar("6c-detall-obstacle");UnityEngine.Object.Destroy(obstacle);
-            s.TornarAlMenu();yield return Esperar(()=>!s.Carregant,"Menu detall",25);Acabar(true,"Fixture visual de prefabs canònics amb raíl aturat, sense Canvas");yield break;
+            yield return null;
+            if(entitats)yield return ValidacioPresentacio.Capturar("marc",1280,720,carpeta);else Capturar("6c-detall-obstacle");
+            UnityEngine.Object.Destroy(obstacle);
+            if(entitats)
+            {
+                var camera=Jugador.Combat.cameraApuntat;
+                foreach(string nom in new[]{"SupplyRing","LaserUpgrade","BombSupply"})
+                {
+                    var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Enemics/"+nom+".prefab");
+                    var premi=UnityEngine.Object.Instantiate(prefab,camera.transform.TransformPoint(new Vector3(0,0,3)),camera.transform.rotation);
+                    yield return null;yield return ValidacioPresentacio.Capturar("premi-"+nom,1280,720,carpeta);
+                    UnityEngine.Object.Destroy(premi);yield return null;
+                }
+            }
+            s.TornarAlMenu();yield return Esperar(()=>!s.Carregant,"Menu detall",25);
+            Acabar(true,entitats?"Inventari visual amb HUD; prefabs canònics, raíl aturat i premis posats davant la càmera, no partida humana":"Fixture visual de prefabs canònics amb raíl aturat, sense Canvas");yield break;
         }
         bool curt=SessionState.GetBool(Activa+".ruta",false);float inici,real;
         if(!curt)
@@ -142,7 +173,7 @@ public static class ValidacioDificultat
         s.AnarAAcces(3);yield return Destinacio("PlanetaBoss");s.Estat.GastarBomba();s.Estat.GastarBomba();
         inici=Time.time;real=Time.realtimeSinceStartup;
         Boss.Salut.Mort+=_=>mesures.Add(new Mesura{cas="Boss basic entrada i combat fins mort x1",joc=Time.time-inici,vides=s.Estat.Vides,escut=Jugador.escut});
-        bool fase2=false;int frames=0;float propera=0;
+        bool fase2=false,feixFase1=false,feixFase2=false;int frames=0;float propera=0;
         while(s.Estat.Fase!=FasePartida.Victoria)
         {
             etapa="Boss bàsic WASD x1";if(Time.realtimeSinceStartup-real>150)throw new TimeoutException(etapa);
@@ -151,12 +182,25 @@ public static class ValidacioDificultat
             if(Boss!=null&&s.PermetControl)
             {
                 fase2|=Boss.Enrabiat;
-                if(Boss.Fase==FaseBoss.Barrido)margeMinim=Mathf.Min(margeMinim,Boss.AmpladaCorredor/2-.35f-Mathf.Abs(Jugador.transform.localPosition.x-Boss.CentreCorredor));
-                if(Time.time>=propera&&frames<140){propera=Time.time+.5f;if(frames%10==0)Debug.Log("Dificultat boss: vida="+Boss.Salut.Vida+" lasers="+Jugador.Combat.objectes.LasersCreats+" pos="+Jugador.transform.localPosition+" fase="+Boss.Fase);Capturar("6c-boss-"+(frames++).ToString("D3"));}
+                if(Boss.Fase==FaseBoss.Barrido)
+                {
+                    feixFase1|=!Boss.Enrabiat;feixFase2|=Boss.Enrabiat;
+                    // Separació vertical conservadora al pla del jugador (inclou mitja hitbox i radi).
+                    margeMinim=Mathf.Min(margeMinim,Mathf.Abs(Jugador.transform.localPosition.y-Boss.AlturaFeix)-.45f-Boss.feix.radi-.04f);
+                }
+                if(Time.time>=propera&&frames<600)
+                {
+                    propera=Time.time+1f/6f; string fitxer="moviment-"+(frames++).ToString("D4");
+                    movimentBoss.Add(new FotogramaBoss{fitxer=fitxer+"-1280x720.png",temps=Time.time-inici,fase=Boss.Fase.ToString(),vida=Boss.Salut.Vida});
+                    yield return ValidacioPresentacio.Capturar(fitxer,1280,720,"6e");
+                }
             }
             yield return null;
         }
-        Exigir(fase2&&margeMinim>=-.02f,"Boss bàsic sense bombes vençut amb WASD a x1; marge físic positiu al barrido en ambdues fases");
+        Directory.CreateDirectory("output/captures/6e");
+        File.WriteAllText("output/captures/6e/moviment.json",JsonUtility.ToJson(new MovimentBoss{fotogrames=movimentBoss.ToArray()},true));
+        yield return ValidacioPresentacio.Capturar("rescat-victoria",1280,720,"6e");
+        Exigir(fase2&&feixFase1&&feixFase2&&margeMinim>0,"Boss bàsic sense bombes vençut amb WASD a x1; separació vertical positiva del feix en ambdues fases");
         mesures.Add(new Mesura{cas="Boss basic WASD x1 (inclou rescat)",joc=Time.time-inici,real=Time.realtimeSinceStartup-real,vides=s.Estat.Vides,escut=Jugador.escut});
         if(SessionState.GetBool(Activa+".boss",false)){Acabar(true,"Boss bàsic WASD x1 amb temps de combat separat del rescat");yield break;}
         foreach(var pos in new[]{new Vector2(-2.2f,1.2f),Vector2.zero,new Vector2(2.2f,-1.2f)})
@@ -167,7 +211,7 @@ public static class ValidacioDificultat
             mesures.Add(new Mesura{cas="Riu posició constant "+pos+" sense foc",joc=Time.time-inici,real=Time.realtimeSinceStartup-real,vides=s.Estat.Vides,escut=Jugador!=null?Jugador.escut:0});
         }
         }
-        if(curt)
+        if(curt&&!RevisioRitme.Activa&&!Tancament6G.Actiu)
         {
             s.AnarAAcces(0);yield return Destinacio("Riu");PilotMovimentReal.Disparar=false;PilotMovimentReal.Recollir=false;
             PilotMovimentReal.PosicioFixada=new Vector2(1.5f,0);inici=Time.time;
@@ -175,36 +219,56 @@ public static class ValidacioDificultat
             mesures.Add(new Mesura{cas="Sortir 1,05 m des de repòs amb WASD",joc=Time.time-inici,escut=Jugador.escut});
         }
         PilotMovimentReal.PosicioFixada=null;PilotMovimentReal.Disparar=true;PilotMovimentReal.Recollir=true;
-        s.AnarAAcces(0);yield return Destinacio("Riu");inici=Time.time;real=Time.realtimeSinceStartup;float cinema=0,jugable=0,carregues=0,altres=0;bool perfilat=false;string escena="";float iniciTram=Time.time;
+        if(Tancament6G.Actiu){Tancament6G.IniciarRellotge();UnityEngine.Object.FindAnyObjectByType<MenuPrincipal>().botoInici.onClick.Invoke();}
+        else {s.AnarAAcces(0);yield return Destinacio("Riu");}
+        inici=Time.time;real=Time.realtimeSinceStartup;float cinema=0,jugable=0,carregues=0,altres=0;bool perfilat=false,perfilBoss=false;string escena="";float iniciTram=Time.time;
+        var plansCapturats=new HashSet<MomentHistoria>();var capturesFinals=new HashSet<string>();
         while(s.Estat.Fase!=FasePartida.Victoria)
         {
             etapa="Recorregut complet WASD x1 "+SceneManager.GetActiveScene().name;
             if(Time.realtimeSinceStartup-real>650)throw new TimeoutException(etapa);
-            if(s.Estat.Vides!=3)throw new InvalidOperationException("Recorregut reactiu perd una vida a "+SceneManager.GetActiveScene().name);
+            if(s.PermetControl&&s.Estat.Vides!=3)throw new InvalidOperationException("Recorregut reactiu perd una vida a "+SceneManager.GetActiveScene().name);
             ExigirRellotge();PilotMovimentReal.Actualitzar(teclat,ratoli);
             if(!perfilat&&SceneManager.GetActiveScene().name=="Riu"&&s.PermetControl&&UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>().Progres>.35f)
-            {perfilat=true;float abans=Time.time;yield return MostraRendiment.Mesurar(teclat,ratoli,"Riu: grup torreta i patrulla a progrés .35, pilot WASD x1");jugable+=Time.time-abans;}
+            {perfilat=true;float abans=Time.time;
+                if(Tancament6G.Actiu)yield return PerfilTancament.Mesurar(teclat,ratoli,"riu");
+                else yield return MostraRendiment.Mesurar(teclat,ratoli,"Riu: grup torreta i patrulla a progrés .35, pilot WASD x1");
+                jugable+=Time.time-abans;}
             if(s.Historia.Activa)cinema+=Time.unscaledDeltaTime;
             else if(s.Carregant)carregues+=Time.unscaledDeltaTime;
             else if(s.PermetControl)jugable+=Time.deltaTime;
             else altres+=Time.unscaledDeltaTime;
+            if(Tancament6G.Actiu)
+            {
+                if(s.Historia.Activa&&plansCapturats.Add(s.Historia.Moment))yield return ValidacioPresentacio.Capturar("historia-"+s.Historia.Moment,1280,720,"6g");
+                if(s.PermetControl&&Boss!=null&&Boss.Enrabiat&&!perfilBoss)
+                {perfilBoss=true;yield return PerfilTancament.Mesurar(teclat,ratoli,"boss-fase2");}
+            }
             string actual=SceneManager.GetActiveScene().name;
             if(s.PermetControl&&actual!="PlanetaBoss")
             {
                 var seq=UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>();
                 foreach(float t in new[]{.145f,.245f,.355f,.475f,.665f,.895f})
-                {string foto="6c-"+actual+"-"+Mathf.RoundToInt(t*1000);if(seq.Progres>=t&&fotos.Add(foto))Capturar(foto);}
+                {string foto=(Tancament6G.Actiu?"6g-":"6c-")+actual+"-"+Mathf.RoundToInt(t*1000);if(seq.Progres>=t&&fotos.Add(foto))
+                    {if(Tancament6G.Actiu)yield return ValidacioPresentacio.Capturar(foto,1280,720,"6g");else Capturar(foto);}}
             }
             if(actual!=escena&&s.PermetControl)
             {
                 if(escena!="")mesures.Add(new Mesura{cas=escena+" WASD x1 fins a següent entorn",joc=Time.time-iniciTram,vides=s.Estat.Vides,escut=Jugador.escut});
-                escena=actual;iniciTram=Time.time;Capturar("6c-"+actual);
+                escena=actual;iniciTram=Time.time;
+                if(Tancament6G.Actiu)yield return ValidacioPresentacio.Capturar(actual,1280,720,"6g");else Capturar("6c-"+actual);
                 var cami=UnityEngine.Object.FindAnyObjectByType<CreaRiu>();var obj=Jugador.Combat.objectes;string nom=actual;float t0=Time.time;
                 if(actual!="PlanetaBoss")cami.TramAcabat+=_=>mesures.Add(new Mesura{cas=nom+" actiu fins final raíl",joc=Time.time-t0,vides=s.Estat.Vides,escut=Jugador.escut,recollides=obj.RecompensesRecollides,laserDoble=s.Estat.LaserDoble});
             }
             yield return null;
         }
-        mesures.Add(new Mesura{cas="Recorregut complet access 0 x1",joc=jugable,real=Time.realtimeSinceStartup-real,cinema=cinema,carregues=carregues,altres=altres,vides=s.Estat.Vides,escut=Jugador.escut,laserDoble=s.Estat.LaserDoble});
+        if(Tancament6G.Actiu)
+        {
+            Tancament6G.Guardar();jugable=Tancament6G.Joc;cinema=Tancament6G.Cinema;carregues=Tancament6G.Carregues;altres=Tancament6G.Altres;
+            Exigir(Tancament6G.MomentsVistos==4,"Introducció, drac, abducció i retrobament complets des del menú, sense ometre");
+            yield return ValidacioPresentacio.Capturar("victoria",1280,720,"6g");
+        }
+        mesures.Add(new Mesura{cas=Tancament6G.Actiu?"Recorregut complet menú amb introducció x1":"Recorregut complet access 0 x1",joc=jugable,real=Time.realtimeSinceStartup-real,cinema=cinema,carregues=carregues,altres=altres,vides=s.Estat.Vides,escut=Jugador.escut,laserDoble=s.Estat.LaserDoble});
         Exigir(s.Estat.Checkpoint==PuntControl.Espai&&s.Estat.Vides==3,"Ruta completa vençuda a x1 amb moviment físic, sense curació o salts; només CP1/CP2");
         Exigir(s.Estat.LaserDoble,"La ruta real permet recollir la millora i arribar al boss amb ella");
         s.TornarAlMenu();yield return Esperar(()=>!s.Carregant&&s.Estat.Fase==FasePartida.Menu,"Retorn final",25);
@@ -221,7 +285,7 @@ public static class ValidacioDificultat
         if (entradaOriginal != null) InputSystem.settings = entradaOriginal;
         if (entradaProva != null) UnityEngine.Object.Destroy(entradaProva);
         Directory.CreateDirectory("output/logs");
-        File.WriteAllText(SessionState.GetBool(Activa+".boss",false)?"output/logs/validacio-boss-real.json":SessionState.GetBool(Activa+".visual",false)?"output/logs/revisio-combat.json":SessionState.GetBool(Activa+".ruta",false)?"output/logs/validacio-dificultat-ruta.json":"output/logs/validacio-dificultat.json", JsonUtility.ToJson(new Informe { correcte = correcte, unity = Application.unityVersion,
+        File.WriteAllText(Tancament6G.Actiu?"output/logs/validacio-final-6g.json":SessionState.GetBool(Activa+".retocs",false)?"output/logs/revisio-retocs.json":SessionState.GetBool(Activa+".entitats",false)?"output/logs/inventari-6g.json":SessionState.GetBool(Activa+".boss",false)?"output/logs/validacio-boss-real.json":SessionState.GetBool(Activa+".visual",false)?"output/logs/revisio-combat.json":SessionState.GetBool(Activa+".ruta",false)?"output/logs/validacio-dificultat-ruta.json":"output/logs/validacio-dificultat.json", JsonUtility.ToJson(new Informe { correcte = correcte, unity = Application.unityVersion,
             plataforma = Application.platform.ToString(), detall = detall, comprovacions = proves.ToArray(), incidenciesEditor = incidencies.ToArray(),mesures=mesures.ToArray(),margeMinim=margeMinim,maxEnemics=PilotMovimentReal.MaxEnemics,maxProjectils=PilotMovimentReal.MaxProjectils }, true));
         SessionState.SetBool(Activa, false);
         if (Application.isBatchMode) { SessionState.SetBool(Sortida, true); SessionState.SetInt(Sortida + ".codi", correcte ? 0 : 1); }

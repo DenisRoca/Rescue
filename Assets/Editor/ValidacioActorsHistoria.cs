@@ -44,7 +44,7 @@ public static class ValidacioActorsHistoria
                 "Escenari sense colliders ni listeners addicionals");
             var b=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Boss/OVNI.prefab").GetComponent<BossFinal>();var preso=b.GetComponent<PresoBossHistoria>();
             Exigir(preso!=null&&preso.captius!=null&&b.amic.GetComponent<PersonaHistoria>()!=null&&b.nucli.GetComponent<Collider>()!=null
-                &&b.emissorEsquerre!=null&&b.emissorDret!=null&&b.feixEsquerre!=null&&b.feixDret!=null,
+                &&b.emissorEsquerre!=null&&b.emissorDret!=null&&b.feix!=null&&b.feix.volum!=null,
                 "Prefab base del boss usa actors canònics i conserva nucli, emissores i feixos");
             foreach(string nom in new[]{"Riu","Cel","Espai","PlanetaBoss"})
             {

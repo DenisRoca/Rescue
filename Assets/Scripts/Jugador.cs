@@ -30,7 +30,7 @@ public class Jugador : MonoBehaviour, ReceptorDany
     private Vector3 posicioInicial;
     private Quaternion rotacioVisual;
     private Quaternion inclinacioSuau = Quaternion.identity;
-    private float invulnerableFins;
+    private float invulnerableFins, flaixVisualFins;
     private Renderer[] renderers;
     private Material[][] materialsNormals;
     private bool materialCanviat;
@@ -59,7 +59,8 @@ public class Jugador : MonoBehaviour, ReceptorDany
         transform.localRotation = Quaternion.identity;
         animacio = GetComponentInParent<SplineAnimate>();
         efectes = gameObject.AddComponent<EfectesJugador>();
-        efectes.MaterialParticules = materialDanyat;
+        efectes.MaterialParticules = Combat != null && Combat.objectes != null && Combat.objectes.efectePrefab != null
+            ? Combat.objectes.efectePrefab.GetComponent<Renderer>().sharedMaterial : materialDanyat;
         sessio = SessioPartida.Instancia;
         sessio.RegistrarJugador(this);
     }
@@ -113,7 +114,7 @@ public class Jugador : MonoBehaviour, ReceptorDany
             // L'angle explícit garanteix una volta completa; Slerp sol prendria el camí curt.
             visual.localRotation = inclinacioSuau * Quaternion.AngleAxis(Combat != null ? Combat.AngleRoll : 0f, Vector3.forward) * rotacioVisual;
         }
-        if (materialCanviat && Time.time >= invulnerableFins) RestaurarMaterials();
+        if (materialCanviat && Time.time >= flaixVisualFins) RestaurarMaterials();
     }
 
     public static Vector3 LimitarPosicio(Vector3 posicio, Vector2 velocitat, float dt, float limitX, float limitY, float z)
@@ -122,11 +123,15 @@ public class Jugador : MonoBehaviour, ReceptorDany
             Mathf.Clamp(posicio.y + velocitat.y * dt, -Mathf.Abs(limitY), Mathf.Abs(limitY)), z);
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnTriggerEnter(Collider other)=>ContactarObstacle(other);
+    public void ContactarObstacle(Collider other)
     {
         ZonaDany zona = other.GetComponentInParent<ZonaDany>();
         if (zona == null && !other.CompareTag("Obstacle")) return;
-        if (!RebreDany(zona != null ? zona.dany : 10, other.bounds.center)) return;
+        MarcPas marcPas=other.GetComponentInParent<MarcPas>();
+        bool cop=marcPas!=null?marcPas.IntentarDany(this,zona!=null?zona.dany:15,other.bounds.center)
+            :RebreDany(zona!=null?zona.dany:10,other.bounds.center);
+        if(!cop)return;
         zona?.Respondre();
         Combat?.objectes.Efecte(other.ClosestPoint(transform.position), new Color(1, 0.65f, 0.2f), 0.8f, 0.35f);
         Combat?.objectes.So(ObjectesCombat.SoCombat.Xoc);
@@ -143,13 +148,13 @@ public class Jugador : MonoBehaviour, ReceptorDany
     private Vector3 CoordenadaLocal(Vector3 punt) => transform.parent != null
         ? transform.parent.InverseTransformPoint(punt) : punt;
 
-    public bool RebreDany(int dany, Vector3 origen)
+    public bool RebreDany(int dany, Vector3 origen, bool empenta = true)
     {
         if (dany <= 0 || !sessio.PermetControl || escut <= 0 || Time.time < invulnerableFins
             || (Combat != null && Combat.ImmuneRoll)) return false;
         escut = Mathf.Max(0, escut - dany);
         invulnerableFins = Time.time + Mathf.Max(0f, danyatTime);
-        velocitat.x = CoordenadaLocal(origen).x < transform.localPosition.x ? maxHoritzontalVel : -maxHoritzontalVel;
+        if (empenta) velocitat.x = CoordenadaLocal(origen).x < transform.localPosition.x ? maxHoritzontalVel : -maxHoritzontalVel;
         MostrarEscut();
         efectes.Impacte();
         if (escut > 0 && escut <= 25) efectes.AvisEscut();
@@ -158,7 +163,7 @@ public class Jugador : MonoBehaviour, ReceptorDany
         return true;
     }
     public bool RebreImpacte(ImpacteCombat impacte) => DanyCombat.Oposats(impacte.Equip, Equip)
-        && RebreDany(impacte.Dany, impacte.Punt);
+        && RebreDany(impacte.Dany, impacte.Punt, impacte.Empenta);
 
     public void RecuperarEscut(int guany)
     {
@@ -193,6 +198,7 @@ public class Jugador : MonoBehaviour, ReceptorDany
     }
     private void MostrarDany()
     {
+        flaixVisualFins = Time.time + .11f;
         if (materialDanyat == null) return;
         for (int i = 0; i < renderers.Length; ++i)
         {

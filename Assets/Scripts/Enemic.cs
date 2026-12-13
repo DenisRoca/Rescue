@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public enum TipusEnemic { Torreta, Patruller, Embestidor }
 public enum FaseEnemic { Presentacio, Avis, Rafega, Recarrega, Carrega, Retirat }
@@ -6,6 +7,7 @@ public enum FaseEnemic { Presentacio, Avis, Rafega, Recarrega, Carrega, Retirat 
 [RequireComponent(typeof(SalutCombat))]
 public sealed class Enemic : MonoBehaviour
 {
+    [HideInInspector] public int versioAfinacio;
     public TipusEnemic tipus;
     public Transform visual, emissor, avis;
     public LineRenderer trajectoria;
@@ -17,6 +19,8 @@ public sealed class Enemic : MonoBehaviour
     public float TempsFase => tempsFase;
     public FaseEnemic Fase { get; private set; }
     public Vector3 PuntFixat => rail!=null?rail.TransformPoint(objectiuLocal):Vector3.zero;
+    public Vector3 PuntTretPrevist => PreveurePunt(emissor.position,tipus==TipusEnemic.Embestidor);
+    public Transform MarcRail => rail;
     public Vector3 DireccioCarrega { get; private set; }
     public int TretsEmesos { get; private set; }
     public float VelocitatActual { get; private set; }
@@ -25,10 +29,16 @@ public sealed class Enemic : MonoBehaviour
     private ObjectesCombat objectes;
     private SalutCombat salut;
     private SessioPartida sessio;
-    private Vector3 localInicial, objectiuLocal, posRail, velocitatRail;
+    private Vector3 localInicial, objectiuLocal, velocitatRail;
     private float temps, tempsFase, properTret;
     private int tretsPendents;
     private bool preparat;
+    private Matrix4x4 matriuMostra;
+    private float tempsMostra,tempsVisible,properControlVisibilitat;
+    private bool visibleAnterior;
+    private MeshRenderer[] oclusors;
+    private static readonly Dictionary<Mesh,(Vector3[] v,int[] t)> mallesOclusio=new Dictionary<Mesh,(Vector3[],int[])>();
+    private SequenciaRiu sequencia;
 
     private void Awake()
     {
@@ -40,14 +50,30 @@ public sealed class Enemic : MonoBehaviour
     private void OnDisable() { if (salut != null) salut.Mort -= Morir; }
     public void Preparar(Transform marc, ObjectesCombat espai)
     {
-        rail = marc; posRail=marc.position; objectes = espai; localInicial = rail.InverseTransformPoint(transform.position);
+        rail = marc; objectes = espai; localInicial = rail.InverseTransformPoint(transform.position);
+        matriuMostra=rail.localToWorldMatrix;tempsMostra=0;
+        sequencia=FindAnyObjectByType<SequenciaRiu>();
+        oclusors=FindAnyObjectByType<CreaRiu>().GetComponentsInChildren<MeshRenderer>(true);
+        foreach(var r in oclusors)
+        {
+            var f=r.GetComponent<MeshFilter>();var m=f!=null?f.sharedMesh:null;
+            if(m!=null&&m.isReadable&&!mallesOclusio.ContainsKey(m))mallesOclusio.Add(m,(m.vertices,m.triangles));
+        }
         Fase = FaseEnemic.Presentacio; preparat = true;
     }
     private void Update()
     {
         if (!preparat || !sessio.PermetControl || salut.Destruit || Fase == FaseEnemic.Retirat) return;
         if (rail == null || sessio.JugadorActual == null) { Retirar(); return; }
-        velocitatRail=(rail.position-posRail)/Mathf.Max(.001f,Time.deltaTime);posRail=rail.position;
+        tempsMostra+=Time.deltaTime;
+        if(tempsMostra>=1f/120f)
+        {
+            velocitatRail=VelocitatDesplacament(rail.TransformPoint(objectiuLocal)-matriuMostra.MultiplyPoint3x4(objectiuLocal),tempsMostra);
+            matriuMostra=rail.localToWorldMatrix;tempsMostra=0;
+        }
+        bool pas=sequencia!=null&&sequencia.PasProxim;
+        if(pas&&(Fase==FaseEnemic.Avis||Fase==FaseEnemic.Rafega))CanviarFase(FaseEnemic.Recarrega);
+        tempsVisible=Visible()?tempsVisible+Time.deltaTime:0;
         temps += Time.deltaTime; tempsFase += Time.deltaTime;
         if (tipus == TipusEnemic.Patruller)
         {
@@ -74,23 +100,17 @@ public sealed class Enemic : MonoBehaviour
         }
         Vector3 rel = rail.InverseTransformPoint(transform.position);
         if (rel.z < -10f || Mathf.Abs(rel.x) > 20f || temps > 16f) { Retirar(); return; }
-        if (avis != null && Fase == FaseEnemic.Avis) avis.localScale = Vector3.one * (1f + Mathf.Sin(tempsFase * 24f) * 0.2f);
-        if (trajectoria != null && trajectoria.enabled)
-        {
-            trajectoria.SetPosition(0, emissor != null ? emissor.position : transform.position);
-            trajectoria.SetPosition(1, PuntFixat);
-        }
         switch (Fase)
         {
             case FaseEnemic.Presentacio:
-                if (tempsFase >= 0.8f && Visible() && (tipus != TipusEnemic.Torreta || rel.z < 65f)) ComencarAvis();
+                if (!pas && tempsVisible >= .65f && (tipus != TipusEnemic.Torreta || rel.z < 65f)) ComencarAvis();
                 break;
             case FaseEnemic.Avis:
                 if (tempsFase < tempsAvis) break;
-                if(!Visible()){CanviarFase(FaseEnemic.Recarrega);break;}
+                if(!Visible(true)){CanviarFase(FaseEnemic.Recarrega);break;}
                 if (tipus == TipusEnemic.Embestidor)
                 {
-                    DireccioCarrega = (PuntFixat - transform.position).normalized;
+                    DireccioCarrega = (PreveurePunt(transform.position,true) - transform.position).normalized;
                     transform.rotation = Quaternion.LookRotation(-DireccioCarrega, rail.up);
                     CanviarFase(FaseEnemic.Carrega);
                 }
@@ -99,27 +119,73 @@ public sealed class Enemic : MonoBehaviour
             case FaseEnemic.Rafega:
                 if (Time.time >= properTret)
                 {
-                    if(!Visible()){CanviarFase(FaseEnemic.Recarrega);break;}
+                    if(!Visible(true)){CanviarFase(FaseEnemic.Recarrega);break;}
                     Vector3 origen = emissor != null ? emissor.position : transform.position;
-                    objectes.Disparar(false, origen, PredirIntercepcio(origen,PuntFixat,velocitatRail,velocitatTret), EquipCombat.Hostil, gameObject, danyTret, velocitatTret);
+                    objectes.Disparar(false, origen, PreveurePunt(origen,false), EquipCombat.Hostil, gameObject, danyTret, velocitatTret);
                     objectes.So(ObjectesCombat.SoCombat.Hostil);
                     ++TretsEmesos; --tretsPendents; properTret = Time.time + 0.18f;
                     if (tretsPendents <= 0) CanviarFase(FaseEnemic.Recarrega);
                 }
                 break;
             case FaseEnemic.Recarrega:
-                if (tempsFase >= intervalAtac && Visible()) ComencarAvis();
+                if (!pas && tempsFase >= intervalAtac && Visible()) ComencarAvis();
                 break;
         }
     }
-    private bool Visible()
+    private Vector3 PreveurePunt(Vector3 origen,bool carrega)
     {
-        var p=sessio.JugadorActual.Combat.cameraApuntat.WorldToViewportPoint(transform.position);
+        if(sequencia==null||!sequencia.RailActiu)return PredirIntercepcio(origen,PuntFixat,velocitatRail,carrega?velocitatCarrega:velocitatTret);
+        Vector3 punt=PuntFixat;
+        // Iteració acotada de temps de vol sobre la spline real. El WASD fixat no es torna a mostrejar.
+        for(int i=0;i<8;i++)
+        {
+            float distancia=Vector3.Distance(origen,punt),t;
+            if(carrega)
+            {
+                float a=Mathf.Max(1,acceleracioCarrega),v=Mathf.Max(1,velocitatCarrega),d=v*v/(2*a);
+                t=distancia<=d?Mathf.Sqrt(2*distancia/a):v/a+(distancia-d)/v;
+            }
+            else t=distancia/Mathf.Max(1,velocitatTret);
+            punt=sequencia.PuntFutur(objectiuLocal,Mathf.Clamp(t,0,2));
+        }
+        return punt;
+    }
+    public static Vector3 VelocitatDesplacament(Vector3 delta,float dt)=>dt>0?delta/dt:Vector3.zero;
+    private bool Visible(bool immediat=false)
+    {
+        if(!immediat&&Time.time<properControlVisibilitat)return visibleAnterior;
+        properControlVisibilitat=Time.time+.1f;visibleAnterior=ComprovarVisibilitat();return visibleAnterior;
+    }
+    private bool ComprovarVisibilitat()
+    {
+        var p=sessio.JugadorActual.Combat.cameraApuntat.WorldToViewportPoint(emissor.position);
         if(!(p.z>0&&p.x>.04f&&p.x<.96f&&p.y>.06f&&p.y<.92f))return false;
-        var j=sessio.JugadorActual;Vector3 origen=j.Combat.cameraApuntat.transform.position,delta=transform.position-origen;
+        var j=sessio.JugadorActual;Vector3 origen=j.Combat.cameraApuntat.transform.position,delta=emissor.position-origen;
         foreach(var hit in Physics.RaycastAll(origen,delta.normalized,Mathf.Max(0,delta.magnitude-.8f),~0,QueryTriggerInteraction.Collide))
             if(!hit.transform.IsChildOf(transform)&&!hit.transform.IsChildOf(j.transform)&&DanyCombat.Solid(hit.collider))return false;
+        Ray raig=new Ray(origen,delta.normalized);
+        // Límits de geometria opaca: comprovació conservadora també sense collider.
+        foreach(var r in oclusors)
+        {
+            if(r==null||!r.enabled||!r.gameObject.activeInHierarchy)continue;
+            var mat=r.sharedMaterial;if(mat==null||mat.renderQueue>=3000||mat.HasProperty("_Surface")&&mat.GetFloat("_Surface")>.5f)continue;
+            if(!r.bounds.IntersectRay(raig,out float dist)||dist>=delta.magnitude-.8f)continue;
+            var filtre=r.GetComponent<MeshFilter>();var mesh=filtre!=null?filtre.sharedMesh:null;
+            if(mesh==null||!mallesOclusio.TryGetValue(mesh,out var dades))
+            {if(dist>.1f)return false;continue;}
+            Vector3 a=r.transform.InverseTransformPoint(origen),d=r.transform.InverseTransformVector(delta.normalized);
+            for(int i=0;i<dades.t.Length;i+=3)
+                if(TriangleOcult(a,d,dades.v[dades.t[i]],dades.v[dades.t[i+1]],dades.v[dades.t[i+2]],delta.magnitude-.8f))return false;
+        }
         return true;
+    }
+    private static bool TriangleOcult(Vector3 o,Vector3 d,Vector3 a,Vector3 b,Vector3 c,float limit)
+    {
+        Vector3 e=b-a,f=c-a,p=Vector3.Cross(d,f);float det=Vector3.Dot(e,p);
+        if(Mathf.Abs(det)<.000001f)return false;
+        Vector3 v=o-a;float u=Vector3.Dot(v,p)/det;if(u<0||u>1)return false;
+        Vector3 q=Vector3.Cross(v,e);float w=Vector3.Dot(d,q)/det;if(w<0||u+w>1)return false;
+        float t=Vector3.Dot(f,q)/det;return t>.05f&&t<limit;
     }
     // Es fixa X/Y durant l'avís. Només s'anticipa la translació imposada pel raíl;
     // ni el destí ni el projectil corregeixen els moviments WASD posteriors.

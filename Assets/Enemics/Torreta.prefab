@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &713923438882431055
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1197,17 +1197,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd88d7f521904baaaadf0d4eb0f62303, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Enemic
+  versioAfinacio: 1
   tipus: 0
   visual: {fileID: 6550341749640789494}
   emissor: {fileID: 1993496598016524120}
   avis: {fileID: 4531976819080148173}
   trajectoria: {fileID: 4753657213657747123}
   recompensaPrefab: {fileID: 5593762819648757681, guid: f95b40d81aed64afb95e6f86705affec, type: 3}
-  tempsAvis: 0.95
-  intervalAtac: 2
+  tempsAvis: 0.8
+  intervalAtac: 1.25
   danyTret: 12
   danyContacte: 25
-  velocitatTret: 38
+  velocitatTret: 48
   velocitatCarrega: 100
   acceleracioCarrega: 350
   duradaPatrulla: 8.5
@@ -1220,8 +1221,8 @@ LineRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8313626497673247850}
   m_Enabled: 0
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 0
@@ -1237,7 +1238,7 @@ LineRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf82b30f998654a9eb7411ace472de58, type: 2}
+  - {fileID: 2100000, guid: b30f76a4da4fb46ddba31e5b4d9bf619, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1321,7 +1322,7 @@ LineRenderer:
       m_NumColorKeys: 2
       m_NumAlphaKeys: 2
     numCornerVertices: 0
-    numCapVertices: 0
+    numCapVertices: 4
     alignment: 0
     textureMode: 0
     textureScale: {x: 1, y: 1}
@@ -1363,6 +1364,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c8cfca39239949eb9141d3c2c86dc21, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::VisualEnemic
+  versioGuia: 1
   torreta: {fileID: 1892186211137323085}
   cano: {fileID: 1077864388657543553}
   ales: {fileID: 0}

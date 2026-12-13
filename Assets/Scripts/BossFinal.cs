@@ -6,16 +6,18 @@ public enum FaseBoss { Entrada, AvisRafega, Rafega, Descans, AvisBarrido, Barrid
 public sealed class BossFinal : MonoBehaviour
 {
     public Transform visual, nucli, emissorEsquerre, emissorDret, amic, capsula;
-    public BoxCollider feixEsquerre, feixDret;
+    // Dades antigues conservades només per a la migració limitada del prefab.
+    [HideInInspector] public BoxCollider feixEsquerre, feixDret;
+    public FeixBoss feix;
     public LineRenderer avis;
-    public VisualEscombrat visualEscombrat;
-    [Min(0.5f)] public float tempsEntrada = 1.6f, tempsAvisRafega = 0.9f, tempsAvisBarrido = 1.25f, tempsBarrido = 3.2f;
+    [HideInInspector] public VisualEscombrat visualEscombrat;
+    [Min(0.5f)] public float tempsEntrada = 1.6f, tempsAvisRafega = 0.9f, tempsAvisBarrido = 1.25f, tempsBarrido = 1.8f;
     [Min(1)] public int danyRafega = 15, danyBarrido = 18;
     public SalutCombat Salut { get; private set; }
     public FaseBoss Fase { get; private set; }
     public bool Enrabiat => Salut.Vida <= Salut.vidaMaxima / 2;
-    public float CentreCorredor { get; private set; }
-    public float AmpladaCorredor => Enrabiat ? 2.1f : 2.4f;
+    public float AlturaFeix { get; private set; }
+    public float XFeix { get; private set; }
     public Vector3 PuntFixat { get; private set; }
     public int TretsEmesos { get; private set; }
     public int BarridosCompletats { get; private set; }
@@ -24,10 +26,10 @@ public sealed class BossFinal : MonoBehaviour
     private Transform marc;
     private Material materialNucli;
     private float temps, tempsFase, properTret, properEfecte;
-    private int tretsPendents, sentit = 1;
-    private bool properBarrido;
+    private int tretsPendents, sentit = 1, passadesPendents;
+    private Transform emissorFeix;
+    private bool properBarrido, estavaPausat;
     private Vector3 escalaNucli;
-    private MaterialPropertyBlock propietatsFeix;
 
     private void Awake()
     {
@@ -36,13 +38,29 @@ public sealed class BossFinal : MonoBehaviour
         marc = transform.parent;
         materialNucli = nucli.GetComponent<Renderer>().material;
         escalaNucli = nucli.localScale;
-        propietatsFeix = new MaterialPropertyBlock();
         Fase = FaseBoss.Entrada;
         CessarAtacs();
     }
-    private void OnEnable() { if (Salut == null) Salut = GetComponent<SalutCombat>(); Salut.Mort += Morir; }
-    private void OnDisable() { if (Salut != null) Salut.Mort -= Morir; if (sessio != null) sessio.RetirarBoss(this); }
-    private void Start() { sessio.RegistrarBoss(this); }
+    private void OnEnable() { if (Salut == null) Salut = GetComponent<SalutCombat>(); Salut.Mort += Morir; if (sessio != null) sessio.EstatCanviat += CanviEstat; }
+    private void OnDisable() { CessarAtacs(); if (Salut != null) Salut.Mort -= Morir; if (sessio != null) { sessio.EstatCanviat -= CanviEstat; sessio.RetirarBoss(this); } }
+    private void Start()
+    {
+        if (feix == null) { Debug.LogError("OVNI sense FeixBoss integrat.", this); enabled = false; return; }
+        sessio.RegistrarBoss(this);
+    }
+    private void CanviEstat()
+    {
+        bool continuar = estavaPausat && sessio.PermetControl;
+        estavaPausat = sessio.Estat.Fase == FasePartida.Pausa;
+        if (continuar && (Fase == FaseBoss.AvisBarrido || Fase == FaseBoss.Barrido))
+        {
+            // Reprendre dona de nou l'avís complet, sense regalar un altre impacte al mateix passe.
+            XFeix = -2.5f * sentit; CanviarFase(FaseBoss.AvisBarrido);
+            objectes.So(ObjectesCombat.SoCombat.Avis);
+            sessio.MostrarAvis("FEIX CARREGANT · CANVIA D'ALTURA", new Color(1, .72f, .18f), tempsAvisBarrido);
+        }
+        else if (!sessio.PermetControl && !estavaPausat) CessarAtacs();
+    }
     private void Update()
     {
         if (Fase == FaseBoss.Destruccio) { ActualitzarRescat(); return; }
@@ -82,25 +100,25 @@ public sealed class BossFinal : MonoBehaviour
                 {
                     if (properBarrido)
                     {
-                        sentit = -sentit; CentreCorredor = -1.5f * sentit;
-                        CanviarFase(FaseBoss.AvisBarrido);
-                        objectes.So(ObjectesCombat.SoCombat.Avis);
-                        sessio.MostrarAvis("ESCOMBRAT · ENTRA AL PASSADÍS I SEGUEIX-LO", new Color(1, 0.7f, 0.25f), 2);
+                        passadesPendents = Enrabiat ? 2 : 1;
+                        ComencarFeix();
                     }
                     else ComencarRafega();
                 }
                 break;
             case FaseBoss.AvisBarrido:
-                ActualitzarFeixos(false);
-                if (tempsFase >= (Enrabiat ? 1f : tempsAvisBarrido)) CanviarFase(FaseBoss.Barrido);
+                ActualitzarFeix(false);
+                if (tempsFase >= tempsAvisBarrido)
+                { CanviarFase(FaseBoss.Barrido); objectes.So(ObjectesCombat.SoCombat.Feix); }
                 break;
             case FaseBoss.Barrido:
-                CentreCorredor = Mathf.Lerp(-1.5f, 1.5f, Mathf.Clamp01(tempsFase / tempsBarrido)) * sentit;
-                ActualitzarFeixos(true);
+                XFeix = Mathf.Lerp(-2.5f, 2.5f, Mathf.Clamp01(tempsFase / tempsBarrido)) * sentit;
+                ActualitzarFeix(true);
                 if (tempsFase >= tempsBarrido)
                 {
-                    ++BarridosCompletats; properBarrido = false;
-                    CanviarFase(FaseBoss.Descans);
+                    ++BarridosCompletats;
+                    if (--passadesPendents > 0) ComencarFeix();
+                    else { properBarrido = false; CanviarFase(FaseBoss.Descans); }
                 }
                 break;
         }
@@ -112,50 +130,37 @@ public sealed class BossFinal : MonoBehaviour
         objectes.So(ObjectesCombat.SoCombat.Avis);
         sessio.MostrarAvis("RÀFEGA DIRIGIDA · MOU-TE DESPRÉS DE L'AVÍS", Color.cyan, 1.5f);
     }
+    private void ComencarFeix()
+    {
+        sentit = -sentit; XFeix = -2.5f * sentit;
+        AlturaFeix = Mathf.Clamp(sessio.JugadorActual.transform.localPosition.y, -1.4f, 1.4f);
+        emissorFeix = sentit > 0 ? emissorEsquerre : emissorDret;
+        feix.IniciarPassada(); CanviarFase(FaseBoss.AvisBarrido);
+        objectes.So(ObjectesCombat.SoCombat.Avis);
+        sessio.MostrarAvis("FEIX CARREGANT · CANVIA D'ALTURA", new Color(1, .72f, .18f), tempsAvisBarrido);
+    }
     private void CanviarFase(FaseBoss fase)
     {
         Fase = fase; tempsFase = 0;
         CessarAtacs();
         avis.enabled = fase == FaseBoss.AvisRafega;
         Salut.AdmetDany = fase == FaseBoss.AvisRafega || fase == FaseBoss.Rafega || fase == FaseBoss.Descans;
-        if (fase == FaseBoss.AvisBarrido || fase == FaseBoss.Barrido) ActualitzarFeixos(fase == FaseBoss.Barrido);
+        if (fase == FaseBoss.AvisBarrido || fase == FaseBoss.Barrido) ActualitzarFeix(fase == FaseBoss.Barrido);
     }
-    private void ActualitzarFeixos(bool actius)
+    private void ActualitzarFeix(bool actiu)
     {
-        float esquerda = CentreCorredor - AmpladaCorredor * 0.5f, dreta = CentreCorredor + AmpladaCorredor * 0.5f;
-        PosicionarFeix(feixEsquerre, (-3.2f + esquerda) / 2, esquerda + 3.2f, actius);
-        PosicionarFeix(feixDret, (dreta + 3.2f) / 2, 3.2f - dreta, actius);
-    }
-    private void PosicionarFeix(BoxCollider feix, float x, float amplada, bool actiu)
-    {
-        feix.gameObject.SetActive(true);
-        feix.transform.SetPositionAndRotation(marc.TransformPoint(new Vector3(x, 0, 14)), marc.rotation);
-        feix.transform.localScale = new Vector3(Mathf.Max(0.02f, amplada), 5.6f, 35);
-        feix.enabled = actiu;
-        Renderer rend = feix.GetComponent<Renderer>();
-        rend.enabled = visualEscombrat == null;
-        propietatsFeix.SetColor("_BaseColor", actiu ? new Color(1f, 0.15f, 0.1f, 0.35f) : new Color(1f, 0.75f, 0.2f, 0.1f));
-        rend.SetPropertyBlock(propietatsFeix);
+        feix.Presentar(emissorFeix.position, marc.TransformPoint(new Vector3(XFeix, AlturaFeix, -.6f)),
+            marc, AlturaFeix, actiu, Mathf.Clamp01(tempsFase / tempsAvisBarrido));
     }
     private void FixedUpdate()
     {
         if (Fase != FaseBoss.Barrido || !sessio.PermetControl || sessio.JugadorActual == null) return;
-        Collider jugador = sessio.JugadorActual.GetComponent<Collider>();
-        Physics.SyncTransforms();
-        for (int i = 0; i < 2; ++i)
-        {
-            BoxCollider feix = i == 0 ? feixEsquerre : feixDret;
-            if (Physics.ComputePenetration(jugador, jugador.transform.position, jugador.transform.rotation,
-                feix, feix.transform.position, feix.transform.rotation, out _, out _))
-            {
-                sessio.JugadorActual.RebreImpacte(new ImpacteCombat(danyBarrido, jugador.bounds.center, EquipCombat.Hostil, gameObject));
-                break;
-            }
-        }
+        Physics.SyncTransforms(); feix.IntentarImpacte(sessio.JugadorActual, danyBarrido, gameObject);
     }
     public void CessarAtacs()
     {
         if (avis != null) avis.enabled = false;
+        if (feix != null) feix.Ocultar();
         if (feixEsquerre != null) feixEsquerre.gameObject.SetActive(false);
         if (feixDret != null) feixDret.gameObject.SetActive(false);
         if(visualEscombrat!=null)visualEscombrat.Ocultar();

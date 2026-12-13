@@ -173,24 +173,6 @@ public static class PrepararTrobades
     }
     private static void IntegrarBoss()
     {
-        const string path="Assets/Boss/OVNI.prefab";
-        if(AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<VisualEscombrat>()!=null)return;
-        var root=PrefabUtility.LoadPrefabContents(path);
-        try
-        {
-            var b=root.GetComponent<BossFinal>();root.GetComponent<SalutCombat>().gestionarFlaix=false;
-            var v=root.AddComponent<VisualEscombrat>();v.boss=b;b.visualEscombrat=v;
-            LineRenderer Linia(string nom,Color c)
-            {
-                var l=Node(nom,root.transform,Vector3.zero).gameObject.AddComponent<LineRenderer>();
-                l.sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/Boss/Feix.mat");l.useWorldSpace=true;l.startWidth=l.endWidth=.045f;
-                l.startColor=l.endColor=c;l.enabled=false;return l;
-            }
-            v.esquerra=Linia("LimitsEsquerra",Color.red);v.dreta=Linia("LimitsDreta",Color.red);v.corredor=Linia("PasSegur",Color.cyan);
-            // Material blanc: el tint i l'alfa els controla cada línia.
-            var mat=Material("LimitsEscombrat",Color.white,.2f,0,true);v.esquerra.sharedMaterial=v.dreta.sharedMaterial=v.corredor.sharedMaterial=mat;
-            PrefabUtility.SaveAsPrefabAsset(root,path);
-        }
-        finally{PrefabUtility.UnloadPrefabContents(root);}
+        PrepararFeixBoss.MigrarPrefab();
     }
 }

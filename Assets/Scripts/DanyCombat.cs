@@ -8,8 +8,9 @@ public readonly struct ImpacteCombat
     public readonly Vector3 Punt;
     public readonly EquipCombat Equip;
     public readonly GameObject Emissor;
-    public ImpacteCombat(int dany, Vector3 punt, EquipCombat equip, GameObject emissor)
-    { Dany = dany; Punt = punt; Equip = equip; Emissor = emissor; }
+    public readonly bool Empenta;
+    public ImpacteCombat(int dany, Vector3 punt, EquipCombat equip, GameObject emissor, bool empenta = true)
+    { Dany = dany; Punt = punt; Equip = equip; Emissor = emissor; Empenta = empenta; }
 }
 
 public interface ReceptorDany

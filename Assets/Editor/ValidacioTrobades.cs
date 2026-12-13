@@ -16,7 +16,7 @@ public static class ValidacioTrobades
         var setup=EditorSceneManager.GetSceneManagerSetup();proves.Clear();
         try
         {
-            foreach(var cas in new[]{("Riu",12,100f),("Cel",16,100f),("Espai",14,80f)})
+            foreach(var cas in new[]{("Riu",19,100f),("Cel",25,100f),("Espai",22,80f)})
             {
                 EditorSceneManager.OpenScene("Assets/Scenes/"+cas.Item1+".unity");var seq=UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>();
                 Exigir(seq.onades.Length==cas.Item2&&seq.riu.duradaObjectiu==cas.Item3,cas.Item1+": dades de campanya i durada guardades");
@@ -29,14 +29,15 @@ public static class ValidacioTrobades
             {
                 var e=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Enemics/"+t+".prefab").GetComponent<Enemic>();var v=e.GetComponent<VisualEnemic>();var salut=e.GetComponent<SalutCombat>();
                 Exigir(v!=null&&v.visor!=null&&v.cano!=null&&v.reactor!=null&&v.fragments.All(p=>p!=null)&&!salut.gestionarFlaix&&!salut.respostaMortGenerica,t+": actuació i mort amb propietari únic");
-                Exigir(e.tempsAvis>=.95f&&e.recompensaPrefab!=null&&e.recompensaPrefab.durada>=8&&e.visual.GetComponentsInChildren<Collider>(true).Length==0,t+": avís, recompensa i geometria sense col·lisions afegides");
+                Exigir(e.tempsAvis>=.8f&&e.recompensaPrefab!=null&&e.recompensaPrefab.durada>=8&&e.visual.GetComponentsInChildren<Collider>(true).Length==0,t+": avís, recompensa i geometria sense col·lisions afegides");
             }
             var boss=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Boss/OVNI.prefab").GetComponent<BossFinal>();
-            Exigir(boss.GetComponent<SalutCombat>().vidaMaxima==4000&&boss.GetComponent<PresoBossHistoria>()!=null&&boss.visualEscombrat!=null
-                &&boss.visualEscombrat.esquerra!=null&&boss.visualEscombrat.dreta!=null&&boss.visualEscombrat.corredor!=null,"Boss: salut, presó 6B i línies de física compartida conservats");
+            Exigir(boss.GetComponent<SalutCombat>().vidaMaxima==4000&&boss.GetComponent<PresoBossHistoria>()!=null&&boss.feix!=null
+                &&boss.feix.centre!=null&&boss.feix.halo!=null&&boss.feix.guia!=null&&boss.feix.volum!=null
+                &&boss.feixEsquerre==null&&boss.feixDret==null&&boss.visualEscombrat==null,"Boss: salut, presó 6B i línies de física compartida conservats");
             Exigir(Vector3.Distance(Enemic.PredirIntercepcio(new Vector3(0,0,60),Vector3.zero,new Vector3(0,0,20),40),new Vector3(0,0,20))<.001f,"Intercepció té en compte l'avanç del raíl sense modificar el punt lateral fixat");
             Exigir(Enemic.PredirIntercepcio(new Vector3(0,0,60),new Vector3(2,1,0),Vector3.zero,40)==new Vector3(2,1,0),"Raíl aturat conserva exactament l'objectiu del pla de control");
-            string abans=Empremta();PrepararTrobades.Executar();PrepararTrobades.Executar();Exigir(abans==Empremta(),"Dues preparacions no alteren assets ni escenes instal·lats");
+            string abans=Empremta();PrepararTrobades.Executar();PrepararPersecucio.Executar();PrepararRetocs.Executar();PrepararTrobades.Executar();PrepararPersecucio.Executar();PrepararRetocs.Executar();Exigir(abans==Empremta(),"Preparacions de trobades, persecució i retocs repetides conserven assets i escenes instal·lats");
             ProvarEdicio();Escriure(true,"Contingut, responsables visuals i persistència verificats");
         }
         catch(Exception e){Escriure(false,e.ToString());throw;}
@@ -44,14 +45,20 @@ public static class ValidacioTrobades
     }
     private static void ProvarEdicio()
     {
-        string[] paths={"Assets/Scenes/Riu.unity","Assets/Enemics/Patruller.prefab"};var bytes=paths.Select(File.ReadAllBytes).ToArray();
+        string[] paths={"Assets/Scenes/Riu.unity","Assets/Enemics/Patruller.prefab","Assets/Enemics/LaserUpgrade.prefab","Assets/Enemics/RocaBaixa.prefab"};var bytes=paths.Select(File.ReadAllBytes).ToArray();
         try
         {
             var scene=EditorSceneManager.OpenScene(paths[0]);UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>().onades[0].missatge="Prova d'edició manual";EditorSceneManager.SaveScene(scene);
             var root=PrefabUtility.LoadPrefabContents(paths[1]);
             try{root.GetComponent<VisualEnemic>().cano.localPosition+=Vector3.up*.01f;PrefabUtility.SaveAsPrefabAsset(root,paths[1]);}
             finally{PrefabUtility.UnloadPrefabContents(root);}
-            string editat=Empremta();PrepararTrobades.Executar();Exigir(editat==Empremta(),"Edicions manuals de missatge i peça articulada sobreviuen a la preparació");
+            for(int i=2;i<paths.Length;i++)
+            {
+                var objecte=PrefabUtility.LoadPrefabContents(paths[i]);
+                try{objecte.GetComponentsInChildren<MeshRenderer>()[0].transform.localPosition+=Vector3.up*.01f;PrefabUtility.SaveAsPrefabAsset(objecte,paths[i]);}
+                finally{PrefabUtility.UnloadPrefabContents(objecte);}
+            }
+            string editat=Empremta();PrepararTrobades.Executar();PrepararPersecucio.Executar();PrepararRetocs.Executar();Exigir(editat==Empremta(),"Edicions manuals de missatge, peça, premi i marc sobreviuen a la preparació");
         }
         finally
         {
