@@ -31,9 +31,17 @@ Les cinemàtiques duren 29,5 s en conjunt i no es repeteix la introducció en mo
 
 Els accessos 0–3 funcionen al menú i durant joc, pausa, mort o càrrega, també a la build. Cadascun crea tres vides, escut complet, dues bombes i làser bàsic; l'accés 3 fixa CP2 per a la mort posterior. Si es prem una altra tecla mentre carrega, s'aplica l'últim destí abans de retornar el control.
 
+## Persecució i obstacles
+
+El rastre segueix la spline i entra/surt de manera contínua; al riu apareix dues vegades, lluny del submarí. Campanya amb 19/25/22 enemics a riu/cel/espai, fins a dos per grup. La geometria opaca impedeix avisos/trets ocults; no hi ha seguiment després de fixar el tret. Els punts de vida originals es conserven.
+
+Els marcs tenen una obertura real de 3,2×2,4 m, barres de 0,45 m i gruix de 0,65 m. Busca el centre amb WASD; les barres i el contorn marquen el pas, sense panell invisible. El contacte de cos/ales causa com a màxim 15 una vegada per passada. Els atacs enemics s'ajornen quan el marc és pròxim. El pont continua sent una altra esquiva. Si un subministrament troba el camí bloquejat, espera de manera visible en el món i reprèn el trajecte sense saltar cap a la nau; no es recull automàticament.
+
+L'escut és un mòdul amb carcassa, bobina i nucli verd; el làser doble té dos emissors, acumulador i dissipadors; la bomba té carcassa de torpede, anells, aletes i nucli ambre. Els colors i les etiquetes n'indiquen el recurs; el radi i les regles de recollida es conserven.
+
 ## Combat final
 
-L'OVNI té un nucli frontal cian vulnerable i una cuirassa que atura els trets. Alterna ràfegues dirigides a una posició fixada i un escombrat amb passadís mòbil; durant l'escombrat tanca el nucli. A mitja vida augmenta la pressió, mantenint avisos i un pas segur. La barra superior indica la vida i l'estat del nucli.
+L'OVNI té un nucli frontal cian vulnerable i una cuirassa que atura els trets. Alterna ràfegues dirigides a una posició fixada i un feix fi que fixa l'altura durant l'avís i escombra horitzontalment: canvia d'altura amb W/S. Durant el feix tanca el nucli. A mitja vida fa dos passes consecutius, cadascun amb avís propi. Cada passe causa com a màxim un impacte de 18 i no empeny la nau. Reprendre després de pausa torna a donar l'avís del feix. La barra superior indica la vida i l'estat del nucli.
 
 Només es guanya reduint la vida del boss a zero. Els atacs i el camp de captura s'aturen; el drac queda lliure, deixa l'amic sobre un suport i els protagonistes es retroben abans de mostrar la victòria. Morir al boss torna a CP2. Nova partida torna a l'inici amb recursos bàsics i tres vides. Si coincideixen impactes letals, el primer resultat vàlid bloqueja l'altre.
 
@@ -47,7 +55,7 @@ Els actors articulats d’`Assets/Historia` es reutilitzen a les cinemàtiques, 
 
 ## Desenvolupament i proves
 
-`CreaRiu` construeix el recorregut a partir dels prefabs i les entrades `[tipus, repeticions, obstacle]`; obstacle negatiu indica absència. Els mòduls necessiten un marcador `Fi`. `SequenciaRiu` programa les onades segons el progrés del raïl. Els recursos estan guardats a `Assets/Combat`, `Assets/Enemics`, `Assets/Nivell`, `Assets/Boss` i `Assets/Historia`; el prefab narratiu és a `Assets/Resources`. `TramNivell` defineix el següent entorn i el checkpoint; `SessioPartida` serialitza les càrregues i conserva l’estat. Durades configurades i comprovades a ×1: 100 s riu, 100 s cel i 80 s espai, més el combat final. El recorregut amb millora recollida ha registrat uns 315 s de joc actiu (5 min 15 s), separat de cinemàtiques i càrregues.
+`CreaRiu` construeix el recorregut a partir dels prefabs i les entrades `[tipus, repeticions, obstacle]`; obstacle negatiu indica absència. Els mòduls necessiten un marcador `Fi`. `SequenciaRiu` programa les onades segons el progrés del raïl. Els recursos estan guardats a `Assets/Combat`, `Assets/Enemics`, `Assets/Nivell`, `Assets/Boss` i `Assets/Historia`; el prefab narratiu és a `Assets/Resources`. `TramNivell` defineix el següent entorn i el checkpoint; `SessioPartida` serialitza les càrregues i conserva l’estat. Durades configurades i comprovades a ×1: 100 s riu, 100 s cel i 80 s espai, més el combat final. El recorregut amb millora recollida ha registrat uns 316 s de joc actiu (5 min 16 s), separat de cinemàtiques i càrregues.
 
 Amb l'Editor tancat, en aquest Mac:
 
@@ -59,6 +67,9 @@ tools/unity_mac.sh playtest-level
 tools/unity_mac.sh playtest-boss
 tools/unity_mac.sh playtest-history
 tools/unity_mac.sh check-encounters
+tools/unity_mac.sh check-presentation-assets
+tools/unity_mac.sh check-presentation-layout
+tools/unity_mac.sh check-presentation
 tools/unity_mac.sh playtest-difficulty
 tools/unity_mac.sh playtest-boss-real
 tools/unity_mac.sh playtest-route-real
@@ -66,13 +77,25 @@ tools/unity_mac.sh check-history
 python3 tools/verifica_base.py
 ```
 
-Verificació actual en Unity 6000.5.0f1 a Mac: 23 comprovacions de trobades/persistència, 42 d’enemics, 43 de combat, 51 d’art, 18 d’actors/guió/persistència, 74 de nivell/vehicles/checkpoints, 34 de boss, 46 d’història i vuit de fitxers superades. Inclou recollides, visibilitat i intercepció dels trets, dues fases del boss, morts/reentrada, rescat únic i cancel·lació narrativa. Les edicions de material, prefab, escena, actor i càmera sobreviuen a la preparació. Els 366 fitxers d’art, història, recursos i models que existien en començar 6C conserven el mateix contingut.
+Verificació en Unity 6000.5.0f1 a Mac: 32 comprovacions integrades de presentació, 18 de retocs i quatre de persistència; 23 de trobades, 67 d’enemics/recorregut (6F), 43 de combat, 51 d’art, 18 d’actors/guió, 74 de nivell/checkpoints, 46 de boss (6E), 46 d’història i vuit estàtiques superades. El recorregut 6D amb WASD a ×1 acaba sense morts en 316,02 s actius, amb apuntat ideal; derrota per perills i reinici també comprovats. Els 390 recursos previs d’art/narrativa/models conserven el mateix contingut. Captures amb Canvas a 720p, 1080p i 16:10 a `output/captures/6d`, fetes amb càmera/RenderTexture, no finestra nativa.
+
+6E substitueix les parets del boss pel feix avisat: 46 casos físics/cicle superats. Bàsic sense bombes amb WASD a ×1: 71,57 s fins a mort del boss, tres vides i 100 d'escut; marge vertical conservador mínim 0,41 m en ambdues fases. Ruta completa amb millora recollida: 316,11 s actius. Clip amb Canvas a `output/clips/6e-boss-basico-hud-sin-audio.mp4`, mostrejat aproximadament a 6/s i sense àudio; apuntat ideal, no partida humana. `tools/unity_mac.sh prepare-beam` migra només l'atac/ajuda si falta; no cal executar-lo per jugar.
+
+Registre històric 6F: ruta amb WASD a ×1, 316,05 s actius, tres vides i 100 d'escut; apuntat ideal. Comparació abans/després i casos de premis bloquejats superats. Captures amb Canvas a `output/captures/6f`, clips de rastre sense àudio a `output/clips/6f-rastre-*-sin-audio.mp4`. `tools/unity_mac.sh prepare-chase` migra només contingut pendent i conserva el boss 6E; no cal executar-lo per jugar. Models del riu: només lectura de malla activada per oclusió, amb geometria/GUID conservats. Revisions humana, escolta i Windows continuen pendents.
 
 La verificació 6C usa WASD/Input System a ×1, sense assignar posicions, curar o alterar salut. El boss bàsic sense bombes cau en 70,73 s des de l’entrada; la ruta completa des de l’accés 0 acaba sense morts en 315,21 s actius, amb millora recollida. Idealitza l’apuntat i coneix les amenaces: no és una partida humana. Les sondes sense disparar a esquerra alta/centre/dreta baixa perden una vida en 37,15/37,15/36,50 s. El fixture antic del boss amb posició assignada i rellotge ×4 es conserva separat com a regressió d’integració.
 
-El combat alterna presentació, avís fix i atac: torretes amb línia de visió, patrulles amb entrada/creuament/sortida i ariets que comprometen la càrrega. Els trets fixen X/Y al pla de control i anticipen només l’avanç forçat del raïl; no segueixen els moviments WASD després del compromís. La mort retira el dany immediatament i anima restes sense col·lisions. Els drops trien una posició accessible i eviten volums de perill; els obstacles marquen el seu contorn i reaccionen al contacte. L’escombrat del boss dibuixa els límits dels colliders i un pas segur, mantenint visible nau, nucli i projectils.
+La bomba és una explosió d’àrea: 80 de dany en radi 4,5 m, útil contra enemics agrupats; clic dret i una unitat per pulsació. Una explosió que causa dany real confirma la retícula. La pràctica permet comprovar-ho contra tres dianes.
 
-Les builds 6C Mac universal i Windows x64 s’han generat correctament. A la build Mac 1280×800 s’han observat menú, accés 3, HUD, moviment, nucli del boss, contorns vermells de l’escombrat i guia del passadís, pausa i reentrada a CP2 després de morir. La victòria i el rescat complets estan comprovats en Play Mode. Queden la prova Windows, la revisió contínua dels quatre moments amb Canvas i so, una partida humana completa i la valoració final de rendiment/dificultat. La mostra curta del perfilador en Editor batch no acredita FPS del joc.
+La guia enemiga surt del canó ja orientat, segueix la direcció d’intercepció i continua fins darrere el pla del jugador, amb extrem desvanit i anell emissor petit. És un avís; el dany el causa el projectil o la càrrega. Material transparent compartit, sense instàncies per fotograma.
+
+El combat alterna presentació, avís fix i atac: torretes amb línia de visió, patrulles amb entrada/creuament/sortida i ariets que comprometen la càrrega. Els trets fixen X/Y al pla de control i calculen el temps de vol sobre la spline futura real; no segueixen els moviments WASD després del compromís. Presentació de 0,65 s, avís de 0,8 s (0,9 en càrrega), recàrrega de 1,25/1,35 s i projectils de 48/44 m/s. La mort retira el dany immediatament i anima restes sense col·lisions. Els drops trien una posició accessible i eviten volums de perill; els obstacles marquen el seu contorn i reaccionen al contacte. El feix del boss comparteix extrems i radi entre la càpsula física i la línia lluminosa; la guia ambre anticipa l'altura fixada. Nau, nucli i projectils queden visibles.
+
+Registre històric **6G, 13 de desembre**: recorregut complet des del botó de menú amb tota la història, **315,93 s actius** i 29,66 s narratius, tres vides i 85 d'escut; WASD ×1 i apuntat ideal. 70 comprovacions d'enemics/persecució/precisió, 74 de nivell/CP, 43 de combat, 46 de boss, 46 d'història, 23 de trobades/persistència, 18 d'UI, 51 d'art, 18 d'actors i 8 estàtiques superades. Captures amb HUD i inventari canònic etiquetat a `output/captures/6g`. Registre i límits a `docs/VERIFICACION_6G_MAC.json`.
+
+Builds Mac universal i Windows x64 generades correctament (Windows: 0 errors/0 avisos); arrencada Mac CLI de 20,06 s sense excepcions ni JobTempAlloc, tancament deliberat. Adam informa de bon funcionament general en Mac i Windows del candidat anterior; els tres ajustos d'aquesta versió necessiten revisió breu. En els retocs s'ha recuperat l'accés natiu Mac i s'ha fet la revisió parcial indicada més avall; escolta, focus/formats exhaustius, perfil de Player i execució Windows del candidat actual continuen pendents. El perfil RT continu d'Editor a 720p identifica el seu cost CPU, no FPS natius.
+
+El manifest actual `output/candidato-retocs/manifest.json` identifica fonts, recursos, configuració i tots els fitxers dels binaris amb SHA256. `python3 tools/verifica_candidato.py comprobar --manifest output/candidato-retocs/manifest.json` confirma que es conserven; `crear` només s'utilitza per identificar deliberadament un candidat nou després de reconstruir-lo i revisar-lo. El catàleg `output/candidato-6g/evidencias.json` conserva les evidències 6G amb data/modalitat original; les imatges de guia, bomba i ajuda actuals són a `output/captures/retocs`. Següents: 7 memòria/demo i 8 Windows/paquet.
 
 ## Compilar
 
@@ -80,11 +103,21 @@ Per a Windows cal Windows Build Support de la mateixa versió. Aturar Play Mode 
 
 Els menús `Rescue > Validacio` permeten executar les comprovacions des de l'Editor. `tools/unity_mac.sh check-art` comprova recursos, ancoratges i conservació d'edicions; `review-art` captura les càmeres dels quatre entorns (sense HUD).
 
+## Interfície i àudio
+
+El HUD separa escut, vides/bombes, làser/roll, progrés i boss; la retícula confirma dany real amb una creu i bloqueig amb dues plaques. Els controls complets viuen a ajuda i pausa; la pràctica conserva les seves indicacions pròpies. Menús, estats i HUD comparteixen `EstilInterficie`, amb marges i escala 1280×720. El menú utilitza el submarí i els recursos del riu de la partida.
+
+`MusicaRescue` és fill de la sessió i utilitza el prefab de Resources: la pista continua entre escenes, baixa durant la història i segueix la pausa d’àudio. Combat limita sis veus, amb canal d’avís propi i làser més discret; UI pot sonar en pausa. Els efectes utilitzen contorns oberts i espurnes, amb un flash curt del jugador separat de la immunitat.
+
+`tools/unity_mac.sh prepare-presentation` integra una vegada menú, música i materials/etiquetes; conserva després les edicions. `check-presentation-assets` comprova persistència; `check-presentation-layout` repeteix només els retocs de menú/HUD i confirmació. `check-presentation` revisa Canvas en 720p/1080p/16:10, derrota/reinici i ruta WASD ×1; `review-presentation` demana el mateix amb Editor de finestra. Captures amb Canvas a càmera/RenderTexture en `output/captures/6d`: inclouen UI, però no són captures natives. Les comprovacions no substitueixen escoltar i jugar.
+
 ## Editar trobades
 
-Les aparicions viuen a `SequenciaRiu` de cada escena: progrés, prefab, altura/lateral i avís; repetir progrés forma un grup. Les durades s’editen a `CreaRiu`. Els actors de combat i premis viuen a `Assets/Enemics`, els obstacles a `Assets/Enemics` i `Assets/Nivell`, i el boss a `Assets/Boss/OVNI.prefab`. `VisualEnemic` controla peces/color/mort; `VisualEscombrat` deriva el dibuix dels mateixos volums que fan mal. Els colliders dels obstacles romanen separats de la vibració visual.
+Les aparicions viuen a `SequenciaRiu` de cada escena: progrés, prefab, altura/lateral i avís; repetir progrés forma un grup. Les durades s’editen a `CreaRiu`. Els actors de combat i premis viuen a `Assets/Enemics`, els obstacles a `Assets/Enemics` i `Assets/Nivell`, i el boss a `Assets/Boss/OVNI.prefab`. `VisualEnemic` controla peces/color/mort; `FeixBoss` comparteix geometria visible i col·lisió del feix. Els colliders dels obstacles romanen separats de la vibració visual.
 
 `prepare-encounters` integra el contingut absent una vegada i conserva després dades, materials i peces editades. `check-encounters` comprova referències i persistència incloent edicions manuals. `playtest-difficulty` executa boss bàsic, sondes fixes i ruta completa a ×1; `playtest-boss-real` i `playtest-route-real` permeten repetir-ne les parts. `review-combat` genera poses dels prefabs en un fixture amb raíl aturat, sense Canvas; no és una partida normal. No cal preparar res per jugar ni compilar.
+
+`prepare-final` integra els ajustos 6G de marc, avisos i mòduls una vegada i conserva edicions posteriors. `playtest-final` revisa des del botó de menú amb tota la història i perfila dues mostres de render a textura en Editor. `review-final-entities` captura els prefabs canònics amb HUD i raíl aturat; posa els premis davant de càmera per veure'n el model. No cal executar preparadors per jugar.
 
 ## Editar l'art
 
@@ -99,3 +132,7 @@ Els preparadors històrics de combat, enemics, nivell i boss estan protegits: re
 Es conserven els models i recursos del projecte original. El MP3 existent s'ha recuperat del commit inicial amb el mateix GUID; la pista s’acredita com [«Mesmerizing Galaxy» de Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN2300011), amb llicència [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les llicències i els avisos dels paquets es conserven als seus fitxers.
 
 Referències tècniques: [Splines 2.8](https://docs.unity3d.com/Packages/com.unity.splines@2.8/api/UnityEngine.Splines.SplineAnimate.html), [Input System 1.19](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/Actions.html) i [Physics.SphereCastAll](https://docs.unity.com/en-us/engine/6000.5/script-reference/unityengine/physics/spherecastall).
+
+Retocs posteriors a 6G: `prepare-refinements` integra només guia, bomba i ajuda amb marcadors de conservació; no cal executar-lo per jugar. `review-refinements` captura els prefabs canònics i comprova origen/direcció/continuïtat de guia. Informe actual: `docs/VERIFICACION_RETOCS_MAC.json`. 44 proves de combat, 70 d’enemics, 6 de guia i regressions de nivell/boss/UI superades; revisió humana/Windows d’aquest candidat pendent.
+
+Revisió nativa actual Mac per CUA: menú, Riu, dany/reaparició, pausa, navegació amb teclat, pràctica i consum de bomba observats. L’eina d’àudio rebutja la gravació per manca de suport del model; escolta i Windows actual pendents. No es declara victòria completa nativa ni perfil de FPS.

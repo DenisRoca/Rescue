@@ -484,7 +484,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5114417432627459919
 RectTransform:
   m_ObjectHideFlags: 0
@@ -718,17 +718,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd88d7f521904baaaadf0d4eb0f62303, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Enemic
+  versioAfinacio: 1
   tipus: 2
   visual: {fileID: 1250256622692445698}
   emissor: {fileID: 2198545258878830353}
   avis: {fileID: 5738286384772442924}
   trajectoria: {fileID: 3766216178969687310}
   recompensaPrefab: {fileID: 5989397905064967694, guid: 31dae1255f75d4066b1c8ad4e7a063b4, type: 3}
-  tempsAvis: 1.05
-  intervalAtac: 2
+  tempsAvis: 0.9
+  intervalAtac: 1.35
   danyTret: 12
   danyContacte: 25
-  velocitatTret: 38
+  velocitatTret: 44
   velocitatCarrega: 100
   acceleracioCarrega: 350
   duradaPatrulla: 8.5
@@ -741,8 +742,8 @@ LineRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6931254182731153537}
   m_Enabled: 0
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 0
@@ -758,7 +759,7 @@ LineRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bf82b30f998654a9eb7411ace472de58, type: 2}
+  - {fileID: 2100000, guid: b30f76a4da4fb46ddba31e5b4d9bf619, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -842,7 +843,7 @@ LineRenderer:
       m_NumColorKeys: 2
       m_NumAlphaKeys: 2
     numCornerVertices: 0
-    numCapVertices: 0
+    numCapVertices: 4
     alignment: 0
     textureMode: 0
     textureScale: {x: 1, y: 1}
@@ -884,6 +885,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c8cfca39239949eb9141d3c2c86dc21, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::VisualEnemic
+  versioGuia: 1
   torreta: {fileID: 0}
   cano: {fileID: 6355993315756495461}
   ales: {fileID: 3538740223541655833}

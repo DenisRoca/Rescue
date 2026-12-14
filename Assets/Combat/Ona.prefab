@@ -67,7 +67,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bde1fac730d944831a6bdafe0fd50309, type: 2}
+  - {fileID: 2100000, guid: b30f76a4da4fb46ddba31e5b4d9bf619, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -103,3 +103,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 483c2acee81e4288b47f746065c3f16e, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::EfecteCombat
+  presentacioInstalada: 1

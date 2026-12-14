@@ -23,6 +23,9 @@ public sealed class CombatJugador : MonoBehaviour
     public bool ImmuneRoll => FentRoll && Time.time < immuneFins;
     public float RollDisponible => Mathf.Clamp01(1f - (properRoll - Time.time) / Mathf.Max(0.1f, recarregaRoll));
     public bool BlancApuntat { get; private set; }
+    public bool BlancProtegit { get; private set; }
+    public bool BloqueigRecent => Time.time < bloqueigFins;
+    private float bloqueigFins;
     public bool ImpacteRecent => Time.time < impacteFins;
     public bool MiraVisible => sessio != null && sessio.PermetControl && TeFocus;
     public bool EntradaPreparada => !esperarAlliberament;
@@ -93,7 +96,7 @@ public sealed class CombatJugador : MonoBehaviour
     {
         PuntApuntat = ProjectarMira(cameraApuntat, pantalla, transform.position, profunditatMira);
         Ray raig = cameraApuntat.ScreenPointToRay(cameraApuntat.WorldToScreenPoint(PuntApuntat));
-        BlancApuntat = false;
+        BlancApuntat = false; BlancProtegit = false;
         RaycastHit[] hits = Physics.RaycastAll(raig, Mathf.Max(abastAdquisicio, Vector3.Distance(raig.origin, PuntApuntat) + 1f), ~0, QueryTriggerInteraction.Collide);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (RaycastHit hit in hits)
@@ -101,7 +104,8 @@ public sealed class CombatJugador : MonoBehaviour
             ReceptorDany receptor = DanyCombat.Receptor(hit.collider);
             if (receptor == null && DanyCombat.Solid(hit.collider)) { PuntApuntat = hit.point; break; }
             if (receptor == null || !DanyCombat.Oposats(EquipCombat.Jugador, receptor.Equip)) continue;
-            PuntApuntat = hit.point; BlancApuntat = true; break;
+            PuntApuntat = hit.point; BlancApuntat = true;
+            BlancProtegit = receptor is EscutBoss || (receptor is SalutCombat salut && !salut.AdmetDany); break;
         }
         MiraPantalla = cameraApuntat.WorldToScreenPoint(PuntApuntat);
         Vector3 local = transform.InverseTransformDirection(PuntApuntat - transform.position).normalized;
@@ -153,5 +157,6 @@ public sealed class CombatJugador : MonoBehaviour
         return true;
     }
     public bool ReposarBombes(int quantitat) => sessio.Estat.ReposarBombes(quantitat);
+    public void ConfirmarBloqueig() { bloqueigFins = Time.time + 0.18f; }
     public void ConfirmarImpacte() { impacteFins = Time.time + 0.12f; }
 }

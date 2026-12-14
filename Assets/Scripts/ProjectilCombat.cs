@@ -56,7 +56,12 @@ public sealed class ProjectilCombat : MonoBehaviour
             bool impacte = DanyCombat.Receptor(col)?.RebreImpacte(new ImpacteCombat(dany, punt, equip, emissor)) ?? false;
             espai.Efecte(punt, impacte ? Color.cyan : Color.white, 0.3f, 0.16f);
             espai.So(ObjectesCombat.SoCombat.Impacte);
-            if (impacte && emissor != null) emissor.GetComponent<CombatJugador>()?.ConfirmarImpacte();
+            if (emissor != null && equip == EquipCombat.Jugador)
+            {
+                var combat = emissor.GetComponent<CombatJugador>();
+                if (impacte) combat?.ConfirmarImpacte();
+                else if (col.GetComponentInParent<EscutBoss>() != null || col.GetComponentInParent<SalutCombat>() != null) combat?.ConfirmarBloqueig();
+            }
         }
         Destroy(gameObject);
     }

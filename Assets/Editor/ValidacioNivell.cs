@@ -162,11 +162,20 @@ public static class ValidacioNivell
         foreach (GameObject prefab in seq.riu.obstaclePrefabs)
         {
             GameObject obstacle = UnityEngine.Object.Instantiate(prefab, rail.transform.TransformPoint(new Vector3(0, 0, -16)), rail.transform.rotation);
-            Collider col = obstacle.GetComponent<Collider>(); Physics.SyncTransforms();
-            bool baix = col.bounds.size.x > 4;
-            Vector3 segura = rail.transform.TransformPoint(baix ? new Vector3(0, 1.1f, 0) : new Vector3(-2, 0, 0));
-            Exigir(Solapa(jugador.GetComponent<Collider>(), rail.transform.position, rail.transform.rotation, col)
-                && !Solapa(jugador.GetComponent<Collider>(), segura, rail.transform.rotation, col), model + ": obstacle amb corredor segur real " + prefab.name);
+            Physics.SyncTransforms();var pas=obstacle.GetComponent<MarcPas>();
+            if(pas!=null)
+            {
+                Vector3 centre=pas.CentreMon;var cols=obstacle.GetComponentsInChildren<Collider>();
+                Exigir(!cols.Any(c=>Solapa(jugador.GetComponent<Collider>(),centre,obstacle.transform.rotation,c))
+                    &&cols.Any(c=>Solapa(jugador.GetComponent<Collider>(),centre+obstacle.transform.right*(pas.obertura.x/2+.3f),obstacle.transform.rotation,c)),
+                    model+": centre de l'obertura lliure i marc físic real "+prefab.name);
+            }
+            else
+            {
+                Collider col=obstacle.GetComponent<Collider>();Vector3 segura=rail.transform.TransformPoint(new Vector3(-2,0,0));
+                Exigir(Solapa(jugador.GetComponent<Collider>(),rail.transform.position,rail.transform.rotation,col)
+                    &&!Solapa(jugador.GetComponent<Collider>(),segura,rail.transform.rotation,col),model+": obstacle lateral amb espai segur "+prefab.name);
+            }
             UnityEngine.Object.Destroy(obstacle);
         }
     }
@@ -256,7 +265,7 @@ public static class ValidacioNivell
             yield return null;
         }
         Time.timeScale = 1;
-        foreach (var parella in new[] { ("Riu", 100f, 12), ("Cel", 100f, 16), ("Espai", 80f, 14) })
+        foreach (var parella in new[] { ("Riu", 100f, 19), ("Cel", 100f, 25), ("Espai", 80f, 22) })
         {
             Exigir(durades.ContainsKey(parella.Item1) && Mathf.Abs(durades[parella.Item1] - parella.Item2) < 1f,
                 parella.Item1 + ": durada de joc mesurada automàticament " + (durades.ContainsKey(parella.Item1) ? durades[parella.Item1].ToString("F2") : "absent") + " s");

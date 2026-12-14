@@ -6,6 +6,9 @@ public sealed class EfectesJugador : MonoBehaviour
     private AudioSource audioEfectes;
     private AudioClip impacte, mort, reentrada, escutBaix;
     private ParticleSystem particules;
+    private float properAvis;
+    private AudioSource motor;
+    private AudioClip soMotor;
 
     private void Awake()
     {
@@ -29,6 +32,11 @@ public sealed class EfectesJugador : MonoBehaviour
         main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 3f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.12f);
         main.maxParticles = 90;
+        main.startColor = new ParticleSystem.MinMaxGradient(EstilInterficie.Cian, Color.white);
+        motor = gameObject.AddComponent<AudioSource>(); motor.playOnAwake = false; motor.loop = true; motor.volume = .025f;
+        const int hz=22050;var dades=new float[hz];
+        for(int i=0;i<hz;i++){float t=i/(float)hz;dades[i]=.4f*Mathf.Sin(t*2*Mathf.PI*80)+.15f*Mathf.Sin(t*2*Mathf.PI*160);}
+        soMotor=AudioClip.Create("Propulsio",hz,1,hz,false);soMotor.SetData(dades,0);motor.clip=soMotor;motor.Play();
         var emission = particules.emission;
         emission.enabled = false;
         var shape = particules.shape;
@@ -38,7 +46,11 @@ public sealed class EfectesJugador : MonoBehaviour
     public void Impacte() { Emetre(12); audioEfectes.PlayOneShot(impacte); }
     public void Mort() { Emetre(55); audioEfectes.PlayOneShot(mort); }
     public void Reaparicio() { Emetre(18); audioEfectes.PlayOneShot(reentrada, 0.6f); }
-    public void AvisEscut() => audioEfectes.PlayOneShot(escutBaix, 0.6f);
+    public void AvisEscut() { if(Time.time>=properAvis){properAvis=Time.time+2;audioEfectes.PlayOneShot(escutBaix,.5f);} }
+    private void Update()
+    {
+        if(motor!=null) motor.volume=SessioPartida.Instancia.PermetControl?.025f:0;
+    }
     private void Emetre(int quantitat)
     {
         if (MaterialParticules != null)
@@ -67,6 +79,7 @@ public sealed class EfectesJugador : MonoBehaviour
     }
     private void OnDestroy()
     {
+        if (soMotor != null) Destroy(soMotor);
         if (impacte != null) Destroy(impacte);
         if (mort != null) Destroy(mort);
         if (reentrada != null) Destroy(reentrada);

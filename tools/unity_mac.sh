@@ -15,6 +15,46 @@ fi
 cd "$rescue_root"
 mkdir -p output/logs
 case "${1:-check}" in
+  prepare-refinements)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararRetocs.Executar -logFile "$rescue_root/output/logs/preparar-retocs.log"
+    ;;
+  review-refinements)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioDificultat.ComencarRetocs -logFile "$rescue_root/output/logs/revisio-retocs.log"
+    ;;
+  review-final-entities)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioDificultat.ComencarEntitats -logFile "$rescue_root/output/logs/inventari-6g.log"
+    ;;
+  playtest-final)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod Tancament6G.Comencar -logFile "$rescue_root/output/logs/validacio-final-6g.log"
+    ;;
+  prepare-final)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararTancament.Executar -logFile "$rescue_root/output/logs/preparar-tancament.log"
+    ;;
+  prepare-chase)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararPersecucio.Executar -logFile "$rescue_root/output/logs/preparar-persecucio.log"
+    ;;
+  measure-route-before|measure-route-after)
+    rescue_method="RevisioRitme.Abans"; [[ "$1" == "measure-route-after" ]] && rescue_method="RevisioRitme.Despres"
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod "$rescue_method" -logFile "$rescue_root/output/logs/ritme-$1.log"
+    ;;
+  prepare-beam)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararFeixBoss.Executar -logFile "$rescue_root/output/logs/preparar-feix.log"
+    ;;
+  check-presentation-layout)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioPresentacio.ComencarCurt -logFile "$rescue_root/output/logs/validacio-presentacio-retocs.log"
+    ;;
+  check-presentation-assets)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod ValidacioPresentacioAssets.Executar -logFile "$rescue_root/output/logs/validacio-presentacio-assets.log"
+    ;;
+  check-presentation)
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod ValidacioPresentacio.Comencar -logFile "$rescue_root/output/logs/validacio-presentacio.log"
+    ;;
+  review-presentation)
+    exec "$rescue_editor" -projectPath "$rescue_root" -executeMethod ValidacioPresentacio.Comencar -logFile "$rescue_root/output/logs/validacio-presentacio.log"
+    ;;
+  prepare-presentation)
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararPresentacio.Executar -logFile "$rescue_root/output/logs/preparar-presentacio.log"
+    ;;
   check)
     exec "$rescue_editor" -batchmode -nographics -quit -projectPath "$rescue_root" -executeMethod ValidacioBase.Executar -logFile "$rescue_root/output/logs/validacio-editor.log"
     ;;
@@ -98,7 +138,7 @@ case "${1:-check}" in
     exec "$rescue_editor" -projectPath "$rescue_root" -logFile "$rescue_root/output/logs/editor-gui.log"
     ;;
   *)
-    echo "Uso: $0 {check|check-art|prepare-encounters|check-encounters|review-combat|playtest-difficulty|playtest-route-real|playtest-boss-real|playtest|playtest-menu|prepare-art|review-art|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|prepare-level|playtest-level|prepare-boss|playtest-boss|prepare-history|check-history|review-history|playtest-history|build-mac|build-windows|open}" >&2
+    echo "Uso: $0 {prepare-chase|measure-route-before|measure-route-after|prepare-beam|prepare-presentation|check-presentation-assets|check-presentation-layout|check-presentation|review-presentation|check|check-art|prepare-encounters|check-encounters|review-combat|playtest-difficulty|playtest-route-real|playtest-boss-real|playtest|playtest-menu|prepare-art|review-art|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|prepare-level|playtest-level|prepare-boss|playtest-boss|prepare-history|check-history|review-history|playtest-history|build-mac|build-windows|open}" >&2
     exit 2
     ;;
 esac

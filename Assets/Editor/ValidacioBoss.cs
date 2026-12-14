@@ -158,22 +158,89 @@ public static class ValidacioBoss
         Exigir(!armadura.RebreImpacte(new ImpacteCombat(999, armadura.transform.position, EquipCombat.Jugador, Jugador.gameObject)) && Boss.Salut.Vida == vida,
             "Cuirassa separada absorbeix impactes sense reduir la vida del nucli");
         yield return Esperar(() => Boss.Fase == FaseBoss.AvisBarrido, "Avís d'escombrat");
-        Exigir(!Boss.feixEsquerre.enabled && !Boss.feixDret.enabled && !Boss.Salut.AdmetDany,
-            "Escombrat s'anticipa sense fer dany i tanca el nucli");
-        Capturar("boss-avis-escombrat");
-        Jugador.transform.localPosition = new Vector3(Boss.CentreCorredor, 0, 0);
-        yield return Esperar(() => Boss.Fase == FaseBoss.Barrido, "Escombrat actiu");
-        Physics.SyncTransforms(); Transform marc = Jugador.transform.parent;
-        Vector3 segura = marc.TransformPoint(new Vector3(Boss.CentreCorredor, 0, 0));
-        Exigir(!Solapa(segura, Boss.feixEsquerre) && !Solapa(segura, Boss.feixDret), "Corredor d'escombrat admet la hitbox real dins dels límits");
-        int escut = Jugador.escut; yield return new WaitForSeconds(0.25f);
-        Exigir(Jugador.escut == escut, "Romandre dins del corredor evita dany real");
-        Jugador.transform.localPosition = new Vector3(Boss.CentreCorredor > 0 ? -2.5f : 2.5f, 0, 0);
-        yield return new WaitForSeconds(0.15f);
-        Exigir(Jugador.escut == escut - 18, "Fora del corredor l'escombrat causa 18 de dany real");
-        Capturar("boss-escombrat-actiu");
+        Exigir(!Boss.feix.Actiu && !Boss.Salut.AdmetDany && Boss.feix.guia.enabled,
+            "Feix anticipat sense dany, amb guia d'altura i nucli tancat");
+        int escut = Jugador.escut;
+        Exigir(!Boss.feix.IntentarImpacte(Jugador,18,Boss.gameObject) && Jugador.escut==escut,"Avís no aplica dany");
+        Jugador.transform.localPosition = new Vector3(0, Boss.AlturaFeix>=0?-1.15f:1.15f, 0);
+        yield return ValidacioPresentacio.Capturar("avis",1280,720,"6e");
+        yield return Esperar(() => Boss.Fase == FaseBoss.Barrido, "Feix actiu");
+        yield return new WaitForSeconds(.25f);
+        var frameFeix=Jugador.transform.parent;
+        Vector3 oLocal=frameFeix.InverseTransformPoint(Boss.feix.Origen),dLocal=frameFeix.InverseTransformPoint(Boss.feix.Desti);
+        Vector3 centreLocal=Vector3.Lerp(oLocal,dLocal,-oLocal.z/(dLocal.z-oLocal.z));
+        Exigir(Solapa(frameFeix.TransformPoint(centreLocal+Vector3.up*.55f),Boss.feix.volum)
+            &&!Solapa(frameFeix.TransformPoint(centreLocal+Vector3.up*.75f),Boss.feix.volum),
+            "Vora física estreta: hitbox real a 0,55 m toca, a 0,75 m no toca");
+        Exigir(Vector3.Distance(Boss.feix.centre.GetPosition(0),Boss.feix.Origen)<.001f
+            &&Vector3.Distance(Boss.feix.centre.GetPosition(1),Boss.feix.Desti)<.001f
+            &&Mathf.Abs(Boss.feix.centre.startWidth-2*Boss.feix.volum.radius)<.001f,
+            "Origen, extrems i diàmetre lluminós coincideixen amb la càpsula física");
+        int idPasse=Boss.feix.Passada;
+        Exigir(Jugador.escut==escut && Boss.feix.Actiu,"Fora del gruix del feix no hi ha dany");
+        yield return Tecla(Key.Escape);
+        Vector3 iniciFeix=Boss.feix.Origen, finalFeix=Boss.feix.Desti;
+        yield return new WaitForSecondsRealtime(.15f);
+        Exigir(Boss.feix.Origen==iniciFeix&&Boss.feix.Desti==finalFeix&&AudioListener.pause,"Pausa congela geometria i àudio del feix");
+        int lasers=Jugador.Combat.objectes.LasersCreats;
+        InputSystem.QueueStateEvent(ratoli,new MouseState{position=new Vector2(2,2)}.WithButton(MouseButton.Left));
+        sessio.Continuar(); yield return new WaitForSeconds(.15f);
+        Exigir(Boss.Fase==FaseBoss.AvisBarrido&&!Boss.feix.Actiu&&Boss.feix.Passada==idPasse&&Jugador.Combat.objectes.LasersCreats==lasers,
+            "Continuar reavisa el feix i no arrossega el clic al làser");
+        InputSystem.QueueStateEvent(ratoli,new MouseState{position=new Vector2(2,2)});
+        yield return Esperar(()=>Boss.Fase==FaseBoss.Barrido,"Feix després de continuar");
+        Vector2 velocitat=Jugador.VelocitatLocal;
+        Jugador.transform.localPosition=new Vector3(Boss.XFeix,Boss.AlturaFeix,0);
+        Physics.SyncTransforms(); Boss.feix.IntentarImpacte(Jugador,18,Boss.gameObject);
+        Exigir(Jugador.escut==escut-18 && Boss.feix.ImpacteConsumit && Jugador.VelocitatLocal==velocitat,
+            "Contacte físic real: 18 per passe sense empenta artificial");
+        var doble=Jugador.gameObject.AddComponent<BoxCollider>();doble.size=new Vector3(.7f,.9f,1);
+        float finsContacte=Time.time+.65f,properaFoto=0;int foto=0;
+        while(Time.time<finsContacte)
+        {
+            Jugador.transform.localPosition=new Vector3(Boss.XFeix,Boss.AlturaFeix,0);
+            if(Time.time>=properaFoto){properaFoto=Time.time+1f/12;yield return ValidacioPresentacio.Capturar("contacte-"+(foto++).ToString("D3"),1280,720,"6e");}
+            yield return null;
+        }
+        UnityEngine.Object.Destroy(doble);
+        Exigir(Jugador.escut==escut-18,"Mantenir contacte amb dues hitboxes més de 0,5 s no repeteix el cop");
+        yield return ValidacioPresentacio.Capturar("impacte",1280,720,"6e");
+        yield return Tecla(Key.W);float fiEscape=Time.time+.3f;
+        InputSystem.QueueStateEvent(teclat,new KeyboardState(Key.W));
+        foto=0;properaFoto=0;
+        while(Time.time<fiEscape)
+        {
+            if(Time.time>=properaFoto){properaFoto=Time.time+1f/12;yield return ValidacioPresentacio.Capturar("escape-"+(foto++).ToString("D3"),1280,720,"6e");}
+            yield return null;
+        }
+        InputSystem.QueueStateEvent(teclat,new KeyboardState());
+        Exigir(Jugador.transform.localPosition.y>Boss.AlturaFeix+.5f,"W permet sortir físicament del feix després del cop");
+        yield return Esperar(()=>Boss.Fase==FaseBoss.Descans,"Recuperació del feix");
+        // Fixture de contacte amb el mateix prefab; el combat x1 posterior no altera posicions/salut.
+        var fixture=UnityEngine.Object.Instantiate(Boss.feix);fixture.Ocultar();
+        Transform marc=Jugador.transform.parent;
+        void ApuntarFixture(bool actiu)
+        {
+            Vector3 p=Jugador.transform.position;
+            fixture.Presentar(p+marc.forward*10,p-marc.forward,marc,Jugador.transform.localPosition.y,actiu,1);
+            Physics.SyncTransforms();
+        }
+        fixture.IniciarPassada();ApuntarFixture(true);
+        Exigir(Jugador.Combat.IniciarRoll(1)&&Jugador.Combat.ImmuneRoll,"Roll activa finestra real de protecció");
+        escut=Jugador.escut;
+        Exigir(!fixture.IntentarImpacte(Jugador,18,Boss.gameObject)&&!fixture.ImpacteConsumit&&Jugador.escut==escut,
+            "Roll rebutja el contacte sense consumir l'impacte del passe");
+        yield return new WaitForSeconds(.24f);ApuntarFixture(true);
+        Exigir(fixture.IntentarImpacte(Jugador,18,Boss.gameObject)&&Jugador.escut==escut-18,
+            "Acabada la immunitat del roll, el mateix passe pot causar dany");
+        fixture.IniciarPassada();ApuntarFixture(true);
+        Exigir(!fixture.IntentarImpacte(Jugador,18,Boss.gameObject)&&!fixture.ImpacteConsumit,"Protecció postimpacte tampoc consumeix el passe nou");
+        yield return new WaitForSeconds(.55f);ApuntarFixture(true);
+        Exigir(fixture.IntentarImpacte(Jugador,18,Boss.gameObject)&&Jugador.escut==escut-36,"Un passe següent pot tornar a fer 18 de dany");
+        Exigir(DanyCombat.Receptor(fixture.volum).Equip==EquipCombat.Neutral&&!DanyCombat.Solid(fixture.volum),"El volum del feix no es converteix en nucli ni barrera per als projectils");
+        fixture.Ocultar();UnityEngine.Object.Destroy(fixture.gameObject);
         Jugador.SendMessage("ProvarMort"); yield return Destinacio("Espai");
-        Exigir(sessio.Estat.Vides == 2 && sessio.Estat.Checkpoint == PuntControl.Espai && Boss == null, "Mort durant atac torna a CP2 i elimina el boss anterior");
+        Exigir(sessio.Estat.Vides == 2 && sessio.Estat.Checkpoint == PuntControl.Espai && Boss == null && Jugador.escut==100 && !sessio.Estat.LaserDoble, "Mort durant atac torna a CP2 i elimina el boss anterior");
 
         yield return Tecla(Key.Digit3); yield return Destinacio("PlanetaBoss");
         yield return Esperar(() => Boss.Salut.AdmetDany, "Prova de morts simultànies");
@@ -188,6 +255,13 @@ public static class ValidacioBoss
         Boss.Salut.RebreImpacte(new ImpacteCombat(int.MaxValue, Boss.nucli.position, EquipCombat.Jugador, Jugador.gameObject));
         Exigir(sessio.Estat.Fase == FasePartida.Rescat && !Jugador.RebreDany(int.MaxValue, Jugador.transform.position) && sessio.Estat.Vides == 3,
             "Boss mor primer: rescat bloqueja dany i no consumeix una vida");
+        // Clip de destrucció: fixture de mort del boss, no s'atribueix al pilot de dificultat.
+        float finsDestruccio=Time.time+.6f;foto=0;properaFoto=0;
+        while(Time.time<finsDestruccio)
+        {
+            if(Time.time>=properaFoto){properaFoto=Time.time+1f/12;yield return ValidacioPresentacio.Capturar("destruccio-fixture-"+(foto++).ToString("D3"),1280,720,"6e");}
+            yield return null;
+        }
         yield return Tecla(Key.Digit0); yield return Destinacio("Riu"); yield return new WaitForSeconds(3.5f);
         Exigir(sessio.Estat.Fase == FasePartida.Jugant && SceneManager.GetActiveScene().name == "Riu" && sessio.Estat.Vides == 3,
             "Accés durant rescat cancel·la victòria antiga i deixa nova partida coherent");
@@ -196,7 +270,7 @@ public static class ValidacioBoss
         sessio.Estat.GastarBomba(); sessio.Estat.GastarBomba();
         yield return PilotProvaBoss.Vencer(teclat, ratoli);
         Exigir(sessio.Estat.Fase == FasePartida.Victoria && !sessio.Estat.LaserDoble && sessio.Estat.Bombes == 0 && sessio.Estat.Vides == 3,
-            "Victòria real amb làser bàsic, sense bombes, sense curar ni modificar salut del boss");
+            "Integració x4 amb posició assignada: làser bàsic sense bombes ni modificar salut");
         Exigir(PilotProvaBoss.HaVistFaseDos && PilotProvaBoss.DuradaUltimCombat > 45 && PilotProvaBoss.DuradaUltimCombat < 90,
             "Combat automàtic mesurat amb canvi de fase: " + PilotProvaBoss.DuradaUltimCombat.ToString("F2") + " s de joc");
         Exigir(Boss.Salut.Destruit && Vector3.Distance(Boss.amic.position, Jugador.transform.position) < 5f,
@@ -204,7 +278,7 @@ public static class ValidacioBoss
         Capturar("boss-amic-rescatat");
         escut = Jugador.escut;
         Exigir(!sessio.FinalitzarBoss(Boss) && !Jugador.RebreDany(999, Jugador.transform.position) && Jugador.escut == escut
-            && Jugador.Combat.objectes.ProjectilsVius == 0 && !Boss.feixEsquerre.gameObject.activeSelf && !Boss.feixDret.gameObject.activeSelf,
+            && Jugador.Combat.objectes.ProjectilsVius == 0 && !Boss.feix.Actiu && !Boss.feix.centre.enabled && !Boss.feix.carrega.enabled,
             "Victòria única sense dany, projectils o feixos residuals");
         sessio.IniciarNovaPartida(); yield return Destinacio("Riu");
         Exigir(sessio.Estat.Vides == 3 && sessio.Estat.Checkpoint == PuntControl.Inici && Jugador.escut == 100

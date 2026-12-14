@@ -56,6 +56,8 @@ public sealed class SessioPartida : MonoBehaviour
         Historia = gameObject.AddComponent<HistoriaRescue>();
         SonsUI = gameObject.AddComponent<RespostaInterficie>();
         interficie = gameObject.AddComponent<InterficiePartida>();
+        var musica = Resources.Load<MusicaRescue>("MusicaRescue");
+        if (musica != null) Instantiate(musica, transform);
         SceneManager.sceneLoaded += EscenaCarregada;
         RestablirTemps();
     }
@@ -280,7 +282,7 @@ public sealed class SessioPartida : MonoBehaviour
         // El canvi d'estat de càrrega neteja amenaces/àudio; la confirmació va després.
         while (Carregant) yield return null;
         if (jugador == null || jugador != JugadorActual || !PermetControl) yield break;
-        jugador.Combat.objectes.So(ObjectesCombat.SoCombat.Millora);
+        jugador.Combat.objectes.So(ObjectesCombat.SoCombat.Checkpoint);
         jugador.Combat.objectes.Efecte(jugador.transform.position, Color.cyan, 1.4f, 0.6f);
     }
     private IEnumerator Fondre(float desti, float durada)

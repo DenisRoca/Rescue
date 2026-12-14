@@ -28,6 +28,26 @@ public sealed class SequenciaRiu : MonoBehaviour
     private SplineAnimate rail;
     private SessioPartida sessio;
     private float longitud;
+    private MarcPas[] passos;
+    public bool PasProxim
+    {
+        get
+        {
+            if(rail==null||passos==null)return false;
+            foreach(var p in passos)if(p!=null&&p.gameObject.activeInHierarchy)
+            {Vector3 q=rail.transform.InverseTransformPoint(p.CentreMon);if(q.z> -3&&q.z<38&&Mathf.Abs(q.x)<12&&Mathf.Abs(q.y)<5)return true;}
+            return false;
+        }
+    }
+    public bool RailActiu=>rail!=null&&rail.enabled&&rail.IsPlaying;
+    public Vector3 PuntFutur(Vector3 local,float segons)
+    {
+        if(!RailActiu)return rail!=null?rail.transform.TransformPoint(local):local;
+        float t=Mathf.Clamp01(rail.NormalizedTime+segons/Mathf.Max(.1f,rail.Duration));
+        Vector3 tangent=riu.cami.EvaluateTangent(t),up=riu.cami.EvaluateUpVector(t);
+        Quaternion rot=tangent.sqrMagnitude>.0001f?Quaternion.LookRotation(tangent,up):rail.transform.rotation;
+        return (Vector3)riu.cami.EvaluatePosition(t)+rot*local;
+    }
     private void Start()
     {
         sessio = SessioPartida.Instancia;
@@ -35,6 +55,7 @@ public sealed class SequenciaRiu : MonoBehaviour
         { Debug.LogError("SequenciaRiu: falten referències o un recorregut vàlid.", this); enabled = false; return; }
         rail = riu.submari.GetComponentInParent<SplineAnimate>();
         longitud = riu.cami.CalculateLength();
+        passos=riu.GetComponentsInChildren<MarcPas>(true);
         if (rail == null || longitud <= 0) { Debug.LogError("SequenciaRiu: falta el raíl.", this); enabled = false; return; }
         foreach (Decoracio entrada in decoracions)
         {
@@ -54,7 +75,7 @@ public sealed class SequenciaRiu : MonoBehaviour
             Vector3 pos; Quaternion rot = marc.rotation;
             if (onada.prefab.tipus == TipusEnemic.Torreta)
             {
-                float t = Mathf.Clamp01(Progres + 72f / longitud);
+                riu.cami.Spline.GetPointAtLinearDistance(Progres,44f/Mathf.Max(.01f,riu.cami.transform.lossyScale.x),out float t);
                 pos = riu.cami.EvaluatePosition(t);
                 Vector3 tangent = riu.cami.EvaluateTangent(t);
                 if (tangent.sqrMagnitude > 0.001f) rot = Quaternion.LookRotation(tangent, Vector3.up);

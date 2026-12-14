@@ -226,6 +226,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: OvniVisual
       objectReference: {fileID: 0}
+    - target: {fileID: 5064686180366253859, guid: 68617222f96e04e758eaf1879db633d0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7114057234139163937, guid: 68617222f96e04e758eaf1879db633d0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -690,7 +694,6 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
-  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -827,103 +830,6 @@ Skybox:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 0
   m_CustomSkybox: {fileID: 2100000, guid: 5a1829ee9e00ef34ab60d847c0c4fe62, type: 2}
---- !u!82 &330585549
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 330585543}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: e3418e5d450dc0d4ca2572bd648eb4ba, type: 3}
-  m_PlayOnAwake: 1
-  m_Volume: 0.18
-  m_Pitch: 1
-  Loop: 1
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1562,9 +1468,9 @@ MonoBehaviour:
   visualOvni: {fileID: 67708224}
   entorn: 2
   finestres:
-  - {x: 0.01, y: 0.18}
-  - {x: 0.38, y: 0.53}
-  - {x: 0.81, y: 0.95}
+  - {x: 0.12, y: 0.22}
+  - {x: 0.55, y: 0.67}
+  - {x: 0.82, y: 0.92}
 --- !u!4 &1134257817
 Transform:
   m_ObjectHideFlags: 0
@@ -1642,7 +1548,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53971eab4605445da055ea1dc47074e2, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::SequenciaRiu
-  versioTrobades: 1
+  versioTrobades: 2
   riu: {fileID: 631860205}
   objectes: {fileID: 1769178480}
   onades:
@@ -1654,6 +1560,10 @@ MonoBehaviour:
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: -1.8, y: 0.3}
     missatge:
+  - progres: 0.175
+    prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    posicio: {x: 2, y: -0.7}
+    missatge:
   - progres: 0.22
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: -2, y: 0.8}
@@ -1661,6 +1571,10 @@ MonoBehaviour:
   - progres: 0.22
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: -0.5}
+    missatge:
+  - progres: 0.275
+    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    posicio: {x: -1.8, y: 0.5}
     missatge:
   - progres: 0.33
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
@@ -1670,6 +1584,10 @@ MonoBehaviour:
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: -2, y: 0.7}
     missatge:
+  - progres: 0.385
+    prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    posicio: {x: -1.8, y: 0.6}
+    missatge:
   - progres: 0.44
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: 2, y: -0.8}
@@ -1678,6 +1596,10 @@ MonoBehaviour:
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: -2, y: 0.8}
     missatge: "C\xC0RREGUES \xB7 MOU-TE AMB L'AV\xCDS"
+  - progres: 0.505
+    prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    posicio: {x: -2, y: -0.5}
+    missatge:
   - progres: 0.57
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: -1.8, y: 0.3}
@@ -1686,13 +1608,25 @@ MonoBehaviour:
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: 0.4}
     missatge:
+  - progres: 0.635
+    prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    posicio: {x: 1.8, y: 0.5}
+    missatge:
   - progres: 0.69
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: -2, y: -0.6}
     missatge:
+  - progres: 0.745
+    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    posicio: {x: -1.8, y: 0.4}
+    missatge:
   - progres: 0.79
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: 1.8, y: 0.3}
+    missatge:
+  - progres: 0.835
+    prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    posicio: {x: -2, y: 0.7}
     missatge:
   - progres: 0.88
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
@@ -1701,6 +1635,10 @@ MonoBehaviour:
   - progres: 0.88
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: 0.8}
+    missatge:
+  - progres: 0.945
+    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    posicio: {x: 1.8, y: -0.3}
     missatge:
   decoracions: []
 --- !u!4 &1297989096

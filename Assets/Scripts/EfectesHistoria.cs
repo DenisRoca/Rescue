@@ -7,6 +7,7 @@ public sealed class EfectesHistoria : MonoBehaviour
     public AudioSource font;
     public ParticleSystem aigua, energia;
     private AudioClip[] clips;
+    private void Awake() { if (font != null) font.volume = .38f; }
     public void Emetre(SoHistoria so, Vector3 punt)
     {
         if (!enabled || !Application.isPlaying) return;

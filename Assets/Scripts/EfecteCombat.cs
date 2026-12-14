@@ -1,36 +1,38 @@
 using UnityEngine;
 
+// Flaix curt, espurnes i contorn obert: mai una esfera opaca davant dels perills.
 public sealed class EfecteCombat : MonoBehaviour
 {
-    private float inici, durada, mida;
-    private Renderer rend;
+    [HideInInspector] public bool presentacioInstalada;
+    private float inici, durada, radi;
+    private LineRenderer ona;
+    private readonly Vector3[] punts = new Vector3[24];
     private Color tint;
-    private MaterialPropertyBlock propietats;
-    public void Preparar(Color color, float radi, float temps)
+    private MaterialPropertyBlock bloc;
+    public void Preparar(Color color, float mida, float temps)
     {
-        inici = Time.time; durada = Mathf.Max(0.05f, temps); mida = radi * 2f; tint = color;
-        rend = GetComponent<Renderer>(); propietats = new MaterialPropertyBlock();
-        transform.localScale = Vector3.one * 0.05f;
-        // Partícules a escala mundial: l'ona s'expandeix sense arrossegar les espurnes.
-        var obj = new GameObject("Espurnes"); obj.transform.SetParent(transform, false);
-        var ps = obj.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = ps.main; main.playOnAwake = false; main.loop = false;
-        main.simulationSpace = ParticleSystemSimulationSpace.World; main.scalingMode = ParticleSystemScalingMode.Shape;
-        main.startLifetime = Mathf.Min(temps, 0.45f); main.startSpeed = Mathf.Clamp(radi * 4, 1, 8);
-        main.startSize = Mathf.Clamp(radi * 0.09f, 0.03f, 0.16f); main.maxParticles = 36;
-        var emission = ps.emission; emission.enabled = false;
-        var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.03f;
-        var renderer = ps.GetComponent<ParticleSystemRenderer>(); renderer.sharedMaterial = rend.sharedMaterial;
-        var bloc = new MaterialPropertyBlock(); bloc.SetColor("_BaseColor", color); renderer.SetPropertyBlock(bloc);
-        ps.Play(); ps.Emit(radi < 0.2f ? 3 : radi < 1 ? 12 : 32);
+        bloc=new MaterialPropertyBlock();inici=Time.time;durada=Mathf.Max(.05f,temps);radi=mida;tint=color;
+        var rend=GetComponent<Renderer>();rend.enabled=false;
+        transform.localScale=Vector3.one;
+        ona=gameObject.AddComponent<LineRenderer>();ona.sharedMaterial=rend.sharedMaterial;ona.useWorldSpace=false;
+        ona.loop=true;ona.positionCount=24;ona.startWidth=ona.endWidth=radi<.2f?.025f:.045f;
+        // Contorn al pla de la pantalla; la bomba té un anell horitzontal de radi real.
+        if(radi>=2)transform.rotation=Quaternion.Euler(90,0,0);
+        else if(Camera.main!=null)transform.rotation=Camera.main.transform.rotation;
+        var obj=new GameObject("Espurnes");obj.transform.SetParent(transform,false);
+        var ps=obj.AddComponent<ParticleSystem>();ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main=ps.main;main.playOnAwake=false;main.loop=false;main.simulationSpace=ParticleSystemSimulationSpace.World;
+        main.startLifetime=Mathf.Min(temps,.45f);main.startSpeed=Mathf.Clamp(radi*3,1,6);
+        main.startSize=Mathf.Clamp(radi*.055f,.025f,.10f);main.startColor=new ParticleSystem.MinMaxGradient(color,Color.white);main.maxParticles=32;
+        var em=ps.emission;em.enabled=false;var shape=ps.shape;shape.shapeType=ParticleSystemShapeType.Sphere;shape.radius=.03f;
+        var pr=ps.GetComponent<ParticleSystemRenderer>();pr.sharedMaterial=rend.sharedMaterial;pr.renderMode=ParticleSystemRenderMode.Stretch;pr.lengthScale=1.6f;pr.velocityScale=.05f;
+        ps.Play();ps.Emit(radi<.2f?3:radi<1?9:24);
     }
     private void Update()
     {
-        float t = (Time.time - inici) / durada;
-        if (t >= 1f) { Destroy(gameObject); return; }
-        transform.localScale = Vector3.one * Mathf.Lerp(0.05f, mida, t);
-        Color c = tint; c.a *= (1f - t) * 0.65f;
-        propietats.SetColor("_BaseColor", c);
-        rend.SetPropertyBlock(propietats);
+        float t=(Time.time-inici)/durada;if(t>=1){Destroy(gameObject);return;}
+        float r=Mathf.Lerp(.04f,radi,1-(1-t)*(1-t));
+        for(int i=0;i<punts.Length;i++){float a=i*Mathf.PI*2/punts.Length;punts[i]=new Vector3(Mathf.Cos(a)*r,Mathf.Sin(a)*r,0);}
+        ona.SetPositions(punts);Color c=tint;c.a*=1-t;ona.startColor=ona.endColor=c;bloc.SetColor("_BaseColor",Color.white);ona.SetPropertyBlock(bloc);ona.widthMultiplier=Mathf.Lerp(.045f,.006f,t);
     }
 }

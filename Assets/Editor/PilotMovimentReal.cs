@@ -13,6 +13,7 @@ public static class PilotMovimentReal
     private static Vector3 velocitatMarc;
     public static int MaxProjectils,MaxEnemics;
     public static bool Disparar=true,Recollir=true;
+    public static float ErrorApuntatPixels;
     public static Vector2? PosicioFixada;
     public static void Actualitzar(Keyboard teclat,Mouse ratoli)
     {
@@ -31,14 +32,14 @@ public static class PilotMovimentReal
             var r=Object.FindAnyObjectByType<CreaRiu>();
             obstacles=r.GetComponentsInChildren<Collider>(true).Where(c=>c.GetComponentInParent<ZonaDany>()!=null||c.GetComponentInParent<DestrueixPont>()!=null).ToArray();
         }
-        velocitatMarc=(marc.position-posMarc)/Mathf.Max(.001f,Time.deltaTime);posMarc=marc.position;
+        velocitatMarc=Enemic.VelocitatDesplacament(marc.position-posMarc,Time.deltaTime);posMarc=marc.position;
         Vector2 preferida=new Vector2(-2.15f,1.08f);var boss=s.BossActual;
         var enemics=Object.FindObjectsByType<Enemic>().Where(e=>e.Fase!=FaseEnemic.Retirat).ToArray();
         var projectils=Object.FindObjectsByType<ProjectilCombat>().Where(p=>p.Equip==EquipCombat.Hostil).ToArray();
         MaxProjectils=Mathf.Max(MaxProjectils,projectils.Length);MaxEnemics=Mathf.Max(MaxEnemics,enemics.Length);
         if(boss!=null)
         {
-            if(boss.Fase==FaseBoss.AvisBarrido||boss.Fase==FaseBoss.Barrido)preferida=new Vector2(boss.CentreCorredor,0);
+            if(boss.Fase==FaseBoss.AvisBarrido||boss.Fase==FaseBoss.Barrido)preferida=new Vector2(j.transform.localPosition.x,boss.AlturaFeix>=0?-1.08f:1.08f);
             else if(boss.Fase==FaseBoss.AvisRafega||boss.Fase==FaseBoss.Rafega)
             {float x=marc.InverseTransformPoint(boss.PuntFixat).x;preferida=new Vector2(x>=0?-2.1f:2.1f,0);}
             else preferida=new Vector2(j.transform.localPosition.x,0);
@@ -67,6 +68,12 @@ public static class PilotMovimentReal
                     for(float z=0;z<=38;z+=3)
                     {Vector3 p=marc.TransformPoint(new Vector3(c.x,c.y,z));if(Vector3.Distance(col.ClosestPoint(p),p)<.65f){cost+=1000;break;}}
                 }
+                if(!Recollir)
+                    foreach(var premi in Object.FindObjectsByType<RecollibleCombat>())
+                    {
+                        Vector3 p=premi.PosicioLocal;
+                        if(!premi.Recollit&&p.z>=-1&&p.z<5)cost+=Mathf.Max(0,1.8f-Vector2.Distance(c,(Vector2)p))*40;
+                    }
                 foreach(var p in projectils)
                 {
                     Vector3 origen=marc.InverseTransformPoint(p.transform.position),v=marc.InverseTransformDirection(p.VelocitatMundial-velocitatMarc);
@@ -82,7 +89,7 @@ public static class PilotMovimentReal
         InputSystem.QueueStateEvent(teclat,new KeyboardState(keys.ToArray()));
         Vector3? blanc=boss!=null?(Vector3?)boss.nucli.position:enemics.Where(e=>marc.InverseTransformPoint(e.transform.position).z>0).OrderBy(e=>(e.transform.position-j.transform.position).sqrMagnitude).Select(e=>(Vector3?)e.transform.position).FirstOrDefault();
         var mouse=new MouseState{position=new Vector2(Screen.width/2f,Screen.height/2f)};
-        if(blanc.HasValue){mouse.position=j.Combat.cameraApuntat.WorldToScreenPoint(blanc.Value);if(Disparar)mouse=mouse.WithButton(MouseButton.Left);}
+        if(blanc.HasValue){mouse.position=(Vector2)j.Combat.cameraApuntat.WorldToScreenPoint(blanc.Value)+new Vector2(Mathf.Sin(Time.time*.7f),Mathf.Cos(Time.time*.9f))*ErrorApuntatPixels;if(Disparar)mouse=mouse.WithButton(MouseButton.Left);}
         InputSystem.QueueStateEvent(ratoli,mouse);
     }
 }

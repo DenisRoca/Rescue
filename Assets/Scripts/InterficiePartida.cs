@@ -1,228 +1,160 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.Splines;
+using static EstilInterficie;
 
 public sealed class InterficiePartida : MonoBehaviour
 {
     private CanvasGroup fos;
-    private GameObject finestra;
-    private TextMeshProUGUI vides, titol, descripcio, textAccio;
+    private Canvas canvasHud;
+    private GameObject finestra, hud, hudBoss, missatge;
+    private TextMeshProUGUI vides, escut, bombes, laser, roll, lloc, avis, nomBoss, ajuda, titol, descripcio, textAccio, estatCurt;
+    private RectTransform barraEscut, barraBoss, barraRoll, barraProgres, mira;
+    private Image escutColor, centreMira, marcAvis;
+    private GameObject marcaImpacte, marcaBloqueig, marcaBlanc;
     private Button botoAccio;
     private FasePartida fase;
-    private GameObject hud;
-    private RectTransform barraEscut, mira;
-    private Image colorMira;
-    private TextMeshProUGUI recursos, ajuda;
-    private TextMeshProUGUI avis;
-    private float avisFins;
-    private GameObject hudBoss;
-    private RectTransform barraBoss;
-    private TextMeshProUGUI nomBoss;
-    public float AlfaFos
-    {
-        get => fos.alpha;
-        set { fos.alpha = Mathf.Clamp01(value); fos.blocksRaycasts = fos.alpha > 0.001f; }
-    }
+    private float avisFins, entrada;
+    private Jugador anterior;
+    private SplineAnimate rail;
+    private int ultimEscut = -1, ultimesVides = -1, ultimesBombes = -1, ultimaVidaBoss = -1, ultimEstatBoss = -1;
+    private bool? doble;
+    private string ultimRoll;
+    private int ultimCP = -1;
+    private TramNivell tramPrevi;
+    private bool carregava;
+    public float AlfaFos { get => fos.alpha; set { fos.alpha = Mathf.Clamp01(value); fos.blocksRaycasts = fos.alpha > .001f; } }
     private void Awake()
     {
-        GameObject pantalla = new GameObject("InterficieSessio", typeof(RectTransform), typeof(Canvas),
-            typeof(CanvasScaler), typeof(GraphicRaycaster));
-        pantalla.transform.SetParent(transform, false);
-        Canvas canvas = pantalla.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 100;
-        CanvasScaler scaler = pantalla.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280, 720);
-        scaler.matchWidthOrHeight = 0.5f;
-        vides = Text(pantalla.transform, "Vides", 25, TextAlignmentOptions.TopRight);
-        Rect(vides.gameObject).anchorMin = new Vector2(0.5f, 1f);
-        Rect(vides.gameObject).anchorMax = Vector2.one;
-        Rect(vides.gameObject).offsetMin = new Vector2(24, -65);
-        Rect(vides.gameObject).offsetMax = new Vector2(-30, -22);
-        vides.gameObject.SetActive(false);
-        hud = new GameObject("HUDCombat", typeof(RectTransform));
-        hud.transform.SetParent(pantalla.transform, false);
-        Omplir(Rect(hud));
-        recursos = Text(hud.transform, "Recursos", 23, TextAlignmentOptions.TopLeft);
-        Rect(recursos.gameObject).anchorMin = Rect(recursos.gameObject).anchorMax = new Vector2(0, 1);
-        Rect(recursos.gameObject).pivot = new Vector2(0, 1);
-        Rect(recursos.gameObject).anchoredPosition = new Vector2(28, -22);
-        Rect(recursos.gameObject).sizeDelta = new Vector2(600, 85);
-        RectTransform fonsBarra = Imatge(hud.transform, "EscutFons", new Color(0.02f, 0.1f, 0.16f), new Vector2(240, 8));
-        fonsBarra.anchorMin = fonsBarra.anchorMax = new Vector2(0, 1);
-        fonsBarra.pivot = new Vector2(0, 1); fonsBarra.anchoredPosition = new Vector2(28, -100);
-        barraEscut = Imatge(fonsBarra, "EscutActual", new Color(0.2f, 0.9f, 1f), Vector2.zero);
-        Omplir(barraEscut);
-        hudBoss = new GameObject("HUDBoss", typeof(RectTransform)); hudBoss.transform.SetParent(hud.transform, false);
-        Omplir(Rect(hudBoss));
-        nomBoss = Text(hudBoss.transform, "NomBoss", 21, TextAlignmentOptions.Center);
-        Rect(nomBoss.gameObject).anchorMin = Rect(nomBoss.gameObject).anchorMax = new Vector2(0.5f, 1);
-        Rect(nomBoss.gameObject).anchoredPosition = new Vector2(0, -126); Rect(nomBoss.gameObject).sizeDelta = new Vector2(780, 32);
-        RectTransform fonsBoss = Imatge(hudBoss.transform, "VidaBossFons", new Color(0.04f, 0.02f, 0.1f), new Vector2(440, 9));
-        fonsBoss.anchorMin = fonsBoss.anchorMax = new Vector2(0.5f, 1); fonsBoss.anchoredPosition = new Vector2(0, -149);
-        barraBoss = Imatge(fonsBoss, "VidaBossActual", new Color(1f, 0.35f, 0.45f), Vector2.zero); Omplir(barraBoss);
-        hudBoss.SetActive(false);
-        ajuda = Text(hud.transform, "Controls", 17, TextAlignmentOptions.BottomLeft);
-        avis = Text(hud.transform, "Avis", 22, TextAlignmentOptions.Center);
-        Rect(avis.gameObject).anchorMin = Rect(avis.gameObject).anchorMax = new Vector2(0.5f, 0);
-        Rect(avis.gameObject).anchoredPosition = new Vector2(0, 140);
-        Rect(avis.gameObject).sizeDelta = new Vector2(950, 60);
-        Rect(ajuda.gameObject).anchorMin = Vector2.zero; Rect(ajuda.gameObject).anchorMax = new Vector2(1, 0);
-        Rect(ajuda.gameObject).pivot = new Vector2(0.5f, 0);
-        Rect(ajuda.gameObject).offsetMin = new Vector2(28, 20); Rect(ajuda.gameObject).offsetMax = new Vector2(-28, 88);
-        mira = new GameObject("Reticula", typeof(RectTransform)).GetComponent<RectTransform>();
-        mira.SetParent(hud.transform, false); mira.sizeDelta = new Vector2(30, 30);
-        for (int i = 0; i < 4; ++i)
+        var pantalla = Nou(transform, "InterficieSessio", Vector2.zero, Vector2.zero, Vector2.one * .5f);
+        Omplir(pantalla); var c = pantalla.gameObject.AddComponent<Canvas>(); canvasHud=c; c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 100;
+        var sc = pantalla.gameObject.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        sc.referenceResolution = new Vector2(1280,720); sc.matchWidthOrHeight = .5f; pantalla.gameObject.AddComponent<GraphicRaycaster>();
+        hud = Nou(pantalla,"HUDCombat",Vector2.zero,Vector2.zero,Vector2.one*.5f).gameObject; Omplir((RectTransform)hud.transform);
+        var esquerra = Panell(hud.transform,"EscutPanell",new Vector2(24,-22),new Vector2(256,86),Vector2.up,Fons).transform;
+        Text(esquerra,"Etiqueta","ESCUT",15,new Vector2(16,-9),new Vector2(100,24),Vector2.up).color=Suau;
+        escut=Text(esquerra,"Valor","",26,new Vector2(-16,-8),new Vector2(142,36),Vector2.one,TextAlignmentOptions.Right);
+        barraEscut=Barra(esquerra,"Escut",new Vector2(16,-56),new Vector2(224,6),Cian); escutColor=barraEscut.GetComponent<Image>();
+        estatCurt=Text(esquerra,"EstatEscut","SISTEMES OPERATIUS",12,new Vector2(16,-66),new Vector2(224,18),Vector2.up);
+        var dreta=Panell(hud.transform,"RecursosPanell",new Vector2(-24,-22),new Vector2(190,86),Vector2.one,Fons).transform;
+        vides=Text(dreta,"Vides","",20,new Vector2(16,-9),new Vector2(158,28),Vector2.up);
+        bombes=Text(dreta,"Bombes","",20,new Vector2(16,-39),new Vector2(158,26),Vector2.up);
+        Text(dreta,"BombaControl","CLIC DRET · ÀREA",11,new Vector2(16,-68),new Vector2(158,15),Vector2.up).color=Suau;
+        var peu=Panell(hud.transform,"EquipPanell",new Vector2(24,22),new Vector2(256,80),Vector2.zero,Fons).transform;
+        laser=Text(peu,"Laser","",17,new Vector2(16,-9),new Vector2(224,25),Vector2.up);
+        roll=Text(peu,"Roll","",15,new Vector2(16,-37),new Vector2(224,22),Vector2.up);
+        barraRoll=Barra(peu,"RecarregaRoll",new Vector2(16,-64),new Vector2(224,4),Cian);
+        lloc=Text(hud.transform,"Tram","",15,new Vector2(-24,43),new Vector2(245,28),Vector2.right,TextAlignmentOptions.Right);
+        barraProgres=Barra(hud.transform,"Progres",new Vector2(-24,22),new Vector2(190,3),Cian,Vector2.right);
+        ajuda=Text(hud.transform,"Controls","",15,new Vector2(0,25),new Vector2(650,42),new Vector2(.5f,0),TextAlignmentOptions.Center);
+        missatge=Panell(hud.transform,"Missatge",new Vector2(0,91),new Vector2(640,45),new Vector2(.5f,0),Fons).gameObject;
+        marcAvis=Panell(missatge.transform,"Accent",Vector2.zero,new Vector2(3,45),Vector2.zero,Cian);
+        avis=Text(missatge.transform,"Avis","",19,Vector2.zero,Vector2.zero,Vector2.one*.5f,TextAlignmentOptions.Center);
+        Omplir(avis.rectTransform); avis.rectTransform.offsetMin=new Vector2(14,3); avis.rectTransform.offsetMax=new Vector2(-14,-3);
+        hudBoss=Panell(hud.transform,"HUDBoss",new Vector2(0,-22),new Vector2(440,65),new Vector2(.5f,1),Fons).gameObject;
+        nomBoss=Text(hudBoss.transform,"NomBoss","",17,new Vector2(14,-6),new Vector2(412,30),Vector2.up,TextAlignmentOptions.Center);
+        barraBoss=Barra(hudBoss.transform,"VidaBoss",new Vector2(14,-45),new Vector2(412,5),Coral);
+        mira=Nou(hud.transform,"Reticula",Vector2.zero,new Vector2(24,24),Vector2.one*.5f);
+        for(int i=0;i<4;i++)
         {
-            RectTransform linia = Imatge(mira, "Braç" + i, Color.cyan, new Vector2(8, 2));
-            linia.anchoredPosition = Quaternion.Euler(0, 0, i * 90) * new Vector3(12, 0, 0);
-            linia.localRotation = Quaternion.Euler(0, 0, i * 90);
+            var l=Panell(mira,"Braç"+i,Vector2.zero,new Vector2(6,2),Vector2.one*.5f,Cian).rectTransform;
+            l.anchoredPosition=Quaternion.Euler(0,0,i*90)*new Vector3(10,0,0); l.localRotation=Quaternion.Euler(0,0,i*90);
         }
-        colorMira = Imatge(mira, "Centre", Color.cyan, new Vector2(3, 3)).GetComponent<Image>();
-        hud.SetActive(false);
-        finestra = new GameObject("Finestra", typeof(RectTransform), typeof(Image));
-        finestra.transform.SetParent(pantalla.transform, false);
-        Omplir(Rect(finestra));
-        finestra.GetComponent<Image>().color = new Color(0.015f, 0.035f, 0.07f, 0.92f);
-        titol = Text(finestra.transform, "Titol", 43, TextAlignmentOptions.Center);
-        Posicionar(Rect(titol.gameObject), new Vector2(0, 108), new Vector2(1000, 70));
-        descripcio = Text(finestra.transform, "Descripcio", 23, TextAlignmentOptions.Center);
-        Posicionar(Rect(descripcio.gameObject), new Vector2(0, 30), new Vector2(950, 75));
-        botoAccio = Boto(finestra.transform, "Accio", new Vector2(-140, -90), out textAccio);
-        botoAccio.onClick.AddListener(AccioPrincipal);
-        Button menu = Boto(finestra.transform, "Menu", new Vector2(140, -90), out var textMenu);
-        textMenu.text = "MENÚ PRINCIPAL";
-        menu.onClick.AddListener(() => SessioPartida.Instancia.TornarAlMenu());
-        GameObject coberta = new GameObject("Fos", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
-        coberta.transform.SetParent(pantalla.transform, false);
-        Omplir(Rect(coberta));
-        coberta.GetComponent<Image>().color = Color.black;
-        fos = coberta.GetComponent<CanvasGroup>();
-        AlfaFos = 1f;
-        finestra.SetActive(false);
+        centreMira=Panell(mira,"Centre",Vector2.zero,new Vector2(2,2),Vector2.one*.5f,Cian);
+        marcaImpacte=Nou(mira,"ImpacteConfirmat",Vector2.zero,Vector2.zero,Vector2.one*.5f).gameObject;
+        for(int i=0;i<4;i++)
+        {
+            var l=Panell(marcaImpacte.transform,"Traç"+i,Vector2.zero,new Vector2(7,2),Vector2.one*.5f,Color.white).rectTransform;
+            l.anchoredPosition=Quaternion.Euler(0,0,45+i*90)*new Vector3(7,0,0);l.localRotation=Quaternion.Euler(0,0,45+i*90);
+        }
+        marcaBloqueig=Nou(mira,"Bloquejat",Vector2.zero,Vector2.zero,Vector2.one*.5f).gameObject;
+        for(int i=0;i<2;i++)Panell(marcaBloqueig.transform,"Placa"+i,new Vector2(0,i==0?5:-5),new Vector2(9,2),Vector2.one*.5f,Coral);
+        marcaBlanc=Nou(mira,"BlancAdquirit",Vector2.zero,Vector2.zero,Vector2.one*.5f).gameObject;
+        for(int i=0;i<2;i++)Panell(marcaBlanc.transform,"Claudator"+i,new Vector2(i==0?-16:16,0),new Vector2(2,10),Vector2.one*.5f,Cian);
+        finestra=Panell(pantalla,"Finestra",Vector2.zero,Vector2.zero,Vector2.one*.5f,new Color(.01f,.025f,.045f,.90f)).gameObject; Omplir((RectTransform)finestra.transform);
+        var modal=Panell(finestra.transform,"Targeta",Vector2.zero,new Vector2(840,380),Vector2.one*.5f,Fons).transform;
+        Panell(modal,"Accent",new Vector2(0,0),new Vector2(840,3),Vector2.up,Cian);
+        titol=Text(modal,"Titol","",42,new Vector2(0,105),new Vector2(780,64),Vector2.one*.5f,TextAlignmentOptions.Center);
+        descripcio=Text(modal,"Descripcio","",20,new Vector2(0,8),new Vector2(760,116),Vector2.one*.5f,TextAlignmentOptions.Center);
+        botoAccio=Boto(modal,"Accio","",new Vector2(-166,-115),new Vector2(300,54));textAccio=botoAccio.GetComponentInChildren<TextMeshProUGUI>();botoAccio.onClick.AddListener(AccioPrincipal);
+        var menu=Boto(modal,"Menu","MENÚ PRINCIPAL",new Vector2(166,-115),new Vector2(300,54));menu.onClick.AddListener(()=>SessioPartida.Instancia.TornarAlMenu());
+        botoAccio.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnRight=menu,selectOnLeft=menu};
+        menu.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnRight=botoAccio,selectOnLeft=botoAccio};
+        var coberta=Panell(pantalla,"Fos",Vector2.zero,Vector2.zero,Vector2.one*.5f,Color.black);Omplir(coberta.rectTransform);
+        fos=coberta.gameObject.AddComponent<CanvasGroup>();coberta.raycastTarget=true;AlfaFos=1;finestra.SetActive(false);hud.SetActive(false);
     }
-    public void Actualitzar(EstatPartida estat, bool carregant)
+    private static RectTransform Barra(Transform pare,string nom,Vector2 pos,Vector2 mida,Color tint,Vector2? ancora=null)
     {
-        fase = estat.Fase;
-        vides.text = $"VIDES  {estat.Vides}";
-        vides.gameObject.SetActive(fase != FasePartida.Menu && !carregant);
-        hud.SetActive(fase != FasePartida.Menu && !carregant);
-        bool mostrar = !carregant && (fase == FasePartida.Pausa || fase == FasePartida.Derrota || fase == FasePartida.FiTram || fase == FasePartida.Victoria);
-        finestra.SetActive(mostrar);
-        if (!mostrar) return;
-        switch (fase)
+        var f=Panell(pare,nom+"Fons",pos,mida,ancora??Vector2.up,new Color(.12f,.23f,.28f)).rectTransform;
+        var b=Panell(f,nom+"Actual",Vector2.zero,Vector2.zero,Vector2.zero,tint).rectTransform;Omplir(b);return b;
+    }
+    public void Actualitzar(EstatPartida estat,bool carregant)
+    {
+        fase=estat.Fase;
+        hud.SetActive(fase!=FasePartida.Menu&&!carregant);
+        bool mostrar=!carregant&&(fase==FasePartida.Pausa||fase==FasePartida.Derrota||fase==FasePartida.FiTram||fase==FasePartida.Victoria);
+        bool nou=mostrar&&!finestra.activeSelf;finestra.SetActive(mostrar);
+        if((carregant&&!carregava)||fase==FasePartida.Menu)avisFins=0;
+        carregava=carregant;
+        if(!mostrar)return;
+        switch(fase)
         {
-            case FasePartida.Victoria:
-                titol.text = "AMIC RESCATAT!";
-                descripcio.text = "Has derrotat l'OVNI i el teu amic torna amb tu.\nMissió completada!";
-                textAccio.text = "NOVA PARTIDA";
-                break;
-            case FasePartida.Derrota:
-                titol.text = "NAU DESTRUÏDA";
-                descripcio.text = "No queden vides. Torna-ho a intentar!";
-                textAccio.text = "NOVA PARTIDA";
-                break;
-            case FasePartida.FiTram:
-                titol.text = "FINAL DEL TRAM";
-                descripcio.text = "Has arribat al final del recorregut.";
-                textAccio.text = "REPETIR";
-                break;
-            default:
-                titol.text = "PAUSA";
-                descripcio.text = "WASD: moviment · Ratolí: apuntar · Q/E: roll\nAccessos: 0 inici · 1 cel · 2 espai · 3 boss";
-                textAccio.text = "CONTINUAR";
-                break;
+            case FasePartida.Victoria:titol.text="AMIC RESCATAT!";descripcio.text="L'OVNI ha caigut. El teu amic torna amb tu.\nGràcies per arribar fins al final de Rescue.";textAccio.text="NOVA PARTIDA";break;
+            case FasePartida.Derrota:titol.text="MISSIÓ INTERROMPUDA";descripcio.text="No queden vides.\nTorna a començar i recupera el teu amic.";textAccio.text="TORNAR-HO A INTENTAR";break;
+            case FasePartida.FiTram:titol.text="FINAL DEL TRAM";descripcio.text="Has arribat al final del recorregut.";textAccio.text="REPETIR";break;
+            default:titol.text="PAUSA";descripcio.text="WASD · moure     Ratolí · apuntar     Clic · làser\nClic dret · bomba     Q/E · roll     Esc · continuar\n\nAccessos: 0 inici · 1 cel · 2 espai · 3 boss";textAccio.text="CONTINUAR";break;
         }
-        UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(botoAccio.gameObject);
+        if(nou)EventSystem.current?.SetSelectedGameObject(botoAccio.gameObject);
     }
     private void Update()
     {
-        avis.gameObject.SetActive(Time.time < avisFins);
-        SessioPartida sessio = SessioPartida.Instancia;
-        BossFinal boss = sessio.BossActual;
-        hudBoss.SetActive(boss != null && !boss.Salut.Destruit);
-        if (boss != null)
+        var s=SessioPartida.Instancia;var j=s.JugadorActual;
+        if(j!=anterior)
         {
-            barraBoss.anchorMax = new Vector2(boss.Salut.Vida / (float)boss.Salut.vidaMaxima, 1);
-            nomBoss.text = "OVNI" + (boss.Enrabiat ? " · FASE 2" : "") + "  " + boss.Salut.Vida + " / " + boss.Salut.vidaMaxima
-                + (boss.Salut.AdmetDany ? "  ·  NUCLI VULNERABLE" : "  ·  ESCUT ACTIU");
+            anterior=j;entrada=Time.time;rail=j!=null?j.GetComponentInParent<SplineAnimate>():null;
+            ultimEscut=ultimesVides=ultimesBombes=ultimCP=-1;doble=null;
         }
-        Jugador jugador = sessio.JugadorActual;
-        if (jugador == null || !hud.activeSelf) { mira.gameObject.SetActive(false); return; }
-        CombatJugador combat = jugador.Combat;
-        string tram = sessio.TramActual != null ? sessio.TramActual.nom : "PRÀCTICA";
-        recursos.text = $"ESCUT  {jugador.escut} / {jugador.EscutMaxim}\nBOMBES  {sessio.Estat.Bombes} / {sessio.Estat.MaximBombes}    LÀSER  {(sessio.Estat.LaserDoble ? "DOBLE" : "BÀSIC")}\n{tram}  ·  CP {(int)sessio.Estat.Checkpoint}";
-        barraEscut.anchorMax = new Vector2(jugador.escut / (float)jugador.EscutMaxim, 1);
-        bool practica = jugador.gameObject.scene.name == "PracticaCombat";
-        ajuda.text = "WASD: moure · Ratolí: apuntar · Clic: làser · Clic dret: bomba · Q/E: roll · Esc: pausa";
-        if (practica) ajuda.text += "\nPRÀCTICA  |  T: làser doble · R: reposar bombes · H: dany 25 · Maj+H: letal. Les dianes es renoven.";
-        if (combat != null) ajuda.text += (combat.RollDisponible >= 1 ? "\nROLL PREPARAT" : $"\nROLL  {Mathf.RoundToInt(combat.RollDisponible * 100)} %")
-            + "  ·  0: inici / 1: cel / 2: espai / 3: boss";
-        mira.gameObject.SetActive(combat != null && combat.MiraVisible);
-        if (combat == null) return;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(Rect(hud), combat.MiraPantalla, null, out Vector2 pos);
-        mira.anchoredPosition = pos;
-        mira.localRotation = Quaternion.Euler(0, 0, combat.ImpacteRecent ? 45 : 0);
-        colorMira.color = combat.ImpacteRecent ? Color.white : combat.BlancApuntat ? new Color(1f, 0.6f, 0.15f) : Color.cyan;
+        bool cinema=s.Historia.Activa;
+        hud.SetActive(s.Estat.Fase!=FasePartida.Menu&&!s.Carregant&&!cinema);
+        if(j==null||!hud.activeSelf){mira.gameObject.SetActive(false);return;}
+        if(ultimCP!=(int)s.Estat.Checkpoint||tramPrevi!=s.TramActual)
+        {
+            ultimCP=(int)s.Estat.Checkpoint;tramPrevi=s.TramActual;
+            lloc.text=tramPrevi!=null?tramPrevi.nom+"  /  CP "+ultimCP:"PRÀCTICA";
+        }
+        var c=j.Combat;
+        if(ultimEscut!=j.escut){ultimEscut=j.escut;escut.SetText("{0} / {1}",j.escut,j.EscutMaxim);}
+        if(ultimesVides!=s.Estat.Vides){ultimesVides=s.Estat.Vides;vides.SetText("VIDES    {0}",ultimesVides);}
+        if(ultimesBombes!=s.Estat.Bombes){ultimesBombes=s.Estat.Bombes;bombes.SetText("BOMBES   {0} / {1}",ultimesBombes,s.Estat.MaximBombes);}
+        if(doble!=s.Estat.LaserDoble){doble=s.Estat.LaserDoble;laser.text=doble.Value?"LÀSER  II   /   DOBLE":"LÀSER  I   /   BÀSIC";laser.color=doble.Value?Cian:Tinta;}
+        barraEscut.anchorMax=new Vector2(j.escut/(float)j.EscutMaxim,1);
+        bool baix=j.escut<=25;escutColor.color=baix?Coral:Cian;estatCurt.text=baix?"!  ESCUT CRÍTIC":"SISTEMES OPERATIUS";estatCurt.color=baix?Coral:Suau;
+        if(c!=null)
+        {
+            string estat=c.FentRoll?"ROLL  /  PROTECCIÓ BREU":c.RollDisponible>=1?"Q / E   ROLL PREPARAT":"ROLL  /  RECARREGANT";
+            if(ultimRoll!=estat){ultimRoll=estat;roll.text=estat;}barraRoll.anchorMax=new Vector2(c.RollDisponible,1);
+            mira.gameObject.SetActive(c.MiraVisible);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)hud.transform,c.MiraPantalla,canvasHud.renderMode==RenderMode.ScreenSpaceOverlay?null:canvasHud.worldCamera,out var p);mira.anchoredPosition=p;
+            marcaImpacte.SetActive(c.ImpacteRecent);marcaBloqueig.SetActive(!c.ImpacteRecent&&(c.BloqueigRecent||c.BlancProtegit));marcaBlanc.SetActive(c.BlancApuntat&&!c.BlancProtegit);
+            centreMira.color=c.ImpacteRecent?Color.white:c.BlancProtegit?Coral:Cian;
+        }
+        var boss=s.BossActual;hudBoss.SetActive(boss!=null&&!boss.Salut.Destruit);
+        if(boss!=null)
+        {
+            barraBoss.anchorMax=new Vector2(boss.Salut.Vida/(float)boss.Salut.vidaMaxima,1);
+            int estat=(boss.Enrabiat?2:0)+(boss.Salut.AdmetDany?1:0);
+            if(ultimaVidaBoss!=boss.Salut.Vida||ultimEstatBoss!=estat){ultimaVidaBoss=boss.Salut.Vida;ultimEstatBoss=estat;nomBoss.text="OVNI"+(boss.Enrabiat?"  /  FASE 2":"")+(boss.Salut.AdmetDany?"  /  NUCLI OBERT":"  =  NUCLI PROTEGIT");}
+        }
+        barraProgres.anchorMax=new Vector2(rail!=null?rail.NormalizedTime:0,1);
+        missatge.SetActive(Time.time<avisFins);
+        bool practica=j.gameObject.scene.name=="PracticaCombat";
+        string consell=practica?"PRÀCTICA · T: doble / R: bombes / H: dany / Maj+H: letal":s.PermetControl&&Time.time-entrada<2?"WASD · moure   /   Ratolí · apuntar   /   Clic · làser":"";
+        if(practica&&(Time.time-entrada)%8>=4)consell="BOMBA · clic dret: explosió d'àrea contra grups / R: reposar";
+        if(ajuda.text!=consell)ajuda.text=consell;
+        if(s.Estat.Fase==FasePartida.Morint)ajuda.text="NAU DESTRUÏDA · REENTRANT AL CHECKPOINT";
     }
-    public void MostrarAvis(string text, Color color, float durada)
-    {
-        avis.text = text; avis.color = color; avisFins = Time.time + Mathf.Max(0.1f, durada);
-    }
-    private static RectTransform Imatge(Transform pare, string nom, Color color, Vector2 mida)
-    {
-        GameObject obj = new GameObject(nom, typeof(RectTransform), typeof(Image));
-        obj.transform.SetParent(pare, false);
-        obj.GetComponent<Image>().color = color; obj.GetComponent<Image>().raycastTarget = false;
-        Rect(obj).sizeDelta = mida;
-        return Rect(obj);
-    }
-    private void AccioPrincipal()
-    {
-        if (fase == FasePartida.Pausa) SessioPartida.Instancia.Continuar();
-        else SessioPartida.Instancia.IniciarNovaPartida();
-    }
-    private static TextMeshProUGUI Text(Transform parent, string nom, int mida, TextAlignmentOptions alineacio)
-    {
-        GameObject obj = new GameObject(nom, typeof(RectTransform), typeof(TextMeshProUGUI));
-        obj.transform.SetParent(parent, false);
-        TextMeshProUGUI text = obj.GetComponent<TextMeshProUGUI>();
-        text.font = TMP_Settings.defaultFontAsset != null ? TMP_Settings.defaultFontAsset
-            : Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
-        text.fontSize = mida;
-        text.alignment = alineacio;
-        text.color = new Color(0.91f, 0.97f, 1f);
-        text.raycastTarget = false;
-        return text;
-    }
-    private static Button Boto(Transform parent, string nom, Vector2 pos, out TextMeshProUGUI text)
-    {
-        GameObject obj = new GameObject(nom, typeof(RectTransform), typeof(Image), typeof(Button));
-        obj.transform.SetParent(parent, false);
-        Posicionar(Rect(obj), pos, new Vector2(250, 58));
-        Image image = obj.GetComponent<Image>();
-        image.color = new Color(0.08f, 0.28f, 0.36f);
-        Button button = obj.GetComponent<Button>();
-        obj.AddComponent<BotoResposta>();
-        button.targetGraphic = image;
-        ColorBlock colors = button.colors;
-        colors.highlightedColor = new Color(0.6f, 1f, 1f);
-        colors.selectedColor = colors.highlightedColor;
-        button.colors = colors;
-        text = Text(obj.transform, "Text", 20, TextAlignmentOptions.Center);
-        Omplir(Rect(text.gameObject));
-        return button;
-    }
-    private static RectTransform Rect(GameObject obj) => obj.GetComponent<RectTransform>();
-    private static void Omplir(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-    }
-    private static void Posicionar(RectTransform rect, Vector2 pos, Vector2 mida)
-    {
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = pos; rect.sizeDelta = mida;
-    }
+    public void MostrarAvis(string text,Color color,float durada){avis.text=text;marcAvis.color=color;avisFins=Time.time+Mathf.Max(.1f,durada);}
+    private void AccioPrincipal(){if(fase==FasePartida.Pausa)SessioPartida.Instancia.Continuar();else SessioPartida.Instancia.IniciarNovaPartida();}
 }

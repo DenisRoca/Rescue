@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public sealed class MenuPrincipal : MonoBehaviour
 {
+    [HideInInspector] public int versioPresentacio;
     public GameObject inici, ajuda, credits;
     public Button botoInici, tornarAjuda, tornarCredits;
     private void Start() => MostrarInici();
