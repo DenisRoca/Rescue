@@ -367,7 +367,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c72638cfe8aabad45a49ea29c6c6e03f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Jugador
   vides: 3
   escut: 100
@@ -377,49 +377,49 @@ MonoBehaviour:
   moveAction:
     m_Name: Move
     m_Type: 0
-    m_ExpectedControlType:
+    m_ExpectedControlType: 
     m_Id: 2ef1e357-13e2-458c-89f1-ecaeb8f10f18
-    m_Processors:
-    m_Interactions:
+    m_Processors: 
+    m_Interactions: 
     m_SingletonActionBindings:
     - m_Name: 2D Vector
       m_Id: be891309-b6fa-423b-86b3-66c26d6d1ed6
       m_Path: 2DVector
-      m_Interactions:
-      m_Processors:
-      m_Groups:
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
       m_Action: Move
       m_Flags: 4
     - m_Name: up
       m_Id: 94d0668c-d3b5-4e78-b8f8-0728eeb26b0a
       m_Path: <Keyboard>/w
-      m_Interactions:
-      m_Processors:
-      m_Groups:
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
       m_Action: Move
       m_Flags: 8
     - m_Name: down
       m_Id: d5953ddb-8f7d-4c15-b8d1-90ded96e2955
       m_Path: <Keyboard>/s
-      m_Interactions:
-      m_Processors:
-      m_Groups:
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
       m_Action: Move
       m_Flags: 8
     - m_Name: left
       m_Id: b35c0e83-6388-4ce1-b401-11b9fc20aee4
       m_Path: <Keyboard>/a
-      m_Interactions:
-      m_Processors:
-      m_Groups:
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
       m_Action: Move
       m_Flags: 8
     - m_Name: right
       m_Id: daf4d6cb-8e60-4458-a2dd-ecf242a29dd8
       m_Path: <Keyboard>/d
-      m_Interactions:
-      m_Processors:
-      m_Groups:
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
       m_Action: Move
       m_Flags: 8
     m_Flags: 0
@@ -428,7 +428,7 @@ MonoBehaviour:
   maxHoritzontalVel: 10
   maxVerticalVel: 10
   maxHoritzontalPos: 2.5
-  maxVerticalPos: 1.4
+  maxVerticalPos: 2
   visual: {fileID: 1281029963}
   proteccioReaparicio: 1
 --- !u!114 &99943372
@@ -441,7 +441,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e1ee99db52364dfdbce7d07fb3f0d07a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatJugador
   cameraApuntat: {fileID: 330585545}
   objectes: {fileID: 1769178480}
@@ -506,7 +506,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -676,7 +676,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f030d15a10d7d4c22b834e9de812896c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FonsTram
   rail: {fileID: 1402756582}
   parallax: 0.06
@@ -768,7 +768,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0.043619405, y: 0, z: 0, w: 0.9990483}
   m_LocalPosition: {x: 0, y: 0.9, z: -7.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -776,7 +776,7 @@ Transform:
   - {fileID: 67344788}
   - {fileID: 1545740009}
   m_Father: {fileID: 1402756582}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 5, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -787,8 +787,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
   m_RequiresOpaqueTextureOption: 2
@@ -857,7 +857,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67a5e8764b2d54b82894162173488049, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FitesRecorregut
   recorregut: {fileID: 631860205}
   fites:
@@ -1074,8 +1074,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_CustomShadowLayers: 0
@@ -1120,7 +1120,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0182271358c5e144fbc90baa8a2f95b8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreaRiu
   riuPrefabs:
   - {fileID: 3565846572134882137, guid: dd0350a6c6af5431ab9e1d3ad800f351, type: 3}
@@ -1133,92 +1133,41 @@ MonoBehaviour:
   submari: {fileID: 99943363}
   segmentsInicials: 12
   riu:
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: 0}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: 1}
+  - {x: 0, y: 4, z: -1}
+  - {x: 0, y: 8, z: 0}
+  - {x: 1, y: 4, z: -1}
+  - {x: 2, y: 4, z: 1}
+  - {x: 0, y: 5, z: -1}
+  - {x: 0, y: 7, z: 1}
+  - {x: 1, y: 4, z: 0}
+  - {x: 0, y: 6, z: 1}
+  - {x: 0, y: 6, z: 0}
+  - {x: 1, y: 4, z: 1}
+  - {x: 2, y: 4, z: -1}
+  - {x: 0, y: 7, z: 0}
+  - {x: 0, y: 5, z: 1}
+  - {x: 1, y: 4, z: 0}
+  - {x: 2, y: 4, z: -1}
+  - {x: 2, y: 4, z: 1}
+  - {x: 0, y: 3, z: -1}
+  - {x: 1, y: 2, z: -1}
+  - {x: 2, y: 6, z: 0}
+  - {x: 1, y: 4, z: 0}
+  - {x: 2, y: 2, z: -1}
+  - {x: 1, y: 3, z: -1}
+  - {x: 0, y: 3, z: -1}
   - {x: 1, y: 1, z: -1}
+  - {x: 0, y: 3, z: -1}
   - {x: 1, y: 1, z: -1}
+  - {x: 0, y: 3, z: -1}
   - {x: 1, y: 1, z: -1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: 0}
-  - {x: 2, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: 1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: 1, z: -1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: 1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: 0}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 1, y: 1, z: 1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 0, y: 1, z: 0}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: 1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 0, y: 1, z: -1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 1, y: 1, z: -1}
-  - {x: 1, y: 1, z: 0}
-  - {x: 1, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
-  - {x: 2, y: 1, z: -1}
+  - {x: 2, y: 8, z: -1}
   cami: {fileID: 892663944}
   offsetSub: {x: 0, y: 0, z: 0}
   generarAigua: 0
   aiguaPerSegment: 0
   duradaObjectiu: 100
-  segmentsFinalsDecoratius: 12
+  segmentsFinalsDecoratius: 20
   previsualitzacio: {fileID: 59418920}
   avisarSessioAlFinal: 1
   alFinalDelTram:
@@ -1267,8 +1216,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_IsGlobal: 1
   priority: 0
   blendDistance: 0
@@ -1318,7 +1267,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
   m_Spline:
     m_EditModeType: 1
@@ -1467,7 +1416,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0be75fd4c0e9540bf9b336932b6821ce, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RastreHistoria
   figura: {fileID: 1898202100}
   actorTentacle: {fileID: 0}
@@ -1553,7 +1502,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 53971eab4605445da055ea1dc47074e2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SequenciaRiu
   versioTrobades: 2
   riu: {fileID: 631860205}
@@ -1566,23 +1515,23 @@ MonoBehaviour:
   - progres: 0.04
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: 1.8, y: -0.2}
-    missatge:
+    missatge: 
   - progres: 0.09
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: -0.6}
-    missatge:
+    missatge: 
   - progres: 0.14
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: 2, y: 0.7}
-    missatge:
+    missatge: 
   - progres: 0.185
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: -1.8, y: 0.5}
-    missatge:
+    missatge: 
   - progres: 0.23
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: -0.7}
-    missatge:
+    missatge: 
   - progres: 0.23
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: -2, y: 0.8}
@@ -1590,27 +1539,27 @@ MonoBehaviour:
   - progres: 0.285
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: -1.6, y: -0.5}
-    missatge:
+    missatge: 
   - progres: 0.34
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: -1.8, y: 0.4}
-    missatge:
+    missatge: 
   - progres: 0.34
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: 1.8, y: -0.6}
-    missatge:
+    missatge: 
   - progres: 0.39
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: -2, y: 0.7}
-    missatge:
+    missatge: 
   - progres: 0.44
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: 0.4}
-    missatge:
+    missatge: 
   - progres: 0.485
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: -1.8, y: -0.3}
-    missatge:
+    missatge: 
   - progres: 0.53
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: 1.8, y: -0.3}
@@ -1618,47 +1567,47 @@ MonoBehaviour:
   - progres: 0.58
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: 0.8}
-    missatge:
+    missatge: 
   - progres: 0.63
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: -2, y: 0.8}
-    missatge:
+    missatge: 
   - progres: 0.63
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: 2, y: -0.7}
-    missatge:
+    missatge: 
   - progres: 0.68
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: 1.8, y: 0.3}
-    missatge:
+    missatge: 
   - progres: 0.73
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: -2, y: -0.5}
-    missatge:
+    missatge: 
   - progres: 0.73
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: 1.8, y: 0.8}
-    missatge:
+    missatge: 
   - progres: 0.785
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: 1.7, y: -0.6}
-    missatge:
+    missatge: 
   - progres: 0.84
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: 2, y: 0.6}
-    missatge:
+    missatge: 
   - progres: 0.84
     prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
     posicio: {x: -1.8, y: -0.4}
-    missatge:
+    missatge: 
   - progres: 0.885
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     posicio: {x: -2, y: 0.6}
-    missatge:
+    missatge: 
   - progres: 0.93
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     posicio: {x: 0, y: 0}
-    missatge:
+    missatge: 
   decoracions: []
 --- !u!4 &1297989096
 Transform:
@@ -1702,7 +1651,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 29a074d529cf945029ef7cf40540c9df, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineAnimate
   m_Target: {fileID: 892663944}
   m_PlayOnAwake: 0
@@ -1781,7 +1730,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
@@ -1798,7 +1747,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 0
   m_ReferencePixelsPerUnit: 100
@@ -1927,7 +1876,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d98d88544be634160802b826144b2686, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TramNivell
   entorn: 1
   checkpoint: 1
@@ -1976,7 +1925,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e9f0984c0e3d46f3a81bb9337b5ef45c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectesCombat
   laserPrefab: {fileID: 7399030552674157533, guid: 1eb7b968968dc4f998b41ba0e14e1bcd, type: 3}
   bombaPrefab: {fileID: 1977986366317625230, guid: 20932fa82a4504ff4910e6c5ab4ea34b, type: 3}
@@ -2391,7 +2340,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5bc861696f61c48a7af81ff5f2d0af10, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CaptiusHistoria
 --- !u!4 &1898202100 stripped
 Transform:
@@ -2426,7 +2375,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
   m_SendPointerHoverToParent: 1
   m_MoveRepeatDelay: 0.5
@@ -2457,7 +2406,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
@@ -2487,6 +2436,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2062556865}
   - component: {fileID: 2062556866}
+  - component: {fileID: 2062556867}
   m_Layer: 0
   m_Name: LlumRebot
   m_TagString: Untagged
@@ -2574,6 +2524,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &2062556867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2062556864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -78,7 +78,7 @@ public sealed class RecollibleCombat : MonoBehaviour
         Vector3 seguent=local;
         seguent.x=Mathf.MoveTowards(local.x,desti.x,Time.deltaTime*2);
         seguent.y=Mathf.MoveTowards(local.y,desti.y,Time.deltaTime*2);
-        seguent.z-=16f/Mathf.Max(1,durada)*Time.deltaTime;
+        seguent.z-=40f/Mathf.Max(1,durada)*Time.deltaTime;
         Physics.SyncTransforms();
         bool moure=hiHaPas&&TransicioLliure(transform.position,rail.TransformPoint(seguent));
         EsperantPas=!moure;
