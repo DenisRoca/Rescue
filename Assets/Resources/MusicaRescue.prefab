@@ -44,9 +44,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: e3418e5d450dc0d4ca2572bd648eb4ba, type: 3}
+  m_Resource: {fileID: 8300000, guid: 74c3bb767f6f65248a70d020d16d09c4, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.115
+  m_Volume: 1
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -140,5 +140,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ec719bc216c04cfdba0fd25fca8e8577, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MusicaRescue

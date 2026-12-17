@@ -92,7 +92,7 @@ public sealed class RecollibleCombat : MonoBehaviour
             // Lluny: restes ancorades al recorregut. A prop: deriva suau i finestra de recollida limitada.
             float deltaRail=animacio.NormalizedTime-mostraRail;
             float seguir=Mathf.SmoothStep(0,.96f,Mathf.InverseLerp(30,18,DistanciaCami));
-            nouPunt=Mathf.Clamp01(puntCami+Mathf.Max(0,deltaRail)*seguir-2*Time.deltaTime/Mathf.Max(1,longitud));
+            nouPunt=Mathf.Clamp01(puntCami+Mathf.Max(0,deltaRail)*seguir-12*Time.deltaTime/Mathf.Max(1,longitud));
             Vector2 objectiu=new Vector2(Mathf.Clamp(offsetCami.x,-1.8f,1.8f),Mathf.Clamp(offsetCami.y,-.8f,1));
             if(DistanciaCami<24&&local.z<24&&hiHaPas)
             {

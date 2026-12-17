@@ -1523,7 +1523,7 @@ MonoBehaviour:
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     distanciaAparicio: 0
     posicio: {x: 2, y: 0.7}
-    missatge: "SECTOR 3 \xB7 \xDALTIMA PERSECUCI\xD3"
+    missatge: 
   - progres: 0.12
     prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
     distanciaAparicio: 190
@@ -1573,7 +1573,7 @@ MonoBehaviour:
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     distanciaAparicio: 0
     posicio: {x: -2, y: 0.8}
-    missatge: "C\xC0RREGUES \xB7 MOU-TE AMB L'AV\xCDS"
+    missatge: 
   - progres: 0.505
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     distanciaAparicio: 0
@@ -1583,7 +1583,7 @@ MonoBehaviour:
     prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
     distanciaAparicio: 0
     posicio: {x: -1.8, y: 0.3}
-    missatge: RECUPERA ESCUT ABANS DE L'OVNI
+    missatge: 
   - progres: 0.57
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     distanciaAparicio: 0

@@ -1513,7 +1513,7 @@ MonoBehaviour:
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     distanciaAparicio: 0
     posicio: {x: -2, y: 0.8}
-    missatge: "SECTOR 2 \xB7 CREUAMENTS I AL\xC7ADES"
+    missatge: 
   - progres: 0.04
     prefab: {fileID: 1761169210303932592, guid: dd7059d791d5c4329b761466398d6f36, type: 3}
     distanciaAparicio: 0
@@ -1543,7 +1543,7 @@ MonoBehaviour:
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     distanciaAparicio: 0
     posicio: {x: -2, y: 0.8}
-    missatge: "FORMACI\xD3 \xB7 UNA BOMBA POT OBRIR PAS"
+    missatge: 
   - progres: 0.285
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
     distanciaAparicio: 0
@@ -1578,7 +1578,7 @@ MonoBehaviour:
     prefab: {fileID: 1761169210303932592, guid: dd7059d791d5c4329b761466398d6f36, type: 3}
     distanciaAparicio: 0
     posicio: {x: 1.8, y: -0.3}
-    missatge: RECUPERA ESCUT
+    missatge: 
   - progres: 0.58
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
     distanciaAparicio: 0
