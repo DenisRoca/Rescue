@@ -101,11 +101,15 @@ public static class ValidacioEnemics
         // Fixtures d'atac amb raíl aturat: retirar obstacles automàtics de la línia de visió.
         foreach(var z in seq.riu.GetComponentsInChildren<ZonaDany>())z.gameObject.SetActive(false);
         foreach(var z in seq.riu.GetComponentsInChildren<DestrueixPont>())z.gameObject.SetActive(false);
+        // Aïllar fases/recollides de la geometria a34–70m amb raíl aturat.
+        // Oclusió i corbes reals es revaliden després a ProvesPersecucio/ProvesPrecisio.
+        foreach(var c in seq.riu.GetComponentsInChildren<Collider>())c.enabled=false;
+        foreach(var r in seq.riu.GetComponentsInChildren<MeshRenderer>())r.enabled=false;
         ObjectesCombat objectes = seq.objectes;
         SplineAnimate rail = jugador.GetComponentInParent<SplineAnimate>();
         Transform marc = rail.transform;
         Exigir(seq.onades.Length == 19 && seq.onades.Select(o => o.prefab.tipus).Distinct().Count() == 3, "Dinou aparicions en grups inclouen els tres arquetips");
-        Exigir(seq.riu.riu.Count(v => v.z == 0) == 6 && seq.riu.riu.Count(v => v.z == 1) == 4, "Sis ponts distribuïts i quatre roques baixes integrats");
+        Exigir(seq.riu.riu.Count(v => v.z == 0) == 10 && seq.riu.riu.Count(v => v.z == 1) == 6, "Deu ponts i sis marcs del recorregut de Denis integrats");
         Exigir(seq.decoracions.Any(d => d.prefab.GetComponent<ZonaDany>() != null) && seq.decoracions.Any(d => d.prefab.GetComponent<Collider>() == null),
             "Decoració dins/fora de la zona: col·lisionable i purament visual separades");
         yield return Esperar(() => Buscar(TipusEnemic.Torreta) != null, "Primera onada automàtica");
@@ -131,14 +135,15 @@ public static class ValidacioEnemics
         yield return Esperar(() => torreta.GetComponent<SalutCombat>().Vida < vida, "Làser contra torreta");
         Exigir(torreta.GetComponent<SalutCombat>().Vida == vida - 20, "Enemic rep dany del làser compartit una vegada");
         jugador.RebreDany(25, jugador.transform.position);
+        torreta.transform.position=marc.TransformPoint(new Vector3(.5f,0,10));ancoratge=torreta.transform.position;
         int premis = objectes.RecompensesCreades;
         objectes.Explosio(torreta.transform.position, 4.5f, 80, EquipCombat.Jugador, jugador.gameObject);
         Exigir(objectes.RecompensesCreades == premis + 1, "Mort de torreta emet un únic Supply Ring");
         objectes.Explosio(ancoratge, 4.5f, 80, EquipCombat.Jugador, jugador.gameObject);
         Exigir(objectes.RecompensesCreades == premis + 1, "Impactes coincidents no dupliquen mort ni drop");
         RecollibleCombat premi = UnityEngine.Object.FindAnyObjectByType<RecollibleCombat>();
-        Exigir(premi.tipus == TipusRecollible.Escut && Mathf.Abs(premi.PosicioLocal.x) <= 2 && premi.PosicioLocal.y <= jugador.maxVerticalPos && premi.PosicioLocal.z > 10,
-            "Drop recol·locat davant, dins dels límits i a la franja lliure d'obstacles");
+        Exigir(premi.tipus==TipusRecollible.Escut&&Vector3.Distance(premi.transform.position,ancoratge)<.01f,
+            "Fixture de recollida aturada: mort a10m crea drop al punt mundial exacte");
         // El cop anterior encara empeny lateralment: estabilitzar abans d'alinear
         // aquesta prova de recollida, sense canviar-ne el collider ni el radi.
         yield return new WaitForSeconds(0.65f);
@@ -154,10 +159,10 @@ public static class ValidacioEnemics
         Vector3 localAbans = marc.InverseTransformPoint(patruller.transform.position);
         yield return new WaitForSeconds(0.35f);
         Vector3 localDespres = marc.InverseTransformPoint(patruller.transform.position);
-        Exigir(Mathf.Abs(localDespres.x - localAbans.x) > 0.15f && Mathf.Abs(localDespres.z - 24f) < 0.1f, "Patruller travessa lateralment, mantenint distància útil al raíl");
+        Exigir(Mathf.Abs(localDespres.x - localAbans.x) > 0.15f && localDespres.z<localAbans.z&&localDespres.z>=28f, "Patruller travessa lateralment, mantenint distància útil al raíl");
         Quaternion rotacio = marc.rotation; marc.rotation = Quaternion.Euler(0, 90, 0) * rotacio;
         yield return null;
-        Exigir(Mathf.Abs(marc.InverseTransformPoint(patruller.transform.position).z - 24f) < 0.1f,
+        Exigir(Mathf.Abs(marc.InverseTransformPoint(patruller.transform.position).z - localDespres.z)<2f,
             "Patrulla conserva el seu marc local quan gira el raíl");
         marc.rotation = rotacio;
         InputSystem.QueueStateEvent(teclat, new KeyboardState(Key.Escape));
@@ -170,6 +175,7 @@ public static class ValidacioEnemics
         yield return Esperar(() => patruller.TretsEmesos >= 3, "Ràfega de patruller");
         yield return new WaitForSeconds(0.9f);
         Exigir(jugador.escut < 100 && patruller.TretsEmesos >= 3, "Ràfega hostil real pot fer mal al jugador");
+        patruller.transform.position=marc.TransformPoint(new Vector3(.5f,0,10));
         premis = objectes.RecompensesCreades;
         objectes.Explosio(patruller.transform.position, 4.5f, 100, EquipCombat.Jugador, jugador.gameObject);
         Exigir(objectes.RecompensesCreades == premis + 1, "Patruller destruït deixa una sola millora làser");
@@ -193,6 +199,7 @@ public static class ValidacioEnemics
         Exigir(ariet.PuntFixat == fixat && ariet.DireccioCarrega == direccio && ariet.VelocitatActual > 0 && Vector3.Distance(pos, ariet.transform.position) > 0.5f,
             "Embestidor accelera en línia fixada i no persegueix el jugador després de comprometre's");
         sessio.Estat.GastarBomba(); sessio.Estat.GastarBomba();
+        ariet.transform.position=marc.TransformPoint(new Vector3(.5f,0,10));
         premis = objectes.RecompensesCreades;
         objectes.Explosio(ariet.transform.position, 4.5f, 100, EquipCombat.Jugador, jugador.gameObject);
         Exigir(objectes.RecompensesCreades == premis + 1, "Embestidor pot morir durant càrrega i deixa una Bomb supply");

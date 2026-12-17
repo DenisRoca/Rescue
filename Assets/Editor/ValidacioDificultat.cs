@@ -240,7 +240,7 @@ public static class ValidacioDificultat
             else altres+=Time.unscaledDeltaTime;
             if(Tancament6G.Actiu)
             {
-                if(s.Historia.Activa&&plansCapturats.Add(s.Historia.Moment))yield return ValidacioPresentacio.Capturar("historia-"+s.Historia.Moment,1280,720,"6g");
+                if(s.Historia.Activa&&plansCapturats.Add(s.Historia.Moment))yield return ValidacioPresentacio.Capturar("historia-"+s.Historia.Moment,1280,720,Tancament6G.Etiqueta);
                 if(s.PermetControl&&Boss!=null&&Boss.Enrabiat&&!perfilBoss)
                 {perfilBoss=true;yield return PerfilTancament.Mesurar(teclat,ratoli,"boss-fase2");}
             }
@@ -249,14 +249,14 @@ public static class ValidacioDificultat
             {
                 var seq=UnityEngine.Object.FindAnyObjectByType<SequenciaRiu>();
                 foreach(float t in new[]{.145f,.245f,.355f,.475f,.665f,.895f})
-                {string foto=(Tancament6G.Actiu?"6g-":"6c-")+actual+"-"+Mathf.RoundToInt(t*1000);if(seq.Progres>=t&&fotos.Add(foto))
-                    {if(Tancament6G.Actiu)yield return ValidacioPresentacio.Capturar(foto,1280,720,"6g");else Capturar(foto);}}
+                {string foto=(Tancament6G.Actiu?Tancament6G.Etiqueta+"-":"6c-")+actual+"-"+Mathf.RoundToInt(t*1000);if(seq.Progres>=t&&fotos.Add(foto))
+                    {if(Tancament6G.Actiu)yield return ValidacioPresentacio.Capturar(foto,1280,720,Tancament6G.Etiqueta);else Capturar(foto);}}
             }
             if(actual!=escena&&s.PermetControl)
             {
                 if(escena!="")mesures.Add(new Mesura{cas=escena+" WASD x1 fins a següent entorn",joc=Time.time-iniciTram,vides=s.Estat.Vides,escut=Jugador.escut});
                 escena=actual;iniciTram=Time.time;
-                if(Tancament6G.Actiu)yield return ValidacioPresentacio.Capturar(actual,1280,720,"6g");else Capturar("6c-"+actual);
+                if(Tancament6G.Actiu)yield return ValidacioPresentacio.Capturar(actual,1280,720,Tancament6G.Etiqueta);else Capturar("6c-"+actual);
                 var cami=UnityEngine.Object.FindAnyObjectByType<CreaRiu>();var obj=Jugador.Combat.objectes;string nom=actual;float t0=Time.time;
                 if(actual!="PlanetaBoss")cami.TramAcabat+=_=>mesures.Add(new Mesura{cas=nom+" actiu fins final raíl",joc=Time.time-t0,vides=s.Estat.Vides,escut=Jugador.escut,recollides=obj.RecompensesRecollides,laserDoble=s.Estat.LaserDoble});
             }
@@ -266,7 +266,7 @@ public static class ValidacioDificultat
         {
             Tancament6G.Guardar();jugable=Tancament6G.Joc;cinema=Tancament6G.Cinema;carregues=Tancament6G.Carregues;altres=Tancament6G.Altres;
             Exigir(Tancament6G.MomentsVistos==4,"Introducció, drac, abducció i retrobament complets des del menú, sense ometre");
-            yield return ValidacioPresentacio.Capturar("victoria",1280,720,"6g");
+            yield return ValidacioPresentacio.Capturar("victoria",1280,720,Tancament6G.Etiqueta);
         }
         mesures.Add(new Mesura{cas=Tancament6G.Actiu?"Recorregut complet menú amb introducció x1":"Recorregut complet access 0 x1",joc=jugable,real=Time.realtimeSinceStartup-real,cinema=cinema,carregues=carregues,altres=altres,vides=s.Estat.Vides,escut=Jugador.escut,laserDoble=s.Estat.LaserDoble});
         Exigir(s.Estat.Checkpoint==PuntControl.Espai&&s.Estat.Vides==3,"Ruta completa vençuda a x1 amb moviment físic, sense curació o salts; només CP1/CP2");
@@ -285,7 +285,7 @@ public static class ValidacioDificultat
         if (entradaOriginal != null) InputSystem.settings = entradaOriginal;
         if (entradaProva != null) UnityEngine.Object.Destroy(entradaProva);
         Directory.CreateDirectory("output/logs");
-        File.WriteAllText(Tancament6G.Actiu?"output/logs/validacio-final-6g.json":SessionState.GetBool(Activa+".retocs",false)?"output/logs/revisio-retocs.json":SessionState.GetBool(Activa+".entitats",false)?"output/logs/inventari-6g.json":SessionState.GetBool(Activa+".boss",false)?"output/logs/validacio-boss-real.json":SessionState.GetBool(Activa+".visual",false)?"output/logs/revisio-combat.json":SessionState.GetBool(Activa+".ruta",false)?"output/logs/validacio-dificultat-ruta.json":"output/logs/validacio-dificultat.json", JsonUtility.ToJson(new Informe { correcte = correcte, unity = Application.unityVersion,
+        File.WriteAllText(Tancament6G.Actiu?"output/logs/validacio-final-"+Tancament6G.Etiqueta+".json":SessionState.GetBool(Activa+".retocs",false)?"output/logs/revisio-retocs.json":SessionState.GetBool(Activa+".entitats",false)?"output/logs/inventari-6g.json":SessionState.GetBool(Activa+".boss",false)?"output/logs/validacio-boss-real.json":SessionState.GetBool(Activa+".visual",false)?"output/logs/revisio-combat.json":SessionState.GetBool(Activa+".ruta",false)?"output/logs/validacio-dificultat-ruta.json":"output/logs/validacio-dificultat.json", JsonUtility.ToJson(new Informe { correcte = correcte, unity = Application.unityVersion,
             plataforma = Application.platform.ToString(), detall = detall, comprovacions = proves.ToArray(), incidenciesEditor = incidencies.ToArray(),mesures=mesures.ToArray(),margeMinim=margeMinim,maxEnemics=PilotMovimentReal.MaxEnemics,maxProjectils=PilotMovimentReal.MaxProjectils }, true));
         SessionState.SetBool(Activa, false);
         if (Application.isBatchMode) { SessionState.SetBool(Sortida, true); SessionState.SetInt(Sortida + ".codi", correcte ? 0 : 1); }

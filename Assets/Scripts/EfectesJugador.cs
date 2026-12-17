@@ -16,10 +16,8 @@ public sealed class EfectesJugador : MonoBehaviour
         audioEfectes.playOnAwake = false;
         audioEfectes.spatialBlend = 0f;
         audioEfectes.volume = 0.28f;
-        impacte = CrearSo("Impacte", 0.16f, 160f, 50f, 0.4f);
-        mort = CrearSo("Destruccio", 0.65f, 95f, 25f, 0.75f);
-        reentrada = CrearSo("Reentrada", 0.25f, 300f, 650f, 0f);
-        escutBaix = CrearSo("EscutBaix", 0.35f, 800, 400, 0.02f);
+        var banc=BancSoRescue.Actual;audioEfectes.volume*=banc.efectes;
+        impacte=banc.copJugador;mort=banc.mortJugador;reentrada=banc.reentrada;escutBaix=banc.escutBaix;
         GameObject obj = new GameObject("ParticulesJugador");
         obj.transform.SetParent(transform, false);
         particules = obj.AddComponent<ParticleSystem>();
@@ -34,9 +32,9 @@ public sealed class EfectesJugador : MonoBehaviour
         main.maxParticles = 90;
         main.startColor = new ParticleSystem.MinMaxGradient(EstilInterficie.Cian, Color.white);
         motor = gameObject.AddComponent<AudioSource>(); motor.playOnAwake = false; motor.loop = true; motor.volume = .025f;
-        const int hz=22050;var dades=new float[hz];
-        for(int i=0;i<hz;i++){float t=i/(float)hz;dades[i]=.4f*Mathf.Sin(t*2*Mathf.PI*80)+.15f*Mathf.Sin(t*2*Mathf.PI*160);}
-        soMotor=AudioClip.Create("Propulsio",hz,1,hz,false);soMotor.SetData(dades,0);motor.clip=soMotor;motor.Play();
+        var tram=FindAnyObjectByType<TramNivell>();
+        soMotor=tram!=null&&tram.entorn==EntornNivell.Cel?banc.motorCel:tram!=null&&(tram.entorn==EntornNivell.Espai||tram.entorn==EntornNivell.Planeta)?banc.motorEspai:banc.motorRiu;
+        motor.clip=soMotor;motor.Play();
         var emission = particules.emission;
         emission.enabled = false;
         var shape = particules.shape;
@@ -49,7 +47,7 @@ public sealed class EfectesJugador : MonoBehaviour
     public void AvisEscut() { if(Time.time>=properAvis){properAvis=Time.time+2;audioEfectes.PlayOneShot(escutBaix,.5f);} }
     private void Update()
     {
-        if(motor!=null) motor.volume=SessioPartida.Instancia.PermetControl?.025f:0;
+        if(motor!=null) motor.volume=SessioPartida.Instancia.PermetControl?BancSoRescue.Actual.motors:0;
     }
     private void Emetre(int quantitat)
     {
@@ -58,31 +56,5 @@ public sealed class EfectesJugador : MonoBehaviour
         particules.Play();
         particules.Emit(quantitat);
     }
-    public static AudioClip CrearSo(string nom, float durada, float freqInicial, float freqFinal, float soroll)
-    {
-        const int frequencia = 22050;
-        float[] dades = new float[Mathf.CeilToInt(durada * frequencia)];
-        float fase = 0f;
-        uint llavor = 1234567;
-        for (int i = 0; i < dades.Length; ++i)
-        {
-            float t = i / (float)dades.Length;
-            fase += 2f * Mathf.PI * Mathf.Lerp(freqInicial, freqFinal, t) / frequencia;
-            llavor = unchecked(llavor * 1664525u + 1013904223u);
-            float aleatori = (llavor & 65535) / 32767.5f - 1f;
-            float envolupant = Mathf.Min(1f, t * 80f) * (1f - t) * (1f - t);
-            dades[i] = (Mathf.Sin(fase) * (1f - soroll) + aleatori * soroll) * envolupant * 0.7f;
-        }
-        AudioClip clip = AudioClip.Create(nom, dades.Length, 1, frequencia, false);
-        clip.SetData(dades, 0);
-        return clip;
-    }
-    private void OnDestroy()
-    {
-        if (soMotor != null) Destroy(soMotor);
-        if (impacte != null) Destroy(impacte);
-        if (mort != null) Destroy(mort);
-        if (reentrada != null) Destroy(reentrada);
-        if (escutBaix != null) Destroy(escutBaix);
-    }
+
 }

@@ -9,6 +9,8 @@ using UnityEngine;
 public static class Tancament6G
 {
     const string Clau="Rescue.Final6G";
+    public static bool Nou=>SessionState.GetBool("Rescue.Final6H",false);
+    public static string Etiqueta=>Nou?"6h":"6g";
     public static bool Actiu=>SessionState.GetBool(Clau,false);
     public static float Joc,Cinema,Carregues,Altres;
     static readonly Dictionary<MomentHistoria,float> moments=new Dictionary<MomentHistoria,float>();
@@ -16,6 +18,8 @@ public static class Tancament6G
     [Serializable]class Moment{public string nom;public float segons;}
     [Serializable]class Informe{public string modalitat;public float joc,cinema,carregues,altres;public Moment[] moments;}
     static Tancament6G(){EditorApplication.update+=Mostrejar;}
+    public static void MostraBoss6H(){SessionState.SetBool("Rescue.Final6H",true);SessionState.SetBool("Rescue.AudioBoss6H",true);ValidacioDificultat.ComencarBoss();}
+    public static void Comencar6H(){SessionState.SetBool("Rescue.Final6H",true);Comencar();}
     public static void Comencar(){SessionState.SetBool(Clau,true);ValidacioDificultat.ComencarTancament();}
     public static void IniciarRellotge(){Joc=Cinema=Carregues=Altres=0;moments.Clear();mesurar=true;}
     static void Mostrejar()
@@ -35,7 +39,7 @@ public static class Tancament6G
     public static void Guardar()
     {
         mesurar=false;var l=new List<Moment>();foreach(var m in moments)l.Add(new Moment{nom=m.Key.ToString(),segons=m.Value});
-        Directory.CreateDirectory("output/logs");File.WriteAllText("output/logs/rellotge-6g.json",JsonUtility.ToJson(new Informe{
+        Directory.CreateDirectory("output/logs");File.WriteAllText("output/logs/rellotge-"+Etiqueta+".json",JsonUtility.ToJson(new Informe{
             modalitat="Ruta des del botó de menú amb introducció completa, WASD x1 i apuntat ideal; comptador cada frame independent de captures",joc=Joc,cinema=Cinema,carregues=Carregues,altres=Altres,moments=l.ToArray()},true));
     }
     public static int MomentsVistos=>moments.Count;

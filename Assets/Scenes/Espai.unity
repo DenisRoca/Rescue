@@ -1515,98 +1515,124 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SequenciaRiu
   versioTrobades: 2
+  versio6H: 5
   riu: {fileID: 631860205}
   objectes: {fileID: 1769178480}
   onades:
   - progres: 0.04
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 2, y: 0.7}
-    missatge: "SECTOR 3 \xB7 \xDALTIMA PERSECUCI\xD3"
+    missatge: 
   - progres: 0.12
-    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
-    posicio: {x: -1.8, y: 0.3}
+    prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
+    distanciaAparicio: 190
+    posicio: {x: 1.8, y: 0.4}
     missatge: 
   - progres: 0.175
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 2, y: -0.7}
     missatge: 
   - progres: 0.22
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -2, y: 0.8}
     missatge: 
   - progres: 0.22
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 2, y: -0.5}
     missatge: 
   - progres: 0.275
-    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -1.8, y: 0.5}
     missatge: 
   - progres: 0.33
-    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 1.8, y: -0.2}
     missatge: 
   - progres: 0.33
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -2, y: 0.7}
     missatge: 
   - progres: 0.385
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -1.8, y: 0.6}
     missatge: 
   - progres: 0.44
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 2, y: -0.8}
     missatge: 
   - progres: 0.44
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -2, y: 0.8}
-    missatge: "C\xC0RREGUES \xB7 MOU-TE AMB L'AV\xCDS"
+    missatge: 
   - progres: 0.505
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -2, y: -0.5}
     missatge: 
   - progres: 0.57
-    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -1.8, y: 0.3}
-    missatge: RECUPERA ESCUT ABANS DE L'OVNI
+    missatge: 
   - progres: 0.57
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 2, y: 0.4}
     missatge: 
   - progres: 0.635
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 1.8, y: 0.5}
     missatge: 
   - progres: 0.69
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -2, y: -0.6}
     missatge: 
   - progres: 0.745
-    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -1.8, y: 0.4}
     missatge: 
   - progres: 0.79
-    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
+    prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 1.8, y: 0.3}
     missatge: 
   - progres: 0.835
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -2, y: 0.7}
     missatge: 
   - progres: 0.88
     prefab: {fileID: 6402512723500113369, guid: 898ea004a0cf949b2bde58d1964ebfc7, type: 3}
+    distanciaAparicio: 0
     posicio: {x: -1.8, y: 0}
     missatge: 
   - progres: 0.88
     prefab: {fileID: 3545272160833875050, guid: 66c3aca00a7484d56b8f17ec62234610, type: 3}
+    distanciaAparicio: 0
     posicio: {x: 2, y: 0.8}
     missatge: 
   - progres: 0.945
-    prefab: {fileID: 280084470662637621, guid: 89a791b5ae4584be292e60515a246e5e, type: 3}
-    posicio: {x: 1.8, y: -0.3}
+    prefab: {fileID: 3190662410522460584, guid: dff3bd10871514677b76244885bf8939, type: 3}
+    distanciaAparicio: 165
+    posicio: {x: -1.8, y: 0.4}
     missatge: 
   decoracions: []
+  distanciaTorreta: 140
+  distanciaPatrulla: 65
+  distanciaAriet: 70
 --- !u!4 &1297989096
 Transform:
   m_ObjectHideFlags: 0

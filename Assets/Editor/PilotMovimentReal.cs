@@ -46,7 +46,7 @@ public static class PilotMovimentReal
         }
         else if(Recollir)
         {
-            var p=Object.FindObjectsByType<RecollibleCombat>().Where(p=>!p.Recollit&&p.PosicioLocal.z>-.5f).OrderBy(p=>p.PosicioLocal.z).FirstOrDefault();
+            var p=Object.FindObjectsByType<RecollibleCombat>().Where(p=>!p.Recollit&&p.PosicioLocal.z>-.5f&&p.PosicioLocal.z<24).OrderBy(p=>p.PosicioLocal.z).FirstOrDefault();
             if(p!=null)preferida=new Vector2(p.PosicioLocal.x,p.PosicioLocal.y);
         }
         Vector2 desti=preferida;

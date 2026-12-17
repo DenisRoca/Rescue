@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28949812441846ef9163c5c816fd00e1, type: 3}
+  m_Name: BancSoRescue
+  m_EditorClassIdentifier: Assembly-CSharp::BancSoRescue
+  combat:
+  - {fileID: 8300000, guid: 0a518a9baa7734e87a933782df70c756, type: 3}
+  - {fileID: 8300000, guid: b367455da6e6d48de8f5619ea8084692, type: 3}
+  - {fileID: 8300000, guid: 28b9686ce7c284340a53b4dcbe0a67fc, type: 3}
+  - {fileID: 8300000, guid: 94ce39f000e6f404ca3db74f247b4a56, type: 3}
+  - {fileID: 8300000, guid: a9c2d3a91568948e78ffb372a738f980, type: 3}
+  - {fileID: 8300000, guid: 6537bbc6d247a4d0f999bcb5eadb6d13, type: 3}
+  - {fileID: 8300000, guid: 57226088454b949e0b3b978f9d157ac9, type: 3}
+  - {fileID: 8300000, guid: 5053665aa0698463cb799fb24c07fcad, type: 3}
+  - {fileID: 8300000, guid: 4e941e742859249108295473df57d25c, type: 3}
+  - {fileID: 8300000, guid: cb6e7875cd9cb4b7da0e985bf6d6ef56, type: 3}
+  - {fileID: 8300000, guid: 160cee04fddbc47298368b052813587c, type: 3}
+  - {fileID: 8300000, guid: d02aec172c89543659353be1262f7a18, type: 3}
+  - {fileID: 8300000, guid: 91919ad95abc74df99eeb4e378fe4a0a, type: 3}
+  - {fileID: 8300000, guid: 9427b05f639c24ffd8b534ffd85451d6, type: 3}
+  - {fileID: 8300000, guid: a742137eb560e4a55a9b38aa1be9199c, type: 3}
+  - {fileID: 8300000, guid: ffe6303c72a1e4646a2de58e08a2acf7, type: 3}
+  - {fileID: 8300000, guid: dc09efd62ab13435b82daff3c1d173f3, type: 3}
+  - {fileID: 8300000, guid: b4fdc5853f9c3420b945fdb896a2e32a, type: 3}
+  historia:
+  - {fileID: 8300000, guid: 0b9e97f9537734092953d765a6e8a2d7, type: 3}
+  - {fileID: 8300000, guid: ca3e78809d5e0489da2cadafdc077bde, type: 3}
+  - {fileID: 8300000, guid: f03b481acfcf74aaaab5091e42bca27f, type: 3}
+  - {fileID: 8300000, guid: 7b2e85f557ca041d892369f86adb5339, type: 3}
+  - {fileID: 8300000, guid: 62650d6b185b44e30a3dd007de818132, type: 3}
+  - {fileID: 8300000, guid: 2455984cd959d4dd88daa7a647bccd9c, type: 3}
+  - {fileID: 8300000, guid: e2124332be68b419c82e9a52cdf2920d, type: 3}
+  - {fileID: 8300000, guid: 5c4ba33fd8e81477790e68936516b2d9, type: 3}
+  - {fileID: 8300000, guid: 0ee5d0f0bef3b40a0a73014df69fbdf8, type: 3}
+  - {fileID: 8300000, guid: a035c899953cd4b628e79bae40239b5a, type: 3}
+  copJugador: {fileID: 8300000, guid: 44624837dbc7a4a71bd5521f9e4988fb, type: 3}
+  mortJugador: {fileID: 8300000, guid: d2040d3ad956e4a92868b2e1ccc72497, type: 3}
+  reentrada: {fileID: 8300000, guid: ca480efe9b7b84a50ba5d2915d5131db, type: 3}
+  escutBaix: {fileID: 8300000, guid: defcee5c102ef4f44953713a88eb73e7, type: 3}
+  seleccio: {fileID: 8300000, guid: 6e67c0853ee5c47669fdc8c8515c77c8, type: 3}
+  confirmar: {fileID: 8300000, guid: 8a391df1f4fd34b6baf736c6b0489103, type: 3}
+  victoria: {fileID: 8300000, guid: ae8f477ae971041eb9f869cea5d6bc6d, type: 3}
+  derrota: {fileID: 8300000, guid: 037d771225cb74cc29f9a89364210f7e, type: 3}
+  motorRiu: {fileID: 8300000, guid: 776bb1ded0a444ea1b02f8888d0c845d, type: 3}
+  motorCel: {fileID: 8300000, guid: 4323fb9db9a114f64a2d77551a7e348a, type: 3}
+  motorEspai: {fileID: 8300000, guid: d2215f213d3a24d309938788db081181, type: 3}
+  musica: 0.85
+  efectes: 0.7
+  interficie: 0.65
+  motors: 0.045

@@ -151,7 +151,7 @@ public sealed class InterficiePartida : MonoBehaviour
         missatge.SetActive(Time.time<avisFins);
         bool practica=j.gameObject.scene.name=="PracticaCombat";
         string consell=practica?"PRÀCTICA · T: doble / R: bombes / H: dany / Maj+H: letal":s.PermetControl&&Time.time-entrada<2?"WASD · moure   /   Ratolí · apuntar   /   Clic · làser":"";
-        if(practica&&(Time.time-entrada)%8>=4)consell="BOMBA · clic dret: explosió d'àrea contra grups / R: reposar";
+        if(practica&&(Time.time-entrada)%8>=4)consell="BOMBA · contacte o 120 m: explosió d’àrea / R: reposar";
         if(ajuda.text!=consell)ajuda.text=consell;
         if(s.Estat.Fase==FasePartida.Morint)ajuda.text="NAU DESTRUÏDA · REENTRANT AL CHECKPOINT";
     }
