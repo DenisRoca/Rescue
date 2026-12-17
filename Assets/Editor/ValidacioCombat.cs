@@ -193,14 +193,14 @@ public static class ValidacioCombat
                     explosions = objectes.BombesExplotades; Mouse(false, true); Seguent(6, 0.8); break;
                 case 6:
                     Exigir(sessio.Estat.Bombes == 1 && objectes.BombesExplotades == explosions + 1,
-                        "Bomba real arriba a la retícula, explota i consumeix una unitat");
+                        "Bomba real toca una diana, explota i consumeix una unitat");
                     Exigir(UnityEngine.Object.FindAnyObjectByType<PracticaCombat>().Dianes.All(d => d == null), "Explosió de radi afecta les dianes de la galeria");
                     Seguent(7, 0.3); break;
                 case 7:
                     Exigir(sessio.Estat.Bombes == 1, "Mantenir botó dret no consumeix una bomba per frame");
                     Mouse(); Seguent(8, 0.1); break;
                 case 8:
-                    Mouse(false, true); Seguent(9, 0.8); break;
+                    Mouse(false, true); Seguent(9, 2.2); break;
                 case 9:
                     Exigir(sessio.Estat.Bombes == 0 && objectes.BombesExplotades == explosions + 2, "Segona pulsació consumeix l'última bomba");
                     Mouse(); Seguent(10, 0.1); break;

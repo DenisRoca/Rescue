@@ -5,6 +5,7 @@ public sealed class ProjectilCombat : MonoBehaviour
 {
     [Min(0.01f)] public float radi = 0.06f;
     [Min(0.1f)] public float duradaMaxima = 2.2f;
+    [Min(30)] public float abastBomba=120;
     public EquipCombat Equip => equip;
     public Vector3 VelocitatMundial => direccio * velocitat;
     private ObjectesCombat espai;
@@ -20,8 +21,8 @@ public sealed class ProjectilCombat : MonoBehaviour
         espai = objectes; equip = bandol; emissor = autor; dany = quantitat;
         Vector3 delta = desti - transform.position;
         direccio = delta.normalized; velocitat = Mathf.Max(1f, rapidesa);
-        radiExplosio = explosio; distanciaRestant = explosio > 0 ? delta.magnitude : float.PositiveInfinity;
-        final = Time.time + duradaMaxima;
+        radiExplosio = explosio; distanciaRestant = explosio > 0 ? abastBomba : float.PositiveInfinity;
+        final = Time.time + (explosio>0?Mathf.Max(duradaMaxima,abastBomba/velocitat+.1f):duradaMaxima);
     }
     private bool Ignorar(Collider col)
     {

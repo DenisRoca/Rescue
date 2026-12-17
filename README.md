@@ -25,7 +25,7 @@ El riu es genera en executar el joc. També es pot obrir Riu directament en Play
 
 Hi ha tres vides i escut màxim de 100. Morir consumeix una vida, torna a l'últim checkpoint (inici, cel o espai), restaura l'escut i dues bombes, i elimina el làser doble. Morir al planeta torna a espai; no hi ha un tercer checkpoint. Els canvis normals de vehicle conserven escut, vides, bombes i millora. Màxim de cinc bombes. A la pràctica, T activa la millora, R reposa bombes, H prova dany i Maj+H prova dany letal; aquestes tecles no estan actives al recorregut normal.
 
-Riu té 12 aparicions en 9 grups, cel 16 en 10 grups i espai 14 en 9 grups, amb torreta, patruller i embestidor. Destruir-los deixa, respectivament, un anell d'escut (+35 fins al màxim), làser doble i una bomba. Les recompenses s’apropen pel pla del raïl durant vuit segons i busquen una franja accessible lliure d’obstacles. Cel i espai reutilitzen els patrons i inclouen obstacles amb pas lateral o superior; els elements de fons no tenen collider. Els ponts tenen pas lateral i es trenquen; les roques baixes exigeixen pujar i es mantenen senceres.
+La campanya té 19/25/22 enemics a riu/cel/espai. Destruir torreta, patruller i embestidor deixa respectivament escut (+35 fins100), làser doble i bomba (+1 fins5). El premi neix al punt mundial de mort, segueix la spline i deriva cap a una zona accessible; cal tocar-lo físicament. Si el pas està bloquejat espera i es retira si no es resol, sense travessar parets. Els ponts es trenquen i tenen pas lateral; els marcs resistents tenen un forat real per creuar amb WASD.
 
 Les cinemàtiques duren 29,5 s en conjunt i no es repeteix la introducció en morir. Els accessos entren directament al joc, sense introducció.
 
@@ -38,6 +38,8 @@ El rastre segueix la spline i entra/surt de manera contínua; al riu apareix due
 Els marcs tenen una obertura real de 3,2×2,4 m, barres de 0,45 m i gruix de 0,65 m. Busca el centre amb WASD; les barres i el contorn marquen el pas, sense panell invisible. El contacte de cos/ales causa com a màxim 15 una vegada per passada. Els atacs enemics s'ajornen quan el marc és pròxim. El pont continua sent una altra esquiva. Si un subministrament troba el camí bloquejat, espera de manera visible en el món i reprèn el trajecte sense saltar cap a la nau; no es recull automàticament.
 
 L'escut és un mòdul amb carcassa, bobina i nucli verd; el làser doble té dos emissors, acumulador i dissipadors; la bomba té carcassa de torpede, anells, aletes i nucli ambre. Els colors i les etiquetes n'indiquen el recurs; el radi i les regles de recollida es conserven.
+
+Les torretes apareixen a140–210 m segons la velocitat i les oclusions del tram i queden ancorades al món. Patrullers i ariets entren des de65/70 m seguint posició i orientació futures de la spline; s'acosten progressivament a la zona de combat. `SequenciaRiu` exposa les tres distàncies. Cel i espai fan servir plataformes defensives amb propulsors i collider compacte; el riu conserva el suport terrestre. No es canvien càmeres ni punts de vida per donar anticipació.
 
 ## Combat final
 
@@ -52,6 +54,12 @@ Els actors articulats d’`Assets/Historia` es reutilitzen a les cinemàtiques, 
 `GuioHistoria.asset` defineix durades, enquadraments, textos i senyals de so: moll 7,5 s, drac 7,5 s, abducció 6,5 s i retrobament 8 s (29,5 s totals). La derrota del boss afegeix 0,65 s d’avaria abans del rescat. Els punts i intervals d’acció s’editen al prefab `Assets/Resources/HistoriaRescue.prefab`. `PlaHistoria` dirigeix les seqüències; `SessioPartida` decideix càrregues, cancel·lació i victòria.
 
 `tools/unity_mac.sh prepare-history` integra només recursos narratius absents i les connexions necessàries. Conserva els actors, el guió, l’art dels nivells i les edicions existents. No cal preparar res per jugar o compilar. `check-history` valida referències i persistència; `review-history` exporta fotogrames dels quatre moments a `output/captures/6b-frames`, amb poses en 16:9/16:10. Aquesta revisió de càmera no inclou Canvas ni àudio i no substitueix jugar.
+
+## Revisió 6H · 17 de desembre
+
+Candidat `7a93c7117298` a `output/candidato-6h/manifest.json`: Mac universal i Windows x64 construïts amb el mateix contingut. [Verificació 6H](docs/VERIFICACION_6H_MAC.json):89 casos específics,21 torretes amb 3,32–5,98 s continus atacables, regressions i ruta des de menú amb WASD ×1 (316,03 s actius; apuntat ideal). Els informes antics següents són històrics. No cal preparar res per jugar; `prepare-6h` només migra si falta la versió. `check-6h`, `measure-6h` i `playtest-6h` reprodueixen les comprovacions amb l'Editor tancat.
+
+Abans de donar-lo per revisat: escoltar `output/6h/audio/catalogo.wav` i les mostres de gameplay/història/boss; provar primera T, mort llunyana/premi i bomba lliure/pared/marc en Windows amb tota la carpeta. L'escolta no s'ha pogut acreditar per manca d'entrada d'àudio del model. Memòria/demo/paquet segueixen als blocs 7/8.
 
 ## Desenvolupament i proves
 
@@ -77,7 +85,7 @@ tools/unity_mac.sh check-history
 python3 tools/verifica_base.py
 ```
 
-Verificació en Unity 6000.5.0f1 a Mac: 32 comprovacions integrades de presentació, 18 de retocs i quatre de persistència; 23 de trobades, 67 d’enemics/recorregut (6F), 43 de combat, 51 d’art, 18 d’actors/guió, 74 de nivell/checkpoints, 46 de boss (6E), 46 d’història i vuit estàtiques superades. El recorregut 6D amb WASD a ×1 acaba sense morts en 316,02 s actius, amb apuntat ideal; derrota per perills i reinici també comprovats. Els 390 recursos previs d’art/narrativa/models conserven el mateix contingut. Captures amb Canvas a 720p, 1080p i 16:10 a `output/captures/6d`, fetes amb càmera/RenderTexture, no finestra nativa.
+Resultats històrics anteriors a 6H en Unity 6000.5.0f1 a Mac: 32 comprovacions integrades de presentació, 18 de retocs i quatre de persistència; 23 de trobades, 67 d’enemics/recorregut (6F), 43 de combat, 51 d’art, 18 d’actors/guió, 74 de nivell/checkpoints, 46 de boss (6E), 46 d’història i vuit estàtiques superades. El recorregut 6D amb WASD a ×1 acaba sense morts en 316,02 s actius, amb apuntat ideal; derrota per perills i reinici també comprovats. Els 390 recursos previs d’art/narrativa/models conserven el mateix contingut. Captures amb Canvas a 720p, 1080p i 16:10 a `output/captures/6d`, fetes amb càmera/RenderTexture, no finestra nativa.
 
 6E substitueix les parets del boss pel feix avisat: 46 casos físics/cicle superats. Bàsic sense bombes amb WASD a ×1: 71,57 s fins a mort del boss, tres vides i 100 d'escut; marge vertical conservador mínim 0,41 m en ambdues fases. Ruta completa amb millora recollida: 316,11 s actius. Clip amb Canvas a `output/clips/6e-boss-basico-hud-sin-audio.mp4`, mostrejat aproximadament a 6/s i sense àudio; apuntat ideal, no partida humana. `tools/unity_mac.sh prepare-beam` migra només l'atac/ajuda si falta; no cal executar-lo per jugar.
 
@@ -85,7 +93,7 @@ Registre històric 6F: ruta amb WASD a ×1, 316,05 s actius, tres vides i 100 d'
 
 La verificació 6C usa WASD/Input System a ×1, sense assignar posicions, curar o alterar salut. El boss bàsic sense bombes cau en 70,73 s des de l’entrada; la ruta completa des de l’accés 0 acaba sense morts en 315,21 s actius, amb millora recollida. Idealitza l’apuntat i coneix les amenaces: no és una partida humana. Les sondes sense disparar a esquerra alta/centre/dreta baixa perden una vida en 37,15/37,15/36,50 s. El fixture antic del boss amb posició assignada i rellotge ×4 es conserva separat com a regressió d’integració.
 
-La bomba és una explosió d’àrea: 80 de dany en radi 4,5 m, útil contra enemics agrupats; clic dret i una unitat per pulsació. Una explosió que causa dany real confirma la retícula. La pràctica permet comprovar-ho contra tres dianes.
+La bomba vola en la direcció del ratolí i explota al primer contacte vàlid o als120 m de recorregut lliure: 80 de dany en radi4,5 m, útil contra grups; clic dret i una unitat per pulsació. Una paret pròxima també la detona. Una explosió que causa dany real confirma la retícula. La pràctica permet comprovar-ho contra tres dianes.
 
 La guia enemiga surt del canó ja orientat, segueix la direcció d’intercepció i continua fins darrere el pla del jugador, amb extrem desvanit i anell emissor petit. És un avís; el dany el causa el projectil o la càrrega. Material transparent compartit, sense instàncies per fotograma.
 
@@ -131,8 +139,10 @@ Els preparadors històrics de combat, enemics, nivell i boss estan protegits: re
 
 Es conserven els models i recursos del projecte original. El MP3 existent s'ha recuperat del commit inicial amb el mateix GUID; la pista s’acredita com [«Mesmerizing Galaxy» de Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN2300011), amb llicència [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les llicències i els avisos dels paquets es conserven als seus fitxers.
 
+Els39 efectes WAV d'`Assets/Audio/RescueSFX` són síntesi pròpia del projecte, sense mostres externes; `tools/genera_sons.py` permet reproduir-los. Combinen cos tonal/FM, parcials de metall, soroll filtrat i envolupants, amb motors diferents per vehicle. `Assets/Resources/BancSoRescue.asset` centralitza clips i nivells de música, efectes, UI i motors; les fonts continuen pertanyent als sistemes existents (sis veus de combat). Es conserven música, atribució i llicència anteriors. Catàleg i mostra real 32 s a `output/6h/audio`; la mesura de pics no acredita escolta humana.
+
 Referències tècniques: [Splines 2.8](https://docs.unity3d.com/Packages/com.unity.splines@2.8/api/UnityEngine.Splines.SplineAnimate.html), [Input System 1.19](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/Actions.html) i [Physics.SphereCastAll](https://docs.unity.com/en-us/engine/6000.5/script-reference/unityengine/physics/spherecastall).
 
-Retocs posteriors a 6G: `prepare-refinements` integra només guia, bomba i ajuda amb marcadors de conservació; no cal executar-lo per jugar. `review-refinements` captura els prefabs canònics i comprova origen/direcció/continuïtat de guia. Informe actual: `docs/VERIFICACION_RETOCS_MAC.json`. 44 proves de combat, 70 d’enemics, 6 de guia i regressions de nivell/boss/UI superades; revisió humana/Windows d’aquest candidat pendent.
+Retocs posteriors a 6G: `prepare-refinements` integra només guia, bomba i ajuda amb marcadors de conservació; no cal executar-lo per jugar. `review-refinements` captura els prefabs canònics i comprova origen/direcció/continuïtat de guia. Informe històric anterior a main7ccc47a/6H: `docs/VERIFICACION_RETOCS_MAC.json`. 44 proves de combat, 70 d’enemics, 6 de guia i regressions de nivell/boss/UI superades; revisió humana/Windows d’aquest candidat pendent.
 
-Revisió nativa actual Mac per CUA: menú, Riu, dany/reaparició, pausa, navegació amb teclat, pràctica i consum de bomba observats. L’eina d’àudio rebutja la gravació per manca de suport del model; escolta i Windows actual pendents. No es declara victòria completa nativa ni perfil de FPS.
+Revisió nativa històrica del candidat de retocs per CUA: menú, Riu, dany/reaparició, pausa, navegació amb teclat, pràctica i consum de bomba observats. L’eina d’àudio rebutja la gravació per manca de suport del model; escolta i Windows actual pendents. No es declara victòria completa nativa ni perfil de FPS.

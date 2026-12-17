@@ -38,7 +38,7 @@ public static class ValidacioTrobades
             Exigir(Vector3.Distance(Enemic.PredirIntercepcio(new Vector3(0,0,60),Vector3.zero,new Vector3(0,0,20),40),new Vector3(0,0,20))<.001f,"Intercepció té en compte l'avanç del raíl sense modificar el punt lateral fixat");
             Exigir(Enemic.PredirIntercepcio(new Vector3(0,0,60),new Vector3(2,1,0),Vector3.zero,40)==new Vector3(2,1,0),"Raíl aturat conserva exactament l'objectiu del pla de control");
             string abans=Empremta();PrepararTrobades.Executar();PrepararPersecucio.Executar();PrepararRetocs.Executar();PrepararTrobades.Executar();PrepararPersecucio.Executar();PrepararRetocs.Executar();Exigir(abans==Empremta(),"Preparacions de trobades, persecució i retocs repetides conserven assets i escenes instal·lats");
-            ProvarEdicio();Escriure(true,"Contingut, responsables visuals i persistència verificats");
+            ProvarEdicio();Provar6H();Escriure(true,"Contingut, responsables visuals i persistència verificats");
         }
         catch(Exception e){Escriure(false,e.ToString());throw;}
         finally{if(setup.Any(s=>s.isLoaded&&s.isActive))EditorSceneManager.RestoreSceneManagerSetup(setup);else EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");}
@@ -66,11 +66,30 @@ public static class ValidacioTrobades
             for(int i=0;i<paths.Length;i++){File.WriteAllBytes(paths[i],bytes[i]);AssetDatabase.ImportAsset(paths[i],ImportAssetOptions.ForceUpdate);}
         }
     }
+    private static void Provar6H()
+    {
+        string[] paths={"Assets/Nivell/TorretaCel.prefab","Assets/Resources/BancSoRescue.asset"};var bytes=paths.Select(File.ReadAllBytes).ToArray();
+        try
+        {
+            var root=PrefabUtility.LoadPrefabContents(paths[0]);
+            try{root.GetComponent<Enemic>().visual.localPosition+=Vector3.up*.01f;PrefabUtility.SaveAsPrefabAsset(root,paths[0]);}
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+            var banc=AssetDatabase.LoadAssetAtPath<BancSoRescue>(paths[1]);banc.efectes+=.01f;EditorUtility.SetDirty(banc);AssetDatabase.SaveAssets();
+            string editat=Empremta();Preparar6H.Executar();Preparar6H.Executar();
+            Exigir(editat==Empremta(),"6H repetit conserva edicions manuals de variant i banc sonor sense duplicar recursos");
+        }
+        finally
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
+            for(int i=0;i<paths.Length;i++){File.WriteAllBytes(paths[i],bytes[i]);AssetDatabase.ImportAsset(paths[i],ImportAssetOptions.ForceUpdate);}
+        }
+    }
+
     private static string Empremta()
     {
         using(var sha=SHA256.Create())
         {
-            foreach(string path in new[]{"Assets/ArtRescue","Assets/Historia","Assets/Resources","Assets/Boss","Assets/Enemics","Assets/Scenes"}.SelectMany(c=>Directory.GetFiles(c,"*",SearchOption.AllDirectories)).OrderBy(p=>p))
+            foreach(string path in new[]{"Assets/Audio/RescueSFX","Assets/Nivell","Assets/ArtRescue","Assets/Historia","Assets/Resources","Assets/Boss","Assets/Enemics","Assets/Scenes"}.SelectMany(c=>Directory.GetFiles(c,"*",SearchOption.AllDirectories)).OrderBy(p=>p))
             {byte[] bytes=File.ReadAllBytes(path);sha.TransformBlock(bytes,0,bytes.Length,bytes,0);}
             sha.TransformFinalBlock(Array.Empty<byte>(),0,0);return BitConverter.ToString(sha.Hash);
         }

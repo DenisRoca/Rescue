@@ -74,21 +74,22 @@ public static class ProvesPersecucio
         }
         foreach(var p in new[]{new Vector2(-1.9f,1.05f),new Vector2(1.9f,1.05f),new Vector2(0,1.05f),new Vector2(-1.9f,-.8f),new Vector2(1.9f,-.8f)})Bloc(new Vector3(p.x,p.y,6),new Vector3(.35f,.3f,1));
         var supply=AssetDatabase.LoadAssetAtPath<RecollibleCombat>("Assets/Enemics/SupplyRing.prefab");
-        var premi=seq.objectes.CrearRecompensa(supply,marc,marc.TransformPoint(new Vector3(0,1.05f,0)));
+        var premi=seq.objectes.CrearRecompensa(supply,marc,marc.TransformPoint(new Vector3(0,1.05f,10)));
+        yield return new WaitForSeconds(.65f);
         exigir(premi.PosicioLocal.y<.5f&&!premi.EsperantPas,"Cinc candidats antics bloquejats: es troba un corredor nou real");
         PilotMovimentReal.PosicioFixada=new Vector2(premi.PosicioLocal.x,premi.PosicioLocal.y);
         float fi=Time.time+8;while(premi!=null&&!premi.Recollit&&Time.time<fi){PilotMovimentReal.Actualitzar(teclat,ratoli);yield return null;}
         exigir(premi!=null&&premi.Recollit,"Premi del corredor alternatiu recollit físicament amb WASD");
         Object.Destroy(blocs);seq.objectes.Netejar();yield return null;
         blocs=new GameObject("PasTotalmentBloquejat");Bloc(new Vector3(0,0,6),new Vector3(8,6,1));Physics.SyncTransforms();
-        premi=seq.objectes.CrearRecompensa(supply,marc,j.transform.position);Vector3 abans=premi.transform.position;int recollides=seq.objectes.RecompensesRecollides;
+        premi=seq.objectes.CrearRecompensa(supply,marc,marc.TransformPoint(new Vector3(0,0,10)));Vector3 abans=premi.transform.position;int recollides=seq.objectes.RecompensesRecollides;
         yield return new WaitForSeconds(.3f);
         exigir(premi.EsperantPas&&Vector3.Distance(abans,premi.transform.position)<.001f&&!premi.Recollit&&seq.objectes.RecompensesRecollides==recollides,"Bloqueig complet: espera visible al món, sense travessar paret ni regalar recurs");
         Object.Destroy(blocs);fi=Time.time+8;
         while(premi!=null&&!premi.Recollit&&Time.time<fi){PilotMovimentReal.Actualitzar(teclat,ratoli);yield return null;}
         exigir(premi!=null&&premi.Recollit,"Aproximació ajornada reprèn trajecte i es recull una vegada en alliberar el pas");
         seq.objectes.Netejar();yield return null;
-        premi=seq.objectes.CrearRecompensa(supply,marc,j.transform.position);
+        premi=seq.objectes.CrearRecompensa(supply,marc,marc.TransformPoint(new Vector3(0,0,10)));
         while(premi!=null&&premi.PosicioLocal.z>3){PilotMovimentReal.Actualitzar(teclat,ratoli);yield return null;}
         blocs=new GameObject("BloqueigTarda");Bloc(new Vector3(0,0,2),new Vector3(8,6,1));
         yield return new WaitForSeconds(.3f);abans=premi.transform.position;yield return new WaitForSeconds(.2f);
@@ -110,8 +111,8 @@ public static class ProvesPersecucio
         }
         exigir(tVist&&pVist&&eVist,"Mostra natural de 32 s amb error de ratolí: torreta/patrulla disparen i ariet carrega");
         var recursos=s.JugadorActual.Combat.objectes;
-        exigir(s.Estat.Vides>=2&&segonsBasic>10&&recursos.RecompensesRecollides<recursos.RecompensesCreades,
-            "Mostra amb error: "+segonsBasic.ToString("F2")+" s bàsics, vides="+s.Estat.Vides+", premis="+recursos.RecompensesRecollides+"/"+recursos.RecompensesCreades+"; sense perseguir tots els subministraments (pot recollir-ne en passar-hi)");
+        exigir(s.Estat.Vides>=2&&segonsBasic>10&&!PilotMovimentReal.Recollir&&recursos.RecompensesRecollides<=recursos.RecompensesCreades,
+            "Mostra amb error: "+segonsBasic.ToString("F2")+" s bàsics, vides="+s.Estat.Vides+", premis="+recursos.RecompensesRecollides+"/"+recursos.RecompensesCreades+"; sense perseguir subministraments (es poden recollir incidentalment en passar-hi)");
         PilotMovimentReal.ErrorApuntatPixels=0;PilotMovimentReal.Recollir=true;
         s.TornarAlMenu();yield return Esperar(()=>!s.Carregant&&s.Estat.Fase==FasePartida.Menu,"Neteja 6F");
         exigir(Object.FindObjectsByType<MarcPas>().Length==0&&Object.FindObjectsByType<RastreHistoria>().Length==0,"Menú sense marcs ni rastre de l'intent anterior");

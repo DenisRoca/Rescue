@@ -9,6 +9,7 @@ public sealed class SequenciaRiu : MonoBehaviour
     {
         [Range(0, 1)] public float progres;
         public Enemic prefab;
+        [Min(0),Tooltip("0: distància de la família. Ajust puntual per oclusió del recorregut.")] public float distanciaAparicio;
         public Vector2 posicio;
         public string missatge;
     }
@@ -19,10 +20,15 @@ public sealed class SequenciaRiu : MonoBehaviour
         public Vector3 posicio;
     }
     [HideInInspector] public int versioTrobades;
+    [HideInInspector] public int versio6H;
     public CreaRiu riu;
     public ObjectesCombat objectes;
     public Onada[] onades = Array.Empty<Onada>();
     public Decoracio[] decoracions = Array.Empty<Decoracio>();
+    [Min(40)] public float distanciaTorreta=140;
+    [Min(30)] public float distanciaPatrulla=65,distanciaAriet=70;
+    public float VelocitatRail => rail!=null?longitud/Mathf.Max(1,rail.Duration):0;
+    public SplineAnimate Rail => rail;
     public int OnadesIniciades { get; private set; }
     public float Progres => rail != null ? rail.NormalizedTime : 0;
     private SplineAnimate rail;
@@ -40,13 +46,18 @@ public sealed class SequenciaRiu : MonoBehaviour
         }
     }
     public bool RailActiu=>rail!=null&&rail.enabled&&rail.IsPlaying;
+    public Quaternion RotacioFutura(float segons)
+    {
+        if(!RailActiu)return rail!=null?rail.transform.rotation:Quaternion.identity;
+        float t=Mathf.Clamp01(rail.NormalizedTime+segons/Mathf.Max(.1f,rail.Duration));
+        Vector3 tangent=riu.cami.EvaluateTangent(t),up=riu.cami.EvaluateUpVector(t);
+        return tangent.sqrMagnitude>.0001f?Quaternion.LookRotation(tangent,up):rail.transform.rotation;
+    }
     public Vector3 PuntFutur(Vector3 local,float segons)
     {
         if(!RailActiu)return rail!=null?rail.transform.TransformPoint(local):local;
         float t=Mathf.Clamp01(rail.NormalizedTime+segons/Mathf.Max(.1f,rail.Duration));
-        Vector3 tangent=riu.cami.EvaluateTangent(t),up=riu.cami.EvaluateUpVector(t);
-        Quaternion rot=tangent.sqrMagnitude>.0001f?Quaternion.LookRotation(tangent,up):rail.transform.rotation;
-        return (Vector3)riu.cami.EvaluatePosition(t)+rot*local;
+        return (Vector3)riu.cami.EvaluatePosition(t)+RotacioFutura(segons)*local;
     }
     private void Start()
     {
@@ -72,19 +83,25 @@ public sealed class SequenciaRiu : MonoBehaviour
             Onada onada = onades[OnadesIniciades++];
             if (onada.prefab == null) continue;
             Transform marc = rail.transform;
-            Vector3 pos; Quaternion rot = marc.rotation;
+            Vector3 pos; Quaternion rot = marc.rotation;Vector3? entradaCami=null;
             if (onada.prefab.tipus == TipusEnemic.Torreta)
             {
-                riu.cami.Spline.GetPointAtLinearDistance(Progres,44f/Mathf.Max(.01f,riu.cami.transform.lossyScale.x),out float t);
+                float distancia=onada.distanciaAparicio>0?Mathf.Clamp(onada.distanciaAparicio,70,250):Mathf.Clamp(Mathf.Max(distanciaTorreta,VelocitatRail*4.4f),70,165);
+                riu.cami.Spline.GetPointAtLinearDistance(Progres,distancia/Mathf.Max(.01f,riu.cami.transform.lossyScale.x),out float t);
                 pos = riu.cami.EvaluatePosition(t);
                 Vector3 tangent = riu.cami.EvaluateTangent(t);
-                if (tangent.sqrMagnitude > 0.001f) rot = Quaternion.LookRotation(tangent, Vector3.up);
+                if (tangent.sqrMagnitude > 0.001f) rot = Quaternion.LookRotation(tangent, riu.cami.EvaluateUpVector(t));
                 pos += rot * new Vector3(onada.posicio.x, onada.posicio.y, 0);
             }
-            else pos = marc.TransformPoint(new Vector3(onada.posicio.x, onada.posicio.y,
-                onada.prefab.tipus == TipusEnemic.Patruller ? 24f : 28f));
+            else
+            {
+                float distancia=onada.prefab.tipus==TipusEnemic.Patruller?distanciaPatrulla:distanciaAriet;
+                entradaCami=new Vector3(onada.posicio.x,onada.posicio.y,distancia);
+                float segons=distancia/Mathf.Max(1,VelocitatRail);
+                pos=PuntFutur(new Vector3(onada.posicio.x,onada.posicio.y,0),segons);rot=RotacioFutura(segons);
+            }
             Enemic enemic = Instantiate(onada.prefab, pos, rot, objectes.transform);
-            enemic.Preparar(marc, objectes);
+            enemic.Preparar(marc, objectes, entradaCami);
             if (!string.IsNullOrEmpty(onada.missatge)) sessio.MostrarAvis(onada.missatge, new Color(1f, 0.75f, 0.25f), 2.5f);
         }
     }

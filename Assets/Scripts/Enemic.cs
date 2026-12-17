@@ -8,6 +8,7 @@ public enum FaseEnemic { Presentacio, Avis, Rafega, Recarrega, Carrega, Retirat 
 public sealed class Enemic : MonoBehaviour
 {
     [HideInInspector] public int versioAfinacio;
+    [HideInInspector] public int versioModelVol;
     public TipusEnemic tipus;
     public Transform visual, emissor, avis;
     public LineRenderer trajectoria;
@@ -32,7 +33,7 @@ public sealed class Enemic : MonoBehaviour
     private Vector3 localInicial, objectiuLocal, velocitatRail;
     private float temps, tempsFase, properTret;
     private int tretsPendents;
-    private bool preparat;
+    private bool preparat,entradaSpline;
     private Matrix4x4 matriuMostra;
     private float tempsMostra,tempsVisible,properControlVisibilitat;
     private bool visibleAnterior;
@@ -48,9 +49,9 @@ public sealed class Enemic : MonoBehaviour
     }
     private void OnEnable() { if (salut == null) salut = GetComponent<SalutCombat>(); salut.Mort += Morir; }
     private void OnDisable() { if (salut != null) salut.Mort -= Morir; }
-    public void Preparar(Transform marc, ObjectesCombat espai)
+    public void Preparar(Transform marc, ObjectesCombat espai, Vector3? entradaCami=null)
     {
-        rail = marc; objectes = espai; localInicial = rail.InverseTransformPoint(transform.position);
+        rail = marc; objectes = espai; localInicial = entradaCami??rail.InverseTransformPoint(transform.position);entradaSpline=entradaCami.HasValue;
         matriuMostra=rail.localToWorldMatrix;tempsMostra=0;
         sequencia=FindAnyObjectByType<SequenciaRiu>();
         oclusors=FindAnyObjectByType<CreaRiu>().GetComponentsInChildren<MeshRenderer>(true);
@@ -60,6 +61,15 @@ public sealed class Enemic : MonoBehaviour
             if(m!=null&&m.isReadable&&!mallesOclusio.ContainsKey(m))mallesOclusio.Add(m,(m.vertices,m.triangles));
         }
         Fase = FaseEnemic.Presentacio; preparat = true;
+    }
+    private void SituarEntrada(Vector3 local)
+    {
+        if(entradaSpline&&sequencia!=null&&sequencia.RailActiu)
+        {
+            float segons=local.z/Mathf.Max(1,sequencia.VelocitatRail);
+            transform.SetPositionAndRotation(sequencia.PuntFutur(new Vector3(local.x,local.y,0),segons),sequencia.RotacioFutura(segons));
+        }
+        else transform.SetPositionAndRotation(rail.TransformPoint(local),rail.rotation);
     }
     private void Update()
     {
@@ -78,13 +88,14 @@ public sealed class Enemic : MonoBehaviour
         if (tipus == TipusEnemic.Patruller)
         {
             Vector3 local = localInicial;
+            local.z=Mathf.Lerp(localInicial.z,Mathf.Min(localInicial.z,28f),Mathf.SmoothStep(0,1,Mathf.Clamp01(temps/2.5f)));
             float costat=localInicial.x<0?-1:1;
             float entrada=Mathf.SmoothStep(0,1,Mathf.Clamp01(temps/0.8f));
             float creuar=Mathf.SmoothStep(0,1,Mathf.Clamp01((temps-0.8f)/(duradaPatrulla-2)));
             local.x=costat*Mathf.Lerp(4.5f,2.2f,entrada)-costat*4.4f*creuar;
             if(temps>duradaPatrulla-1)local.x-=costat*(temps-duradaPatrulla+1)*5;
             local.y += Mathf.Sin(temps * 1.7f) * 0.25f;
-            transform.SetPositionAndRotation(rail.TransformPoint(local), rail.rotation);
+            SituarEntrada(local);
             if (visual != null) visual.localRotation = Quaternion.Euler(0, 0, Mathf.Cos(temps * 1.35f) * 15f);
             if (temps >= duradaPatrulla) { Retirar(); return; }
         }
@@ -96,14 +107,15 @@ public sealed class Enemic : MonoBehaviour
                 localInicial.x = Mathf.MoveTowards(localInicial.x, jugador.x, Time.deltaTime * 1.8f);
                 localInicial.y = Mathf.MoveTowards(localInicial.y, jugador.y, Time.deltaTime * 1.8f);
             }
-            transform.SetPositionAndRotation(rail.TransformPoint(localInicial), rail.rotation);
+            Vector3 local=localInicial;local.z=Mathf.Lerp(localInicial.z,Mathf.Min(localInicial.z,34f),Mathf.SmoothStep(0,1,Mathf.Clamp01(temps/2.5f)));
+            SituarEntrada(local);
         }
         Vector3 rel = rail.InverseTransformPoint(transform.position);
-        if (rel.z < -10f || Mathf.Abs(rel.x) > 20f || temps > 16f) { Retirar(); return; }
+        if ((rel.z < -10f && (tipus == TipusEnemic.Torreta || Fase == FaseEnemic.Carrega)) || (Fase == FaseEnemic.Carrega && Mathf.Abs(rel.x) > 20f) || temps > 16f) { Retirar(); return; }
         switch (Fase)
         {
             case FaseEnemic.Presentacio:
-                if (!pas && tempsVisible >= .65f && (tipus != TipusEnemic.Torreta || rel.z < 65f)) ComencarAvis();
+                if (!pas && tempsVisible >= .65f && (tipus != TipusEnemic.Torreta || rel.z < 90f)) ComencarAvis();
                 break;
             case FaseEnemic.Avis:
                 if (tempsFase < tempsAvis) break;

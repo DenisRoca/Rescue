@@ -15,6 +15,22 @@ fi
 cd "$rescue_root"
 mkdir -p output/logs
 case "${1:-check}" in
+  prepare-6h)
+    mkdir -p output/6h
+    exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod Preparar6H.Executar -logFile "$rescue_root/output/6h/preparar.log"
+    ;;
+  check-6h)
+    mkdir -p output/6h
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod Validacio6H.Contractes -logFile "$rescue_root/output/6h/contractes.log"
+    ;;
+  measure-6h)
+    mkdir -p output/6h
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod Validacio6H.Finestres -logFile "$rescue_root/output/6h/finestres.log"
+    ;;
+  playtest-6h)
+    mkdir -p output/6h
+    exec "$rescue_editor" -batchmode -projectPath "$rescue_root" -executeMethod Tancament6G.Comencar6H -logFile "$rescue_root/output/6h/ruta.log"
+    ;;
   prepare-refinements)
     exec "$rescue_editor" -batchmode -quit -projectPath "$rescue_root" -executeMethod PrepararRetocs.Executar -logFile "$rescue_root/output/logs/preparar-retocs.log"
     ;;
@@ -138,7 +154,7 @@ case "${1:-check}" in
     exec "$rescue_editor" -projectPath "$rescue_root" -logFile "$rescue_root/output/logs/editor-gui.log"
     ;;
   *)
-    echo "Uso: $0 {prepare-chase|measure-route-before|measure-route-after|prepare-beam|prepare-presentation|check-presentation-assets|check-presentation-layout|check-presentation|review-presentation|check|check-art|prepare-encounters|check-encounters|review-combat|playtest-difficulty|playtest-route-real|playtest-boss-real|playtest|playtest-menu|prepare-art|review-art|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|prepare-level|playtest-level|prepare-boss|playtest-boss|prepare-history|check-history|review-history|playtest-history|build-mac|build-windows|open}" >&2
+    echo "Uso: $0 {prepare-6h|check-6h|measure-6h|playtest-6h|prepare-chase|measure-route-before|measure-route-after|prepare-beam|prepare-presentation|check-presentation-assets|check-presentation-layout|check-presentation|review-presentation|check|check-art|prepare-encounters|check-encounters|review-combat|playtest-difficulty|playtest-route-real|playtest-boss-real|playtest|playtest-menu|prepare-art|review-art|prepare-combat|playtest-combat|prepare-enemies|playtest-enemies|prepare-level|playtest-level|prepare-boss|playtest-boss|prepare-history|check-history|review-history|playtest-history|build-mac|build-windows|open}" >&2
     exit 2
     ;;
 esac

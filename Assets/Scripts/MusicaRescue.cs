@@ -10,6 +10,6 @@ public sealed class MusicaRescue : MonoBehaviour
     {
         var s = SessioPartida.Instancia;
         float nivell = s.Historia.Activa ? .075f : s.Estat.Fase == FasePartida.Menu ? .14f : .115f;
-        font.volume = Mathf.MoveTowards(font.volume, nivell, Time.unscaledDeltaTime * .15f);
+        font.volume = Mathf.MoveTowards(font.volume, nivell*BancSoRescue.Actual.musica, Time.unscaledDeltaTime * .15f);
     }
 }

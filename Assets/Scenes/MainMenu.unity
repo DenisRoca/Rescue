@@ -3588,7 +3588,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "CONTROLS\n\nWASD \xB7 moure\nRatol\xED \xB7 apuntar\nClic esquerre \xB7
-    l\xE0ser\nClic dret \xB7 bomba d'\xE0rea (grups)\nQ / E \xB7 roll amb protecci\xF3
+    l\xE0ser\nClic dret \xB7 bomba: contacte o abast\nQ / E \xB7 roll amb protecci\xF3
     breu\nEsc \xB7 pausa / continuar\nEspai / Esc \xB7 ometre la hist\xF2ria\n\nACCESSOS
     DIRECTES\n0 inici \xB7 1 cel \xB7 2 espai \xB7 3 boss\nDisponibles tamb\xE9 en
     pausa o mort."

@@ -106,10 +106,10 @@ class BaseAssets(unittest.TestCase):
         river = block('Assets/Scenes/Riu.unity', 631860205)
         entries = re.search(r'  riu:\n(.*?)  cami:', river, re.S)[1]
         values = [tuple(map(int, row)) for row in re.findall(r'\{x: (-?\d+), y: (\d+), z: (-?\d+)\}', entries)]
-        self.assertEqual(len(values), 33)
-        self.assertEqual(sum(row[1] for row in values), 138)
-        self.assertEqual(sum(row[2] == 0 for row in values), 6)
-        self.assertEqual(sum(row[2] == 1 for row in values), 4)
+        self.assertEqual(len(values), 52)  # Recorregut de Denis integrat a main7ccc47a.
+        self.assertEqual(sum(row[1] for row in values), 195)
+        self.assertEqual(sum(row[2] == 0 for row in values), 10)
+        self.assertEqual(sum(row[2] == 1 for row in values), 6)
         for prefab, count, obstacle in values:
             self.assertIn(prefab, (0, 1, 2))
             self.assertGreater(count, 0)

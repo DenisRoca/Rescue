@@ -47,7 +47,7 @@ public static class PerfilTancament
                     yield return null;
                 }
                 render.Sort();Directory.CreateDirectory("output/logs");
-                File.WriteAllText("output/logs/perfil-6g-"+context+".json",JsonUtility.ToJson(new Informe{
+                File.WriteAllText("output/logs/perfil-"+Tancament6G.Etiqueta+"-"+context+".json",JsonUtility.ToJson(new Informe{
                     context=context,unity=Application.unityVersion,plataforma=Application.platform.ToString(),cpu=SystemInfo.processorType,gpu=SystemInfo.graphicsDeviceName,memoriaMB=SystemInfo.systemMemorySize,
                     modalitat="Editor batch Metal, WASD x1 i apuntat ideal, render URP continu extra a RT sense Canvas. CPU inclou Editor/automatització i submissió; GC inclou pilot/consultes. No GPU/temps de presentació ni FPS/Player/Windows.",resolucio="1280x720 RT",frames=render.Count,joc=Time.time-inici,real=Time.realtimeSinceStartup-real,
                     maxEnemics=enemics,maxProjectils=projectils,maxVeus=veus,fases=fases.ToArray(),renderCpuMitjaMs=render.Count>0?render.Average():0,renderCpuP95Ms=render.Count>0?render[(int)((render.Count-1)*.95)]:0,
