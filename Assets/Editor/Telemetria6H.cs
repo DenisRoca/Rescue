@@ -31,7 +31,11 @@ public static class Telemetria6H
         if(gravacio!=null){gravacio.Guardar(gravacio.Ruta);Object.Destroy(gravacio);}
         gravacio=null;etiquetaAudio=etiqueta;
         if(etiqueta=="")return;var listener=Object.FindAnyObjectByType<AudioListener>();
-        if(listener!=null){gravacio=listener.gameObject.AddComponent<GravacioSo6H>();gravacio.Ruta="output/6h/audio/"+etiqueta+".wav";}
+        if(listener==null)return;
+        gravacio=listener.gameObject.AddComponent<GravacioSo6H>();
+        string nom="output/6h/audio/"+etiqueta;
+        gravacio.Ruta=nom+".wav";
+        for(int i=2;File.Exists(gravacio.Ruta);i++)gravacio.Ruta=nom+"-"+i+".wav";
     }
     static void Tick()
     {

@@ -60,8 +60,8 @@ public static class ValidacioBase
             + $"mon={dre.transform.Find("Fi").rotation.eulerAngles} forward={dre.transform.Find("Fi").forward}");
         Comprovar(esq.transform.Find("Fi").forward.x < 0 && dre.transform.Find("Fi").forward.x > 0,
             "Els marcadors apunten en direccions oposades malgrat l'escala reflectida.");
-        AudioClip audio = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Mesmerizing Galaxy Loop.mp3");
-        Comprovar(audio != null && audio.length > 1f, "Unity pot importar l'àudio recuperat.");
+        AudioClip audio = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Estela.wav");
+        Comprovar(audio != null && audio.length > 1f, "Unity pot importar la banda sonora.");
         Debug.Log("Rescue: comprovacions de base superades. Encara cal jugar i provar la build Windows.");
     }
     private static void Comprovar(bool resultat, string missatge)

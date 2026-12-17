@@ -3276,10 +3276,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "INTEGRANTS\nAdam Ziani Hassun\nDenis Roca Socias\n\nModels i escenari
-    base: Elaboraci\xF3 pr\xF2pia\nEfectes de so: s\xEDntesi del joc.\n\nM\xDASICA\n\xABRetrowave\xBB
-    \u2014 BurtySounds\nhttps://pixabay.com/music/synthwave-retrowave-181956/\n\nTIPOGRAFIA\nLiberation
-    Sans \xB7 SIL Open Font License 1.1"
+  m_text: "INTEGRANTS\nAdam Ziani Hassun\nDenis Roca Socias\n\nBase de laboratori i models del projecte\nEfectes de so: s\u00edntesi del joc.\n\nM\u00daSICA\n\u00abEstela\u00bb \u00b7 \u00abImpuls\u00bb\nComposici\u00f3 original per a Rescue\n\nTIPOGRAFIA\nLiberation Sans \u00b7 SIL Open Font License 1.1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

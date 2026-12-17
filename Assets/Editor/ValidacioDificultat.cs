@@ -222,6 +222,7 @@ public static class ValidacioDificultat
         if(Tancament6G.Actiu){Tancament6G.IniciarRellotge();UnityEngine.Object.FindAnyObjectByType<MenuPrincipal>().botoInici.onClick.Invoke();}
         else {s.AnarAAcces(0);yield return Destinacio("Riu");}
         inici=Time.time;real=Time.realtimeSinceStartup;float cinema=0,jugable=0,carregues=0,altres=0;bool perfilat=false,perfilBoss=false;string escena="";float iniciTram=Time.time;
+        float proximaMostra = 0;
         var plansCapturats=new HashSet<MomentHistoria>();var capturesFinals=new HashSet<string>();
         while(s.Estat.Fase!=FasePartida.Victoria)
         {
@@ -240,6 +241,12 @@ public static class ValidacioDificultat
             else altres+=Time.unscaledDeltaTime;
             if(Tancament6G.Actiu)
             {
+                if (Tancament6G.Nou && s.Historia.Activa && Time.unscaledTime >= proximaMostra &&
+                    s.GetComponent<InterficiePartida>().AlfaFos < .01f)
+                {
+                    proximaMostra = Time.unscaledTime + .125f;
+                    yield return ValidacioPresentacio.Capturar(Time.frameCount.ToString("D7"),640,360,"6i/cine/"+s.Historia.Moment);
+                }
                 if(s.Historia.Activa&&plansCapturats.Add(s.Historia.Moment))yield return ValidacioPresentacio.Capturar("historia-"+s.Historia.Moment,1280,720,Tancament6G.Etiqueta);
                 if(s.PermetControl&&Boss!=null&&Boss.Enrabiat&&!perfilBoss)
                 {perfilBoss=true;yield return PerfilTancament.Mesurar(teclat,ratoli,"boss-fase2");}

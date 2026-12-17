@@ -126,7 +126,7 @@ public static class ValidacioBoss
         menu.inici.transform.Find("Credits").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
         Exigir(menu.credits.activeSelf && !menu.inici.activeSelf && menu.credits.GetComponentInChildren<TMPro.TMP_Text>().text == "CRÈDITS", "Botó real de crèdits connectat");
         string text = string.Join(" ", menu.credits.GetComponentsInChildren<TMPro.TMP_Text>().Select(t => t.text));
-        Exigir(text.Contains("Adam Ziani Hassun") && text.Contains("Denis Roca Socias") && text.Contains("Kevin MacLeod") && text.Contains("CC BY 4.0"), "Crèdits amb integrants confirmats i atribució musical");
+        Exigir(text.Contains("Adam Ziani Hassun") && text.Contains("Denis Roca Socias") && text.Contains("Estela") && text.Contains("Impuls"), "Crèdits amb integrants confirmats i atribució musical");
         yield return Tecla(Key.Escape);
         Exigir(menu.inici.activeSelf && !menu.credits.activeSelf, "Escape torna dels crèdits al menú");
         menu.inici.transform.Find("Ajuda").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();

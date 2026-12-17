@@ -93,11 +93,21 @@ public sealed class Enemic : MonoBehaviour
             float entrada=Mathf.SmoothStep(0,1,Mathf.Clamp01(temps/0.8f));
             float creuar=Mathf.SmoothStep(0,1,Mathf.Clamp01((temps-0.8f)/(duradaPatrulla-2)));
             local.x=costat*Mathf.Lerp(4.5f,2.2f,entrada)-costat*4.4f*creuar;
-            if(temps>duradaPatrulla-1)local.x-=costat*(temps-duradaPatrulla+1)*5;
             local.y += Mathf.Sin(temps * 1.7f) * 0.25f;
             SituarEntrada(local);
             if (visual != null) visual.localRotation = Quaternion.Euler(0, 0, Mathf.Cos(temps * 1.35f) * 15f);
-            if (temps >= duradaPatrulla) { Retirar(); return; }
+            float sortida = temps - duradaPatrulla + 1;
+            if (sortida > 0)
+            {
+                if (temps >= duradaPatrulla) { Retirar(); return; }
+                if (Fase != FaseEnemic.Recarrega) CanviarFase(FaseEnemic.Recarrega);
+                var cam = sessio.JugadorActual.Combat.cameraApuntat;
+                var punt = cam.WorldToViewportPoint(transform.position);
+                punt.x = costat > 0 ? -.18f : 1.18f;
+                transform.position = Vector3.Lerp(transform.position, cam.ViewportToWorldPoint(punt),
+                    Mathf.SmoothStep(0, 1, sortida));
+                return;
+            }
         }
         else if (tipus == TipusEnemic.Embestidor && Fase != FaseEnemic.Carrega)
         {
@@ -163,6 +173,7 @@ public sealed class Enemic : MonoBehaviour
         return punt;
     }
     public static Vector3 VelocitatDesplacament(Vector3 delta,float dt)=>dt>0?delta/dt:Vector3.zero;
+    public bool EnVista => preparat && Visible();
     private bool Visible(bool immediat=false)
     {
         if(!immediat&&Time.time<properControlVisibilitat)return visibleAnterior;
@@ -174,7 +185,7 @@ public sealed class Enemic : MonoBehaviour
         if(!(p.z>0&&p.x>.04f&&p.x<.96f&&p.y>.06f&&p.y<.92f))return false;
         var j=sessio.JugadorActual;Vector3 origen=j.Combat.cameraApuntat.transform.position,delta=emissor.position-origen;
         foreach(var hit in Physics.RaycastAll(origen,delta.normalized,Mathf.Max(0,delta.magnitude-.8f),~0,QueryTriggerInteraction.Collide))
-            if(!hit.transform.IsChildOf(transform)&&!hit.transform.IsChildOf(j.transform)&&DanyCombat.Solid(hit.collider))return false;
+            if(!hit.transform.IsChildOf(transform)&&!ObstacleSuperat.Darrere(hit.collider)&&!hit.transform.IsChildOf(j.transform)&&DanyCombat.Solid(hit.collider))return false;
         Ray raig=new Ray(origen,delta.normalized);
         // Límits de geometria opaca: comprovació conservadora també sense collider.
         foreach(var r in oclusors)

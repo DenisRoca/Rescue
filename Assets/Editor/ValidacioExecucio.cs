@@ -160,7 +160,10 @@ public static class ValidacioExecucio
                         SessionState.GetBool(IniciMenu, false) ? "Entrada des del menú: tres vides i escut complet" : "Inici directe en Riu: tres vides i escut complet");
                     Exigir(UnityEngine.Object.FindObjectsByType<SessioPartida>().Length == 1, "Una única sessió persistent");
                     CreaRiu riu = UnityEngine.Object.FindAnyObjectByType<CreaRiu>();
-                    Exigir(riu.Preparat && riu.NombreSegments == 138 && riu.cami.Spline.Count == 139, "Riu real generat: 138 segments i 139 knots");
+                    int segments = 0;
+                    foreach (var entrada in riu.riu) segments += (int)entrada.y;
+                    Exigir(riu.Preparat && segments > 0 && riu.NombreSegments == segments && riu.cami.Spline.Count == segments + 1,
+                        $"Riu real generat segons les repeticions del nivell: {segments} segments i {segments+1} knots");
                     Exigir(EditorApplication.ExecuteMenuItem("Rescue/Validacio/Comprovar rius curts en Play Mode"), "Generació real de rius curts executada");
                     sessioOriginal = sessio;
                     configuracioEntradaOriginal = InputSystem.settings;

@@ -35,7 +35,7 @@ Els accessos 0–3 funcionen al menú i durant joc, pausa, mort o càrrega, tamb
 
 El rastre segueix la spline i entra/surt de manera contínua; al riu apareix dues vegades, lluny del submarí. Campanya amb 19/25/22 enemics a riu/cel/espai, fins a dos per grup. La geometria opaca impedeix avisos/trets ocults; no hi ha seguiment després de fixar el tret. Els punts de vida originals es conserven.
 
-Els marcs tenen una obertura real de 3,2×2,4 m, barres de 0,45 m i gruix de 0,65 m. Busca el centre amb WASD; les barres i el contorn marquen el pas, sense panell invisible. El contacte de cos/ales causa com a màxim 15 una vegada per passada. Els atacs enemics s'ajornen quan el marc és pròxim. El pont continua sent una altra esquiva. Si un subministrament troba el camí bloquejat, espera de manera visible en el món i reprèn el trajecte sense saltar cap a la nau; no es recull automàticament.
+La resclosa del riu deixa 2,65 × 2,16 m de pas, el pòrtic amb turbines del cel 3,02 × 2,36 m i el marc orbital 2,94 × 2,32 m. Centra el vehicle amb WASD entre les guies cian. Les barres fan 0,45 m d'amplada i 0,65 de profunditat. Tocar-les amb el cos o una ala resta 15 d'escut una sola vegada per passada. Els atacs s'ajornen quan el marc és pròxim. Davant les fletxes cap enfora, esquiva pels costats. El pilar del pont es pot trencar.
 
 L'escut és un mòdul amb carcassa, bobina i nucli verd; el làser doble té dos emissors, acumulador i dissipadors; la bomba té carcassa de torpede, anells, aletes i nucli ambre. Els colors i les etiquetes n'indiquen el recurs; el radi i les regles de recollida es conserven.
 
@@ -55,11 +55,15 @@ Els actors articulats d’`Assets/Historia` es reutilitzen a les cinemàtiques, 
 
 `tools/unity_mac.sh prepare-history` integra només recursos narratius absents i les connexions necessàries. Conserva els actors, el guió, l’art dels nivells i les edicions existents. No cal preparar res per jugar o compilar. `check-history` valida referències i persistència; `review-history` exporta fotogrames dels quatre moments a `output/captures/6b-frames`, amb poses en 16:9/16:10. Aquesta revisió de càmera no inclou Canvas ni àudio i no substitueix jugar.
 
-## Revisió 6H · 17 de desembre
+## Revisió 6I
 
-Candidat `7a93c7117298` a `output/candidato-6h/manifest.json`: Mac universal i Windows x64 construïts amb el mateix contingut. [Verificació 6H](docs/VERIFICACION_6H_MAC.json):89 casos específics,21 torretes amb 3,32–5,98 s continus atacables, regressions i ruta des de menú amb WASD ×1 (316,03 s actius; apuntat ideal). Els informes antics següents són històrics. No cal preparar res per jugar; `prepare-6h` només migra si falta la versió. `check-6h`, `measure-6h` i `playtest-6h` reprodueixen les comprovacions amb l'Editor tancat.
+La cabina distingeix l'objectiu, els avisos de perill i els punts de control. Les recollides apareixen sota l'inventari, sense substituir una ordre d'esquiva. El patruller abandona l'enquadrament abans de retirar-se.
 
-Abans de donar-lo per revisat: escoltar `output/6h/audio/catalogo.wav` i les mostres de gameplay/història/boss; provar primera T, mort llunyana/premi i bomba lliure/pared/marc en Windows amb tota la carpeta. L'escolta no s'ha pogut acreditar per manca d'entrada d'àudio del model. Memòria/demo/paquet segueixen als blocs 7/8.
+Els claudàtors de la mira indiquen adquisició i la creu confirma dany efectiu.
+
+Els prefabs estan preparats. Per repetir les proves amb l'Editor tancat, fes servir `tools/unity_mac.sh check-encounters`, `check-presentation-layout`, `measure-6h`, `check-6h` i `playtest-6h`. Les tres últimes ordres reutilitzen els pilots de campanya. Fes-les en una còpia de treball per conservar les captures prèvies de la carpeta de sortida. El mètode d'Editor `Validacio6H.Mostres` aïlla passos, girs, visibilitat i abast. `PrepararPassos.Executar` només és necessari per migrar prefabs antics.
+
+El manifest local de la revisió és `output/candidato-6i/manifest.json`. Es pot verificar amb `python3 tools/verifica_candidato.py comprobar --manifest output/candidato-6i/manifest.json`. Els resultats de revisions anteriors són històrics.
 
 ## Desenvolupament i proves
 
@@ -93,7 +97,7 @@ Registre històric 6F: ruta amb WASD a ×1, 316,05 s actius, tres vides i 100 d'
 
 La verificació 6C usa WASD/Input System a ×1, sense assignar posicions, curar o alterar salut. El boss bàsic sense bombes cau en 70,73 s des de l’entrada; la ruta completa des de l’accés 0 acaba sense morts en 315,21 s actius, amb millora recollida. Idealitza l’apuntat i coneix les amenaces: no és una partida humana. Les sondes sense disparar a esquerra alta/centre/dreta baixa perden una vida en 37,15/37,15/36,50 s. El fixture antic del boss amb posició assignada i rellotge ×4 es conserva separat com a regressió d’integració.
 
-La bomba vola en la direcció del ratolí i explota al primer contacte vàlid o als120 m de recorregut lliure: 80 de dany en radi4,5 m, útil contra grups; clic dret i una unitat per pulsació. Una paret pròxima també la detona. Una explosió que causa dany real confirma la retícula. La pràctica permet comprovar-ho contra tres dianes.
+La bomba vola en la direcció del ratolí i explota al primer contacte vàlid o als 120 m de recorregut lliure: 80 de dany en radi 4,5 m, útil contra grups; clic dret i una unitat per pulsació. Una paret pròxima també la detona. Una explosió que causa dany real confirma la retícula. La pràctica permet comprovar-ho contra tres dianes.
 
 La guia enemiga surt del canó ja orientat, segueix la direcció d’intercepció i continua fins darrere el pla del jugador, amb extrem desvanit i anell emissor petit. És un avís; el dany el causa el projectil o la càrrega. Material transparent compartit, sense instàncies per fotograma.
 
@@ -103,7 +107,7 @@ Registre històric **6G, 13 de desembre**: recorregut complet des del botó de m
 
 Builds Mac universal i Windows x64 generades correctament (Windows: 0 errors/0 avisos); arrencada Mac CLI de 20,06 s sense excepcions ni JobTempAlloc, tancament deliberat. Adam informa de bon funcionament general en Mac i Windows del candidat anterior; els tres ajustos d'aquesta versió necessiten revisió breu. En els retocs s'ha recuperat l'accés natiu Mac i s'ha fet la revisió parcial indicada més avall; escolta, focus/formats exhaustius, perfil de Player i execució Windows del candidat actual continuen pendents. El perfil RT continu d'Editor a 720p identifica el seu cost CPU, no FPS natius.
 
-El manifest actual `output/candidato-retocs/manifest.json` identifica fonts, recursos, configuració i tots els fitxers dels binaris amb SHA256. `python3 tools/verifica_candidato.py comprobar --manifest output/candidato-retocs/manifest.json` confirma que es conserven; `crear` només s'utilitza per identificar deliberadament un candidat nou després de reconstruir-lo i revisar-lo. El catàleg `output/candidato-6g/evidencias.json` conserva les evidències 6G amb data/modalitat original; les imatges de guia, bomba i ajuda actuals són a `output/captures/retocs`. Següents: 7 memòria/demo i 8 Windows/paquet.
+El manifest històric `output/candidato-retocs/manifest.json` identifica fonts, recursos, configuració i tots els fitxers dels binaris amb SHA256. `python3 tools/verifica_candidato.py comprobar --manifest output/candidato-retocs/manifest.json` confirma que es conserven; `crear` només s'utilitza per identificar deliberadament un candidat nou després de reconstruir-lo i revisar-lo. El catàleg `output/candidato-6g/evidencias.json` conserva les evidències 6G amb data/modalitat original; les imatges de guia, bomba i ajuda actuals són a `output/captures/retocs`. Següents: 7 memòria/demo i 8 Windows/paquet.
 
 ## Compilar
 
@@ -115,7 +119,7 @@ Els menús `Rescue > Validacio` permeten executar les comprovacions des de l'Edi
 
 El HUD separa escut, vides/bombes, làser/roll, progrés i boss; la retícula confirma dany real amb una creu i bloqueig amb dues plaques. Els controls complets viuen a ajuda i pausa; la pràctica conserva les seves indicacions pròpies. Menús, estats i HUD comparteixen `EstilInterficie`, amb marges i escala 1280×720. El menú utilitza el submarí i els recursos del riu de la partida.
 
-`MusicaRescue` és fill de la sessió i utilitza el prefab de Resources: la pista continua entre escenes, baixa durant la història i segueix la pausa d’àudio. Combat limita sis veus, amb canal d’avís propi i làser més discret; UI pot sonar en pausa. Els efectes utilitzen contorns oberts i espurnes, amb un flash curt del jugador separat de la immunitat.
+`MusicaRescue` és fill de la sessió i utilitza el prefab de Resources: les pistes continuen entre escenes, la percussió de reforç es retira durant la història i totes dues segueixen la pausa d’àudio. Combat limita sis veus, amb canal d’avís propi i làser més discret; UI pot sonar en pausa. Els efectes utilitzen contorns oberts i espurnes, amb un flash curt del jugador separat de la immunitat.
 
 `tools/unity_mac.sh prepare-presentation` integra una vegada menú, música i materials/etiquetes; conserva després les edicions. `check-presentation-assets` comprova persistència; `check-presentation-layout` repeteix només els retocs de menú/HUD i confirmació. `check-presentation` revisa Canvas en 720p/1080p/16:10, derrota/reinici i ruta WASD ×1; `review-presentation` demana el mateix amb Editor de finestra. Captures amb Canvas a càmera/RenderTexture en `output/captures/6d`: inclouen UI, però no són captures natives. Les comprovacions no substitueixen escoltar i jugar.
 
@@ -137,9 +141,9 @@ Els preparadors històrics de combat, enemics, nivell i boss estan protegits: re
 
 ## Recursos i referències
 
-Es conserven els models i recursos del projecte original. El MP3 existent s'ha recuperat del commit inicial amb el mateix GUID; la pista s’acredita com [«Mesmerizing Galaxy» de Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN2300011), amb llicència [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les llicències i els avisos dels paquets es conserven als seus fitxers.
+Es mantenen els models del projecte de classe. «Estela» i «Impuls» són una composició i una capa rítmica originals per a Rescue, sintetitzades sense mostres de tercers. Formen un bucle de 48 compassos a 144 BPM (80 s). La base manté la tonalitat i el tempo des del menú. El reforç rítmic entra per trams i guanya pes en les dues fases del boss. Les llicències i els avisos dels paquets es conserven als seus fitxers.
 
-Els39 efectes WAV d'`Assets/Audio/RescueSFX` són síntesi pròpia del projecte, sense mostres externes; `tools/genera_sons.py` permet reproduir-los. Combinen cos tonal/FM, parcials de metall, soroll filtrat i envolupants, amb motors diferents per vehicle. `Assets/Resources/BancSoRescue.asset` centralitza clips i nivells de música, efectes, UI i motors; les fonts continuen pertanyent als sistemes existents (sis veus de combat). Es conserven música, atribució i llicència anteriors. Catàleg i mostra real 32 s a `output/6h/audio`; la mesura de pics no acredita escolta humana.
+Els 39 efectes WAV d'`Assets/Audio/RescueSFX` són síntesi pròpia del projecte, sense mostres externes; `tools/genera_sons.py` permet reproduir-los. Combinen cos tonal/FM, parcials de metall, soroll filtrat i envolupants, amb motors diferents per vehicle. `Assets/Resources/BancSoRescue.asset` centralitza clips i nivells de música, efectes, UI i motors; les fonts continuen pertanyent als sistemes existents (sis veus de combat). Mostres de la mescla i comparatives a `output/6i`.
 
 Referències tècniques: [Splines 2.8](https://docs.unity3d.com/Packages/com.unity.splines@2.8/api/UnityEngine.Splines.SplineAnimate.html), [Input System 1.19](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.19/manual/Actions.html) i [Physics.SphereCastAll](https://docs.unity.com/en-us/engine/6000.5/script-reference/unityengine/physics/spherecastall).
 

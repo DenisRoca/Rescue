@@ -17,21 +17,22 @@ public static class PrepararPresentacio
         if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Atura Play Mode.");
         if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
         string music="Assets/Resources/MusicaRescue.prefab";
-        var clip=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Mesmerizing Galaxy Loop.mp3");
+        var clip=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Estela.wav");
         if(AssetDatabase.LoadAssetAtPath<GameObject>(music)==null)
         {
             var g=new GameObject("MusicaRescue");var a=g.AddComponent<AudioSource>();a.clip=clip;a.playOnAwake=false;a.loop=true;a.volume=.115f;a.priority=80;
-            g.AddComponent<MusicaRescue>();PrefabUtility.SaveAsPrefabAsset(g,music);Object.DestroyImmediate(g);
+            g.AddComponent<MusicaRescue>().impuls=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Impuls.wav");PrefabUtility.SaveAsPrefabAsset(g,music);Object.DestroyImmediate(g);
         }
         bool editarEtiquetes=false;
         foreach(string nom in new[]{"MainMenu","Riu","Cel","Espai","PlanetaBoss","PracticaCombat"})
         {
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/"+nom+".unity");
+            bool canvi = false;
             // La pista persistent té la referència original; es retiren només les fonts antigues d'aquesta pista.
             foreach(var a in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
-                if(a.clip==clip)Object.DestroyImmediate(a);
+                if(a.clip==clip){Object.DestroyImmediate(a);canvi=true;}
             if(nom=="MainMenu"){editarEtiquetes=Object.FindAnyObjectByType<MenuPrincipal>().versioPresentacio<4;Menu();}
-            EditorSceneManager.SaveScene(scene);
+            if(canvi || nom=="MainMenu" && editarEtiquetes) EditorSceneManager.SaveScene(scene);
         }
         if(editarEtiquetes)foreach(string nom in new[]{"Torreta","Patruller","Embestidor"})
         {

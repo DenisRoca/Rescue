@@ -71,16 +71,19 @@ public static class ValidacioPresentacio
         {
             cam.targetTexture=rt;cam.aspect=w/(float)h;cam.cullingMask|=1<<5;
             foreach(var g in objectesUI)g.layer=5;
-            foreach(var c in canvases){c.renderMode=RenderMode.ScreenSpaceCamera;c.worldCamera=cam;c.planeDistance=cam.nearClipPlane+1;}
+            foreach(var c in canvases){c.renderMode=RenderMode.ScreenSpaceCamera;c.worldCamera=cam;c.planeDistance=cam.nearClipPlane+.01f;}
             // No deixar avançar la simulació amb una resolució temporal de càmera: alteraria el ratolí.
             Canvas.ForceUpdateCanvases();
+            foreach(var g in Object.FindObjectsByType<InstrumentCabina>())
+                if(g.canvasRenderer.GetMesh()==null || g.canvasRenderer.GetMesh().vertexCount==0)
+                    throw new InvalidOperationException("Instrument sense geometria: "+g.transform.parent.name);
             if(reticula!=null&&j!=null&&j.Combat!=null)
             {
                 Vector3 v=cam.WorldToViewportPoint(j.Combat.PuntApuntat);Vector2 mida=((RectTransform)reticula.parent).rect.size;
                 reticula.anchoredPosition=new Vector2((v.x-.5f)*mida.x,(v.y-.5f)*mida.y);
             }
             foreach(var c in canvases)foreach(var t in c.GetComponentsInChildren<TextMeshProUGUI>())
-            {t.ForceMeshUpdate();if(t.isTextOverflowing)throw new InvalidOperationException("Text desbordat: "+nom+" / "+t.name+" / "+t.text);}
+            {t.ForceMeshUpdate();if(t.isTextOverflowing || (t.GetComponentInParent<Button>() != null && t.textInfo.lineCount>1))throw new InvalidOperationException("Text desbordat: "+nom+" / "+t.name+" / "+t.text);}
             UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(cam,new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest{destination=rt});
             RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,w,h),0,0);tex.Apply();
             Directory.CreateDirectory("output/captures/"+carpeta);File.WriteAllBytes("output/captures/"+carpeta+"/"+nom+"-"+w+"x"+h+".png",tex.EncodeToPNG());
@@ -107,6 +110,8 @@ public static class ValidacioPresentacio
         menu.MostrarAjuda();yield return Formats("ajuda");yield return Tecla(Key.Escape);Exigir(menu.inici.activeSelf,"Escape retorna de l'ajuda");
         menu.MostrarCredits();yield return Formats("credits");yield return Tecla(Key.Escape);
         yield return Tecla(Key.DownArrow);Exigir(EventSystem.current.currentSelectedGameObject!=menu.botoInici.gameObject,"Navegació de teclat canvia selecció al menú");
+        var capa=musica.GetComponents<AudioSource>().Single(a=>a.clip==musica.impuls);
+        Exigir(capa.isPlaying&&capa.clip.samples==font.clip.samples&&capa.clip.frequency==font.clip.frequency&&capa.loop&&font.loop,"Tema i percussió sincronitzables amb bucles de la mateixa durada");
         s.SonsUI.Confirmar();s.AnarAAcces(3);Exigir(s.SonsUI.GetComponent<AudioSource>().isPlaying,"Confirmació UI no es talla en iniciar la càrrega");yield return Esperar(()=>!s.Carregant&&s.PermetControl&&s.BossActual!=null,"Boss");
         Exigir(Object.FindAnyObjectByType<MusicaRescue>()==musica&&Object.FindObjectsByType<AudioSource>().Count(a=>a.clip==font.clip)==1,"Canvi d'escena conserva la mateixa música sense duplicats");
         yield return new WaitForSeconds(1.7f);
@@ -133,7 +138,6 @@ public static class ValidacioPresentacio
         Exigir(sons.GetComponents<AudioSource>().Length==6,"Sis veus de combat limitades sense crear fonts per tret");
         s.TornarAlMenu();yield return Esperar(()=>!s.Carregant&&s.Estat.Fase==FasePartida.Menu,"Retorn");
         Exigir(Object.FindObjectsByType<ProjectilCombat>().Length==0&&Object.FindObjectsByType<EfecteCombat>().Length==0,"Retorn retira projectils i efectes");
-        if(SessionState.GetBool(Clau+".curt",false)){Acabar(true,"Retocs de marges, confirmació UI i formats verificats; no repeteix ruta");yield break;}
         // Derrota per perills reals, sense tocar salut: reposició fixa amb WASD i sense disparar.
         s.AnarAAcces(3);yield return Esperar(()=>!s.Carregant&&s.PermetControl,"Intent derrota");
         PilotMovimentReal.PosicioFixada=Vector2.zero;PilotMovimentReal.Disparar=false;PilotMovimentReal.Recollir=false;
@@ -144,6 +148,11 @@ public static class ValidacioPresentacio
         EventSystem.current.currentSelectedGameObject.GetComponent<Button>().onClick.Invoke();
         yield return Esperar(()=>s.Historia.Activa,"Introducció de la nova partida");
         Exigir(s.Estat.Vides==3&&!s.Estat.LaserDoble&&s.Estat.Bombes==2,"Botó de reinici restaura recursos inicials");
+        if(SessionState.GetBool(Clau+".curt",false))
+        {
+            Acabar(true,"Marges, navegació, derrota i reinici en tres formats, sense repetir la ruta");
+            yield break;
+        }
         yield return Formats("historia");s.Historia.Ometre();
         yield return Esperar(()=>s.PermetControl,"Joc després intro");
         s.AnarAAcces(0);yield return Esperar(()=>!s.Carregant&&s.PermetControl,"Inici ruta");

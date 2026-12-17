@@ -22,6 +22,11 @@ public sealed class CombatJugador : MonoBehaviour
     public bool FentRoll => Time.time < fiRoll;
     public bool ImmuneRoll => FentRoll && Time.time < immuneFins;
     public float RollDisponible => Mathf.Clamp01(1f - (properRoll - Time.time) / Mathf.Max(0.1f, recarregaRoll));
+    public enum Trajectoria { SenseBlanc, Lliure, ForaAbast, Bloquejada }
+    public Trajectoria ViaBomba { get; private set; }
+    public ReceptorDany Objectiu { get; private set; }
+    private readonly RaycastHit[] raigVista = new RaycastHit[32];
+    private readonly RaycastHit[] contactes = new RaycastHit[32];
     public bool BlancApuntat { get; private set; }
     public bool BlancProtegit { get; private set; }
     public bool BloqueigRecent => Time.time < bloqueigFins;
@@ -92,26 +97,74 @@ public sealed class CombatJugador : MonoBehaviour
         Plane pla = new Plane(camera.transform.forward, centre + camera.transform.forward * Mathf.Max(5f, distancia));
         return pla.Raycast(raig, out float metres) ? raig.GetPoint(metres) : centre + camera.transform.forward * distancia;
     }
+    private static readonly System.Collections.Generic.IComparer<RaycastHit> ordre =
+        System.Collections.Generic.Comparer<RaycastHit>.Create((a,b) => a.distance.CompareTo(b.distance));
+
     private void ActualitzarApuntat(Vector2 pantalla)
     {
         PuntApuntat = ProjectarMira(cameraApuntat, pantalla, transform.position, profunditatMira);
         Ray raig = cameraApuntat.ScreenPointToRay(cameraApuntat.WorldToScreenPoint(PuntApuntat));
         BlancApuntat = false; BlancProtegit = false;
-        RaycastHit[] hits = Physics.RaycastAll(raig, Mathf.Max(abastAdquisicio, Vector3.Distance(raig.origin, PuntApuntat) + 1f), ~0, QueryTriggerInteraction.Collide);
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-        foreach (RaycastHit hit in hits)
+        ViaBomba = Trajectoria.SenseBlanc;
+        Objectiu = null;
+        float distancia = Mathf.Max(abastAdquisicio, Vector3.Distance(raig.origin, PuntApuntat) + 1f);
+        int n = Physics.RaycastNonAlloc(raig, raigVista, distancia, ~0, QueryTriggerInteraction.Collide);
+        var hits = n < raigVista.Length ? raigVista : Physics.RaycastAll(raig, distancia, ~0, QueryTriggerInteraction.Collide);
+        if (hits != raigVista) n = hits.Length;
+        System.Array.Sort(hits, 0, n, ordre);
+        for (int i = 0; i < n; ++i)
         {
+            var hit = hits[i];
             ReceptorDany receptor = DanyCombat.Receptor(hit.collider);
-            if (receptor == null && DanyCombat.Solid(hit.collider)) { PuntApuntat = hit.point; break; }
+            if (receptor == null && DanyCombat.Solid(hit.collider))
+            {
+                if (ObstacleSuperat.Darrere(hit.collider)) continue;
+                // Una barra entre la càmera i els canons no ha de girar el vehicle enrere.
+                if (Vector3.Dot(hit.point - BocaBomba, transform.forward) > 0) PuntApuntat = hit.point;
+                ViaBomba = Trajectoria.Bloquejada;
+                break;
+            }
             if (receptor == null || !DanyCombat.Oposats(EquipCombat.Jugador, receptor.Equip)) continue;
-            PuntApuntat = hit.point; BlancApuntat = true;
-            BlancProtegit = receptor is EscutBoss || (receptor is SalutCombat salut && !salut.AdmetDany); break;
+            PuntApuntat = hit.point;
+            var enemic = hit.collider.GetComponentInParent<Enemic>();
+            if (enemic != null && !enemic.EnVista) { ViaBomba = Trajectoria.Bloquejada; break; }
+            Objectiu = receptor;
+            BlancApuntat = true;
+            BlancProtegit = receptor is EscutBoss || (receptor is SalutCombat salut && !salut.AdmetDany);
+            ViaBomba = BlancProtegit ? Trajectoria.Bloquejada : ComprovarBomba();
+            break;
         }
         MiraPantalla = cameraApuntat.WorldToScreenPoint(PuntApuntat);
         Vector3 local = transform.InverseTransformDirection(PuntApuntat - transform.position).normalized;
         if (local.z < 0.1f) local.z = 0.1f;
         OrientacioApuntat = Quaternion.LookRotation(local, Vector3.up);
     }
+    private Vector3 BocaBomba => (sortidaEsquerra.position + sortidaDreta.position) * .5f;
+
+    // Previsió de la línia de tir actual. No anticipa ni segueix el moviment del blanc.
+    private Trajectoria ComprovarBomba()
+    {
+        Vector3 origen = BocaBomba, delta = PuntApuntat - origen;
+        var bomba = objectes.bombaPrefab;
+        if (delta.magnitude > bomba.abastBomba) return Trajectoria.ForaAbast;
+        int n = Physics.SphereCastNonAlloc(origen, bomba.radi, delta.normalized, contactes,
+            delta.magnitude, ~0, QueryTriggerInteraction.Collide);
+        var hits = n < contactes.Length ? contactes : Physics.SphereCastAll(origen, bomba.radi,
+            delta.normalized, delta.magnitude, ~0, QueryTriggerInteraction.Collide);
+        float primer = float.PositiveInfinity;
+        bool tapat = false;
+        for (int i = 0; i < (hits == contactes ? n : hits.Length); i++)
+        {
+            var h = hits[i];
+            if (h.distance >= primer || h.collider.transform.IsChildOf(transform)) continue;
+            var r = DanyCombat.Receptor(h.collider);
+            if (r == null ? !DanyCombat.Solid(h.collider) : !DanyCombat.Oposats(EquipCombat.Jugador, r.Equip)) continue;
+            primer = h.distance;
+            tapat = r != Objectiu;
+        }
+        return tapat ? Trajectoria.Bloquejada : Trajectoria.Lliure;
+    }
+
     private void DispararLaser()
     {
         properLaser = Time.time + Mathf.Max(0.05f, intervalLaser);
@@ -134,7 +187,7 @@ public sealed class CombatJugador : MonoBehaviour
     private void LlançarBomba()
     {
         if (!sessio.Estat.GastarBomba()) { objectes.So(ObjectesCombat.SoCombat.Buit); return; }
-        Vector3 origen = (sortidaEsquerra.position + sortidaDreta.position) * 0.5f;
+        Vector3 origen = BocaBomba;
         objectes.Disparar(true, origen, PuntApuntat, EquipCombat.Jugador, gameObject, danyBomba, velocitatBomba, radiBomba);
         objectes.So(ObjectesCombat.SoCombat.Bomba);
     }

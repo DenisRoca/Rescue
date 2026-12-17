@@ -207,6 +207,7 @@ public sealed class SessioPartida : MonoBehaviour
         SonsUI.Resultat(true);
         NotificarEstat(); transicio = null;
     }
+    public void MostrarPremi(string text, Color color) => interficie.MostrarPremi(text, color);
     public void MostrarAvis(string text, Color color, float durada = 2f) => interficie.MostrarAvis(text, color, durada);
     private void Sollicitar(Peticio peticio)
     {

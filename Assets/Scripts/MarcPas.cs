@@ -18,26 +18,60 @@ public sealed class MarcPas : MonoBehaviour
         if(!sessio.PermetControl||j==null||afectats.Contains(j))return;
         Vector3 p=transform.InverseTransformPoint(j.transform.position);
         if(Mathf.Abs(p.z-profunditat)>4||Mathf.Abs(p.x-centre.x)>5)return;
-        if(j!=observat){observat=j;peces=j.Visual.GetComponentsInChildren<MeshFilter>(true);}
-        bool primer=true;Bounds volum=new Bounds();Matrix4x4 inversa=transform.worldToLocalMatrix;
-        foreach(var f in peces)
+        if (j != observat)
         {
-            var rend=f.GetComponent<Renderer>();if(f.sharedMesh==null||rend==null||!rend.enabled||!rend.gameObject.activeInHierarchy)continue;
-            Bounds b=f.sharedMesh.bounds;Matrix4x4 mat=inversa*f.transform.localToWorldMatrix;
-            for(int i=0;i<8;i++)
+            observat = j;
+            var cos = new List<MeshFilter>(j.Visual.GetComponentsInChildren<MeshFilter>(true));
+            foreach (var motor in j.Visual.GetComponentsInChildren<PropulsioVisual>(true))
+                if (motor.flama != null) cos.Remove(motor.flama.GetComponent<MeshFilter>());
+            peces = cos.ToArray();
+        }
+        // Comprovem cada peça contra cada barra en coordenades de la barra.
+        // Així ni un extrem llunyà ni l'espai entre ales fan gran tot el vehicle.
+        foreach (var c in barres)
+        {
+            if (!(c is BoxCollider barra) || !c.enabled) continue;
+            var limit = new Bounds(barra.center, barra.size);
+            var inversa = barra.transform.worldToLocalMatrix;
+            foreach (var f in peces)
             {
-                Vector3 v=mat.MultiplyPoint3x4(b.center+Vector3.Scale(b.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1)));
-                if(primer){volum=new Bounds(v,Vector3.zero);primer=false;}else volum.Encapsulate(v);
+                if (f.sharedMesh == null || !f.TryGetComponent(out Renderer r) || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                var mat = inversa * f.transform.localToWorldMatrix;
+                var b = f.sharedMesh.bounds;
+                var extensio = Absolut(mat.MultiplyVector(Vector3.right * b.extents.x))
+                    + Absolut(mat.MultiplyVector(Vector3.up * b.extents.y))
+                    + Absolut(mat.MultiplyVector(Vector3.forward * b.extents.z));
+                if (!limit.Intersects(new Bounds(mat.MultiplyPoint3x4(b.center), extensio * 2))) continue;
+                if (f.sharedMesh.isReadable && !TocaBarra(f.sharedMesh, mat, limit)) continue;
+                j.ContactarObstacle(c);
+                return;
             }
         }
-        if(primer||volum.min.z>profunditat+gruix*.5f||volum.max.z<profunditat-gruix*.5f)return;
-        if(volum.min.x>=centre.x-obertura.x/2&&volum.max.x<=centre.x+obertura.x/2
-            &&volum.min.y>=centre.y-obertura.y/2&&volum.max.y<=centre.y+obertura.y/2)return;
-        // La silueta visible també compta en aquest marc, sense ampliar la hitbox de bales del jugador.
-        Collider proper=null;float distancia=float.PositiveInfinity;
-        foreach(var c in barres)if(c.enabled){float d=(c.ClosestPoint(j.transform.position)-j.transform.position).sqrMagnitude;if(d<distancia){distancia=d;proper=c;}}
-        if(proper!=null)j.ContactarObstacle(proper);
     }
+
+    // En girar l'avió, les cantonades buides de la caixa d'una ala poden entrar a la barra.
+    // Una segona passada acota cada triangle només quan les caixes se solapen.
+    private readonly List<Vector3> punts = new List<Vector3>();
+    private readonly List<int> indexs = new List<int>();
+    private bool TocaBarra(Mesh m, Matrix4x4 mat, Bounds barra)
+    {
+        m.GetVertices(punts);
+        for (int i=0;i<punts.Count;i++) punts[i]=mat.MultiplyPoint3x4(punts[i]);
+        for (int k=0;k<m.subMeshCount;k++)
+        {
+            m.GetTriangles(indexs,k);
+            for (int i=0;i<indexs.Count;i+=3)
+            {
+                var triangle = new Bounds(punts[indexs[i]],Vector3.zero);
+                triangle.Encapsulate(punts[indexs[i+1]]);
+                triangle.Encapsulate(punts[indexs[i+2]]);
+                if (triangle.Intersects(barra)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static Vector3 Absolut(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
     private readonly HashSet<Jugador> afectats = new HashSet<Jugador>();
     public Vector3 CentreMon => transform.TransformPoint(new Vector3(centre.x,centre.y,profunditat));
     public bool IntentarDany(Jugador jugador, int dany, Vector3 origen)
