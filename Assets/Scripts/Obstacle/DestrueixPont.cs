@@ -9,7 +9,7 @@ public class DestrueixPont : MonoBehaviour, DestrueixObstacle
         if (destruit) return;
         destruit = true;
         foreach(var col in GetComponentsInChildren<Collider>())col.enabled=false;
-        Destroy(gameObject,3f);
+        Destroy(gameObject,3f); /*
         if (trossos == null) return;
         for (int i = 0; i < trossos.Length; ++i)
         {
@@ -19,6 +19,6 @@ public class DestrueixPont : MonoBehaviour, DestrueixObstacle
             float altura = i - (trossos.Length - 1) / 2f;
             rb.AddForce(transform.forward * 1500f + lateral * transform.right + altura * 200f * transform.up);
             rb.AddTorque(transform.up * 100f + altura * transform.right * 100f);
-        }
+        }*/
     }
 }
