@@ -55,9 +55,7 @@ public static class Preparar6H
                 }
                 seq.versio6H=5;EditorSceneManager.SaveScene(scene);
             }
-            var menuScene=EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");var menu=Object.FindAnyObjectByType<MenuPrincipal>();
-            var text=menu.ajuda.transform.Find("Text").GetComponent<TMP_Text>();
-            if(!text.text.Contains("contacte")){text.text=text.text.Replace("Clic dret · bomba d'àrea (grups)","Clic dret · bomba: contacte o abast");EditorSceneManager.SaveScene(menuScene);}
+
         }
         finally{if(setup.Any(s=>s.isLoaded&&s.isActive))EditorSceneManager.RestoreSceneManagerSetup(setup);else EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");}
         AssetDatabase.SaveAssets();

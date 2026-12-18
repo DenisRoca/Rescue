@@ -192,7 +192,7 @@ public static class ValidacioHistoria
         var ps = obj.GetComponentsInChildren<ParticleSystem>();
         Exigir(ps.Length > 0 && ps.All(p => p.main.maxParticles <= 90), "Feedback compartit inclou partícules amb quantitat limitada");
         Exigir(UnityEngine.Object.FindObjectsByType<Renderer>().All(r => r.sharedMaterials.All(m => m == null || m.shader.isSupported)), "Materials de trams, personatges i efectes compatibles amb el renderer actual");
-        Exigir(UnityEngine.Object.FindObjectsByType<AudioSource>().Count(a => a.clip != null && a.clip.name == "Mesmerizing Galaxy Loop") == 1, "Una música de fons després de totes les transicions");
+        Exigir(UnityEngine.Object.FindObjectsByType<AudioSource>().Count(a => a.clip != null && a.clip.name == "Estela") == 1, "Una música de fons després de totes les transicions");
         s.TornarAlMenu(); yield return Esperar(() => !s.Carregant && s.Estat.Fase == FasePartida.Menu, "Menú final", 25);
         var botons = UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Include);
         Exigir(botons.All(b => b.GetComponent<BotoResposta>() != null), "Botons de menú i resultats tenen confirmació sonora i pols visual");

@@ -252,17 +252,18 @@ public static class ValidacioEnemics
         GameObject roca = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Enemics/RocaBaixa.prefab"),
             marc.TransformPoint(new Vector3(0, -2.2f, -6f)), marc.rotation);
         var pas=roca.GetComponent<MarcPas>();
+        float migBarra=pas.obertura.x/2+.225f;
         roca.transform.position=marc.position-marc.rotation*new Vector3(pas.centre.x,pas.centre.y,pas.profunditat);
         Collider[] barres=roca.GetComponentsInChildren<Collider>();Physics.SyncTransforms();
         Exigir(!barres.Any(c=>Solapa(jugador.GetComponent<Collider>(),marc.position,marc.rotation,c))
-            &&barres.Any(c=>Solapa(jugador.GetComponent<Collider>(),marc.TransformPoint(new Vector3(1.8f,0,0)),marc.rotation,c)),
+            &&barres.Any(c=>Solapa(jugador.GetComponent<Collider>(),marc.TransformPoint(new Vector3(migBarra,0,0)),marc.rotation,c)),
             "Marc resistent: centre lliure i lateral amb contacte real");
-        jugador.transform.localPosition=new Vector3(1.8f,0,0);abansEscut=jugador.escut;
+        jugador.transform.localPosition=new Vector3(migBarra,0,0);abansEscut=jugador.escut;
         yield return new WaitForSeconds(.15f);
         Exigir(jugador.escut==abansEscut-15&&roca!=null&&roca.GetComponent<DestrueixObstacle>()==null,"Marc fa 15 de dany sense destruir-se");
         SalutCombat darrere=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<SalutCombat>("Assets/Combat/Diana.prefab"),
-            marc.TransformPoint(new Vector3(1.8f,0,5)),marc.rotation);
-        objectes.Disparar(false,marc.TransformPoint(new Vector3(1.8f,0,-3)),darrere.transform.position,EquipCombat.Jugador,jugador.gameObject,20,140);
+            marc.TransformPoint(new Vector3(migBarra,0,5)),marc.rotation);
+        objectes.Disparar(false,marc.TransformPoint(new Vector3(migBarra,0,-3)),darrere.transform.position,EquipCombat.Jugador,jugador.gameObject,20,140);
         yield return new WaitForSeconds(.15f);
         Exigir(darrere.Vida==60,"La barra resistent atura projectils sense tapar l'obertura");
         UnityEngine.Object.Destroy(darrere.gameObject);

@@ -33,9 +33,18 @@ public sealed class RecollibleCombat : MonoBehaviour
     public bool EsperantPas { get; private set; }
     private readonly RaycastHit[] impactes=new RaycastHit[48];
     private static readonly float[] laterals={-1.8f,-1.2f,-.6f,0,.6f,1.2f,1.8f},altures={-.8f,-.4f,0,.5f,1};
+    private TMPro.TMP_Text etiqueta;
+    private void LateUpdate()
+    {
+        if (etiqueta == null || rail == null) return;
+        float z = local.z;
+        float visibilitat = Mathf.Min(Mathf.InverseLerp(4,9,z),Mathf.InverseLerp(32,21,z));
+        etiqueta.alpha = Recollit ? 0 : visibilitat;
+    }
     private void Awake()
     {
         sessio = SessioPartida.Instancia;
+        etiqueta = GetComponentInChildren<TMPro.TMP_Text>();
         if (visual == null) visual = transform;
         escala = visual.localScale;rotacioVisual=visual.localRotation;
     }
@@ -194,7 +203,7 @@ public sealed class RecollibleCombat : MonoBehaviour
         objectes.Efecte(transform.position, color, 0.75f, 0.25f);
         objectes.So(tipus == TipusRecollible.Escut ? ObjectesCombat.SoCombat.Escut
             : tipus == TipusRecollible.Laser ? ObjectesCombat.SoCombat.Recollida : ObjectesCombat.SoCombat.Municio);
-        sessio.MostrarAvis(text, color);
+        sessio.MostrarPremi(text, color);
         return true;
     }
 }

@@ -142,3 +142,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec719bc216c04cfdba0fd25fca8e8577, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MusicaRescue
+  impuls: {fileID: 8300000, guid: afca8b21621748ceba029c19fd7eb912, type: 3}

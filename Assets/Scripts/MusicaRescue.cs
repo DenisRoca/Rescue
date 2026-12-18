@@ -1,22 +1,35 @@
 using UnityEngine;
 
-// Fill de la sessió: una pista continua, també al menú, sense reinicis entre escenes.
+// Les dues pistes comparteixen compàs, durada i rellotge fins i tot entre escenes.
 [RequireComponent(typeof(AudioSource))]
 public sealed class MusicaRescue : MonoBehaviour
 {
-    private AudioSource font;
-    private void Awake() { font = GetComponent<AudioSource>(); font.volume = 0; font.Play(); }
+    public AudioClip impuls;
+    private AudioSource tema, ritme;
+
+    private void Awake()
+    {
+        tema = GetComponent<AudioSource>();
+        ritme = gameObject.AddComponent<AudioSource>();
+        ritme.playOnAwake = false;
+        ritme.clip = impuls;
+        ritme.loop = true;
+        ritme.priority = tema.priority;
+        tema.volume = ritme.volume = 0;
+        double inici = AudioSettings.dspTime + .1;
+        tema.PlayScheduled(inici);
+        ritme.PlayScheduled(inici);
+    }
+
     private void Update()
     {
         var s = SessioPartida.Instancia;
-        float nivell = s.Historia.Activa ? .275f : s.Estat.Fase == FasePartida.Menu ? .24f : .215f;
-        font.volume = Mathf.MoveTowards(font.volume, nivell*BancSoRescue.Actual.musica, Time.unscaledDeltaTime * .15f);
-        //augmentar pitch a mesura que avança la partida
-        if (s.Estat.Fase == FasePartida.Jugant || s.Estat.Fase == FasePartida.Pausa)
-        { 
-            float pitch = 1f + Mathf.Clamp((float)s.Estat.Checkpoint, 0f, 2f) * .1f;
-            font.pitch = Mathf.MoveTowards(font.pitch, pitch, Time.unscaledDeltaTime * .05f);
-        }
-        else font.pitch = Mathf.MoveTowards(font.pitch, 1f, Time.unscaledDeltaTime * .05f);
+        bool accio = !s.Historia.Activa && (s.Estat.Fase == FasePartida.Jugant || s.Estat.Fase == FasePartida.Pausa);
+        float intensitat = .12f + (int)s.Estat.Checkpoint * .09f;
+        if (s.BossActual != null) intensitat = s.BossActual.Enrabiat ? .55f : .4f;
+        float volum = BancSoRescue.Actual.musica;
+        float pas = Time.unscaledDeltaTime * .25f;
+        tema.volume = Mathf.MoveTowards(tema.volume, (accio ? .20f : .245f) * volum, pas);
+        ritme.volume = Mathf.MoveTowards(ritme.volume, accio ? intensitat * volum : 0, pas);
     }
 }

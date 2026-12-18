@@ -75,7 +75,7 @@ public static class ValidacioTrobades
             try{root.GetComponent<Enemic>().visual.localPosition+=Vector3.up*.01f;PrefabUtility.SaveAsPrefabAsset(root,paths[0]);}
             finally{PrefabUtility.UnloadPrefabContents(root);}
             var banc=AssetDatabase.LoadAssetAtPath<BancSoRescue>(paths[1]);banc.efectes+=.01f;EditorUtility.SetDirty(banc);AssetDatabase.SaveAssets();
-            string editat=Empremta();Preparar6H.Executar();Preparar6H.Executar();
+            string editat=Empremta();Preparar6H.Executar();Preparar6H.Executar();PrepararPassos.Executar();PrepararPassos.Executar();
             Exigir(editat==Empremta(),"6H repetit conserva edicions manuals de variant i banc sonor sense duplicar recursos");
         }
         finally
@@ -89,7 +89,7 @@ public static class ValidacioTrobades
     {
         using(var sha=SHA256.Create())
         {
-            foreach(string path in new[]{"Assets/Audio/RescueSFX","Assets/Nivell","Assets/ArtRescue","Assets/Historia","Assets/Resources","Assets/Boss","Assets/Enemics","Assets/Scenes"}.SelectMany(c=>Directory.GetFiles(c,"*",SearchOption.AllDirectories)).OrderBy(p=>p))
+            foreach(string path in new[]{"Assets/Audio","Assets/Prefabs","Assets/Nivell","Assets/ArtRescue","Assets/Historia","Assets/Resources","Assets/Boss","Assets/Enemics","Assets/Scenes"}.SelectMany(c=>Directory.GetFiles(c,"*",SearchOption.AllDirectories)).OrderBy(p=>p))
             {byte[] bytes=File.ReadAllBytes(path);sha.TransformBlock(bytes,0,bytes.Length,bytes,0);}
             sha.TransformFinalBlock(Array.Empty<byte>(),0,0);return BitConverter.ToString(sha.Hash);
         }

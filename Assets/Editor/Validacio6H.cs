@@ -13,13 +13,13 @@ using Object=UnityEngine.Object;
 
 // Sondeig separat dels informes històrics. Fixtures de geometria explícits, rellotge x1.
 [InitializeOnLoad]
-public static class Validacio6H
+public static partial class Validacio6H
 {
     const string Clau="Rescue.6H";
     static readonly List<string> proves=new List<string>(),incidencies=new List<string>();
     static readonly List<Mesura> mesures=new List<Mesura>();
     static bool acabant;static double limit;static string etapa;
-    [Serializable]class Mesura{public string cas;public float distancia,visible,temps,error,continua,atacable,corbaGraus;public int vida;}
+    [Serializable]class Mesura{public string cas;public float distancia,visible,temps,error,continua,atacable,adquisicio,corbaGraus;public int vida;}
     [Serializable]class Informe{public bool correcte;public string unity,modalitat,detall;public string[] proves,incidencies;public Mesura[] mesures;}
     static Validacio6H(){EditorApplication.playModeStateChanged+=Mode;if(SessionState.GetBool(Clau,false))Application.logMessageReceived+=Log;}
     public static void Abans(){SessionState.SetBool(Clau+".abans",true);Comencar();}
@@ -38,6 +38,7 @@ public static class Validacio6H
     static IEnumerator Esperar(Func<bool> c,string pas,float segons=25){etapa=pas;float fi=Time.realtimeSinceStartup+segons;while(!c()){if(Time.realtimeSinceStartup>fi)throw new TimeoutException(pas);yield return null;}}
     static IEnumerator Provar()
     {
+        if(SessionState.GetBool(Clau+".mostres",false)){yield return Comparar();yield break;}
         if(SessionState.GetBool(Clau+".graella",false)){yield return ComprovarGraella();yield break;}
         if(SessionState.GetBool(Clau+".finestres",false)){yield return ComprovarFinestres();yield break;}
         if(SessionState.GetBool(Clau+".contractes",false)){yield return ComprovarContractes();yield break;}
@@ -230,10 +231,11 @@ public static class Validacio6H
         // Mostra natural amb error i recursos bàsics; àudio real del mesclador, si DSP disponible.
         s.AnarAAcces(0);yield return Esperar(()=>!s.Carregant&&s.PermetControl&&s.JugadorActual!=null,"Mostra amb error");
         var captura=Object.FindAnyObjectByType<AudioListener>().gameObject.AddComponent<GravacioSo6H>();
-        PilotMovimentReal.Recollir=false;PilotMovimentReal.Disparar=true;PilotMovimentReal.ErrorApuntatPixels=35;float mostra=Time.time;bool tVist=false,pVist=false,eVist=false;float basic=0;
+        PilotMovimentReal.Recollir=false;PilotMovimentReal.Disparar=true;PilotMovimentReal.ErrorApuntatPixels=35;float mostra=Time.time,decisio=mostra+.15f;bool tVist=false,pVist=false,eVist=false;float basic=0;
         while(Time.time-mostra<32&&s.Estat.Vides>=2)
         {
-            PilotMovimentReal.Actualitzar(teclat,ratoli);if(!s.Estat.LaserDoble)basic+=Time.deltaTime;
+            if(Time.time>=decisio){PilotMovimentReal.Actualitzar(teclat,ratoli);decisio=Time.time+.15f;}
+            if(!s.Estat.LaserDoble)basic+=Time.deltaTime;
             foreach(var e in Object.FindObjectsByType<Enemic>()){tVist|=e.tipus==TipusEnemic.Torreta&&e.TretsEmesos>0;pVist|=e.tipus==TipusEnemic.Patruller&&e.TretsEmesos>0;eVist|=e.tipus==TipusEnemic.Embestidor&&e.Fase==FaseEnemic.Carrega;}
             yield return null;
         }
@@ -268,17 +270,21 @@ public static class Validacio6H
                 seq.onades=new[]{o};rail.NormalizedTime=o.progres;rail.Play();
                 yield return Esperar(()=>Object.FindObjectsByType<Enemic>().Any(e=>e.tipus==TipusEnemic.Torreta),"T finestra");
                 var t=Object.FindObjectsByType<Enemic>().First(e=>e.tipus==TipusEnemic.Torreta);float inici=Time.time;var m=new Mesura{cas="T exposició accés"+acces+" progrés"+o.progres,distancia=rail.transform.InverseTransformPoint(t.transform.position).z};
-                float continua=0,atacable=0;
+                float continua=0,atacable=0,seguit=0;
+                var receptor=t.GetComponent<SalutCombat>();
                 while(t!=null&&s.PermetControl&&Time.time-inici<9)
                 {
                     bool vista=(bool)visible.Invoke(t,null);if(vista)m.visible+=Time.deltaTime;
                     continua=vista?continua+Time.deltaTime:0;m.continua=Mathf.Max(m.continua,continua);
                     atacable=vista&&Vector3.Distance(j.Combat.cameraApuntat.transform.position,t.transform.position)<j.Combat.abastAdquisicio?atacable+Time.deltaTime:0;m.atacable=Mathf.Max(m.atacable,atacable);
+                    seguit=vista&&ReferenceEquals(j.Combat.Objectiu,receptor)&&!j.Combat.BlancProtegit?seguit+Time.deltaTime:0;
+                    m.adquisicio=Mathf.Max(m.adquisicio,seguit);
                     PilotMovimentReal.Actualitzar(teclat,ratoli);
                     if(rail.transform.InverseTransformPoint(t.transform.position).z< -1)break;yield return null;
                 }
                 m.temps=Time.time-inici;mesures.Add(m);
                 // Es reporten totes les excepcions; no s'aprova una finestra curta canviant la referència.
+                if(m.adquisicio<3)incidencies.Add(m.cas+": adquisició efectiva "+m.adquisicio.ToString("F2")+"s (<3s)");
                 if(m.atacable<3)incidencies.Add(m.cas+": finestra contínua atacable "+m.atacable.ToString("F2")+"s (<3s)");
             }
         }
@@ -329,6 +335,6 @@ public static class Validacio6H
         if(ratoli!=null&&ratoli.added)InputSystem.RemoveDevice(ratoli);
         if(entradaOriginal!=null)InputSystem.settings=entradaOriginal;
         if(entradaProva!=null)Object.Destroy(entradaProva);
-        Directory.CreateDirectory("output/6h");File.WriteAllText("output/6h/"+(SessionState.GetBool(Clau+".graella",false)?(SessionState.GetBool(Clau+".pendents",false)?"graella-pendents":"graella-cel"):SessionState.GetBool(Clau+".finestres",false)?(SessionState.GetBool(Clau+".ultimes",false)?"finestres-ultimes":SessionState.GetBool(Clau+".curtes",false)?"finestres-cel-curtes":SessionState.GetBool(Clau+".cel",false)?"finestres-cel":"finestres"):SessionState.GetBool(Clau+".contractes",false)?"contractes":SessionState.GetBool(Clau+".abans",false)?"abans":"despres")+".json",JsonUtility.ToJson(new Informe{correcte=b,unity=Application.unityVersion,modalitat=SessionState.GetBool(Clau+".contractes",false)?"Editor Metal x1: T natural bàsic; fixtures d’origen, WASD, murs i bombes amb raíl aturat; mostra natural32s i error35px. No partida humana.":"Editor Metal x1; primera T natural sense disparar, fixtures posteriors amb raíl aturat, no partida humana",detall=detall,proves=proves.ToArray(),incidencies=incidencies.ToArray(),mesures=mesures.ToArray()},true));SessionState.SetBool(Clau+".sortida",true);SessionState.SetInt(Clau+".codi",b?0:1);EditorApplication.ExitPlaymode();
+        Directory.CreateDirectory("output/6i");File.WriteAllText("output/6i/"+(SessionState.GetBool(Clau+".mostres",false)?"mostres":SessionState.GetBool(Clau+".graella",false)?(SessionState.GetBool(Clau+".pendents",false)?"graella-pendents":"graella-cel"):SessionState.GetBool(Clau+".finestres",false)?(SessionState.GetBool(Clau+".ultimes",false)?"finestres-ultimes":SessionState.GetBool(Clau+".curtes",false)?"finestres-cel-curtes":SessionState.GetBool(Clau+".cel",false)?"finestres-cel":"finestres"):SessionState.GetBool(Clau+".contractes",false)?"contractes":SessionState.GetBool(Clau+".abans",false)?"abans":"despres")+".json",JsonUtility.ToJson(new Informe{correcte=b,unity=Application.unityVersion,modalitat=SessionState.GetBool(Clau+".mostres",false)?"Editor Metal, raïl aturat":SessionState.GetBool(Clau+".finestres",false)?"Editor Metal, 21 torretes en moviment amb WASD x1":SessionState.GetBool(Clau+".contractes",false)?"Editor Metal x1: T natural bàsic; fixtures d’origen, WASD, murs i bombes amb raíl aturat; mostra natural32s i error35px. No partida humana.":"Editor Metal x1; primera T natural sense disparar, fixtures posteriors amb raíl aturat, no partida humana",detall=detall,proves=proves.ToArray(),incidencies=incidencies.ToArray(),mesures=mesures.ToArray()},true));SessionState.SetBool(Clau+".sortida",true);SessionState.SetInt(Clau+".codi",b?0:1);EditorApplication.ExitPlaymode();
     }
 }

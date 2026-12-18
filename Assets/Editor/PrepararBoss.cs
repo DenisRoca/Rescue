@@ -132,7 +132,7 @@ public static class PrepararBoss
         menu.tornarAjuda = BotoUI(menu.ajuda.transform, "Tornar", "TORNAR AL MENÚ", -260);
         UnityEventTools.AddPersistentListener(menu.tornarAjuda.onClick, menu.MostrarInici);
         TextUI(menu.credits.transform, "Titol", "CRÈDITS", 38, new Vector2(0, 245), new Vector2(900, 60));
-        TextUI(menu.credits.transform, "Text", "INTEGRANTS\nAdam Ziani Hassun\nDenis Roca Socias\n\nModels i escenari base: recursos del projecte de classe.\nEfectes de so: síntesi del joc.\n\nMÚSICA\n«Mesmerizing Galaxy» — Kevin MacLeod (incompetech.com)\nCC BY 4.0 · creativecommons.org/licenses/by/4.0/\nPista conservada del projecte original com Mesmerizing Galaxy Loop.\n\nTIPOGRAFIA\nLiberation Sans · SIL Open Font License 1.1", 22,
+        TextUI(menu.credits.transform, "Text", "INTEGRANTS\nAdam Ziani Hassun\nDenis Roca Socias\n\nBase de laboratori i models del projecte\nEfectes de so: síntesi del joc.\n\nMÚSICA\n«Estela» · «Impuls»\nComposició original per a Rescue\n\nTIPOGRAFIA\nLiberation Sans · SIL Open Font License 1.1", 22,
             new Vector2(0, 0), new Vector2(1060, 420));
         menu.tornarCredits = BotoUI(menu.credits.transform, "Tornar", "TORNAR AL MENÚ", -260);
         UnityEventTools.AddPersistentListener(menu.tornarCredits.onClick, menu.MostrarInici);

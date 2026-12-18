@@ -26,14 +26,11 @@ def field_vec(block_text, field):
     return {k: float(v) for k, v in re.findall(r'(\w+): ([^,]+)', value)}
 
 class BaseAssets(unittest.TestCase):
-    def test_audio_recovered_matches_history(self):
-        path = 'Assets/Audio/Mesmerizing Galaxy Loop.mp3'
-        data = (ROOT / path).read_bytes()
-        self.assertEqual(len(data), 2979130)
-        self.assertTrue(data.startswith(b'ID3'))
-        self.assertEqual(hashlib.sha256(data).hexdigest(), '25470853676263801b044d22761e579a750db722aefbf1d8d48676f49f626184')
-        previous = subprocess.check_output(['git', 'show', BASE_REVISION + ':' + path + '.meta'], cwd=ROOT)
-        self.assertEqual(previous, (ROOT / (path + '.meta')).read_bytes())
+    def test_audio_original(self):
+        self.assertEqual(hashlib.sha256((ROOT / 'Assets/Audio/Estela.wav').read_bytes()).hexdigest(), 'ed51981b9aaee43b6c9e24e0165c5c12fb9b7483d4c14fd6348e7be98701d64e')
+        self.assertEqual(hashlib.sha256((ROOT / 'Assets/Audio/Impuls.wav').read_bytes()).hexdigest(), 'f6b4a1185d61fb5c0271a04a73912c0c83d313488a2f66f1e6f6c69975701423')
+        self.assertEqual(guid('Assets/Audio/Estela.wav'), '74c3bb767f6f65248a70d020d16d09c4')
+        self.assertIn(guid('Assets/Audio/Impuls.wav'), text('Assets/Resources/MusicaRescue.prefab'))
 
     def test_yaml_documents_parse(self):
         ruby = "require 'yaml'; ARGV.each {|p| s=File.read(p).lines.reject {|l| l.start_with?('%')}.join.gsub(/^--- !u!\\d+ &-?\\d+( stripped)?$/, '---'); YAML.load_stream(s)}; puts 'ok'"
@@ -72,8 +69,13 @@ class BaseAssets(unittest.TestCase):
         self.assertIn(guid('Assets/Models/sub.obj'), text(canonical))
         self.assertIn('previsualitzacio: {fileID: 59418920}', block('Assets/Scenes/Riu.unity', 631860205))
         self.assertIn('m_CorrespondingSourceObject:', block('Assets/Scenes/Riu.unity', 59418920))
-        self.assertIn('previsualitzacio: {fileID: 168693774}', block('Assets/Scenes/MainMenu.unity', 940436423))
-        self.assertIn('m_CorrespondingSourceObject:', block('Assets/Scenes/MainMenu.unity', 168693774))
+        # El menú ara mostra la composició estàtica de prefabs, sense un segon raïl.
+        menu = 'Assets/Scenes/MainMenu.unity'
+        preview = block(menu, 342067812)
+        refs = [block(menu, child) for child in re.findall(r'^  - \{fileID: (\d+)\}', preview, re.M)]
+        self.assertEqual(sum(guid(canonical) in t for t in refs), 1)
+        self.assertEqual(sum(guid('Assets/ArtRescue/Escenaris/RiuRec.prefab') in t for t in refs), 7)
+        self.assertNotIn(guid('Assets/Scripts/CreaRiu.cs'), text(menu))
 
     def test_rail_physics_audio_configuration(self):
         rail = block('Assets/Scenes/Riu.unity', 1402756581)
@@ -85,10 +87,10 @@ class BaseAssets(unittest.TestCase):
         music = text('Assets/Resources/MusicaRescue.prefab')
         self.assertIn('m_Enabled: 1', music)
         self.assertIn('  Loop: 1', music)
-        self.assertIn(guid('Assets/Audio/Mesmerizing Galaxy Loop.mp3'), music)
+        self.assertIn(guid('Assets/Audio/Estela.wav'), music)
         self.assertIn(guid('Assets/Scripts/MusicaRescue.cs'), music)
         for scene in ('MainMenu', 'Riu', 'Cel', 'Espai', 'PlanetaBoss', 'PracticaCombat'):
-            self.assertNotIn(guid('Assets/Audio/Mesmerizing Galaxy Loop.mp3'), text(f'Assets/Scenes/{scene}.unity'))
+            self.assertNotIn(guid('Assets/Audio/Estela.wav'), text(f'Assets/Scenes/{scene}.unity'))
 
     def test_turn_prefab_data_and_mirrored_mesh(self):
         left = field_vec(block('Assets/Prefabs/Esq.prefab', 8671937848977154593), 'm_LocalRotation')
@@ -129,7 +131,7 @@ class BaseAssets(unittest.TestCase):
         pointers = [str(p.relative_to(ROOT)) for p in ROOT.glob('Assets/**/*') if p.is_file()
                     and p.stat().st_size < 300 and p.read_bytes().startswith(b'version https://git-lfs')]
         self.assertEqual(pointers, [])
-        result = subprocess.check_output(['git', 'check-attr', 'filter', '--', 'Assets/Audio/Mesmerizing Galaxy Loop.mp3'], cwd=ROOT, text=True)
+        result = subprocess.check_output(['git', 'check-attr', 'filter', '--', 'Assets/Audio/Estela.wav'], cwd=ROOT, text=True)
         self.assertIn('unspecified', result)
         for path in ['Library/test', 'Temp/test', 'Logs/test', 'output/windows/Rescue.exe']:
             result = subprocess.run(['git', 'check-ignore', path], cwd=ROOT, capture_output=True)

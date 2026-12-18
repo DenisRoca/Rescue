@@ -1,7 +1,5 @@
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using TMPro;
 using System.Linq;
 
 // Migració acotada: preserva el contingut instal·lat i les edicions posteriors.
@@ -23,19 +21,6 @@ public static class PrepararRetocs
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}
         }
-        var setup=EditorSceneManager.GetSceneManagerSetup();
-        try
-        {
-            var scene=EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
-            var menu=Object.FindAnyObjectByType<MenuPrincipal>();
-            var text=menu.ajuda.transform.Find("Text").GetComponent<TMP_Text>();
-            if(text.text.Contains("Clic dret · bomba\n"))
-            {
-                text.text=text.text.Replace("Clic dret · bomba\n","Clic dret · bomba d'àrea (grups)\n");
-                EditorSceneManager.SaveScene(scene);
-            }
-        }
-        finally{if(setup.Any(s=>s.isLoaded&&s.isActive))EditorSceneManager.RestoreSceneManagerSetup(setup);else EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");}
         AssetDatabase.SaveAssets();
     }
 }

@@ -97,7 +97,7 @@ public static class ValidacioNivell
         Exigir(Time.timeScale == 1 && !AudioListener.pause, escena + ": temps i àudio restaurats");
         Exigir(UnityEngine.Object.FindObjectsByType<Jugador>().Length == 1 && UnityEngine.Object.FindObjectsByType<SessioPartida>().Length == 1
             && UnityEngine.Object.FindObjectsByType<ObjectesCombat>().Length == 1, escena + ": un jugador, una sessió i un contenidor de combat");
-        Exigir(UnityEngine.Object.FindObjectsByType<AudioSource>().Count(a => a.clip != null && a.clip.name == "Mesmerizing Galaxy Loop") == 1,
+        Exigir(UnityEngine.Object.FindObjectsByType<AudioSource>().Count(a => a.clip != null && a.clip.name == "Estela") == 1,
             escena + ": una sola font de música de fons");
     }
     private static void Capturar(string nom)
